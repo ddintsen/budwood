@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budwood realm upload</title>
+<style>
+  :root { color-scheme: light dark; --ink: #16181a; --paper: #fbfbfa; --muted: #5c6166; --line: #d9dbdd; --solid: #16181a; --on: #fbfbfa; --bad: #a1261b; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #eceeef; --paper: #121315; --muted: #a2a8ad; --line: #2d3033; --solid: #eceeef; --on: #121315; --bad: #ff9d92; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 38rem; margin: 0 auto; padding: 3rem 1rem 5rem; }
+  h1 { font-size: 1.75rem; line-height: 1.2; margin: 0 0 1rem; }
+  h2 { font-size: 1.15rem; }
+  p { margin: 0 0 1rem; }
+  button, input { font: inherit; border-radius: 14px; }
+  button { font-weight: 600; border: 0; background: var(--solid); color: var(--on); padding: .75rem 1.25rem; cursor: pointer; }
+  button:disabled { opacity: .4; cursor: default; }
+  input { width: 100%; padding: .6rem .8rem; border: 1px solid var(--line); background: transparent; color: inherit; }
+  button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  section { border-top: 1px solid var(--line); padding: 1.5rem 0; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; margin: 0 0 1rem; }
+  dt { color: var(--muted); }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  .status { color: var(--muted); }
+  .status[data-bad="true"] { color: var(--bad); }
+  textarea { width: 100%; min-height: 11rem; font: 13px/1.5 ui-monospace, monospace; background: transparent; color: inherit; border: 1px solid var(--line); border-radius: 14px; padding: .75rem; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Upload the Budwood realm</h1>
+  <p>Two uploads to the Onyx testnet, each approved by you in Adena: the growth rules, then the orchard. It costs only test GNOT: about 9 GNOT kept as storage deposit and up to 0.6 GNOT of network fee for each upload. Have at least 12 test GNOT (faucet.gno.land). What is uploaded cannot be changed afterwards.</p>
+
+  <section aria-labelledby="s1">
+    <h2 id="s1">1. Connect</h2>
+    <p><button id="connect" type="button">Connect Adena</button></p>
+    <dl id="account" hidden>
+      <dt>Address</dt><dd id="address"></dd>
+      <dt>Network</dt><dd id="network"></dd>
+      <dt>Balance</dt><dd id="balance"></dd>
+    </dl>
+    <p class="status" id="connectStatus" role="status"></p>
+    <p><label for="ns">Namespace (your address; or a name you have registered on Onyx)</label><input id="ns" autocomplete="off" spellcheck="false"></p>
+  </section>
+
+  <section aria-labelledby="s2">
+    <h2 id="s2">2. Growth rules</h2>
+    <dl><dt>Path</dt><dd id="growthPath">Connect first</dd></dl>
+    <p><button id="growth" type="button" disabled>Upload the growth rules</button></p>
+    <p class="status" id="growthStatus" role="status"></p>
+  </section>
+
+  <section aria-labelledby="s3">
+    <h2 id="s3">3. The orchard</h2>
+    <dl><dt>Path</dt><dd id="orchardPath">After the growth rules</dd></dl>
+    <p><button id="orchard" type="button" disabled>Upload the orchard</button></p>
+    <p class="status" id="orchardStatus" role="status"></p>
+  </section>
+
+  <section aria-labelledby="s4" id="done" hidden>
+    <h2 id="s4">4. Send this back</h2>
+    <p><a id="gnoweb" target="_blank" rel="noopener">Open the orchard in gnoweb</a></p>
+    <p><label for="report">Copy this report into the chat</label></p>
+    <textarea id="report" readonly></textarea>
+  </section>
+</main>
+<script type="module" src="/upload.js"></script>
+</body>
+</html>

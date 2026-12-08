@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budwood: first frame</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23A9D0EE'/%3E%3Cpath d='M14 30L15 17L7 9L9 8L16 14L24 5L26 7L18 18L19 30Z' fill='%231E1512'/%3E%3Ccircle cx='24' cy='7' r='5' fill='%23B80F3A' stroke='%231E1512'/%3E%3Ccircle cx='8' cy='9' r='5' fill='%23fff' stroke='%231E1512'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@700&family=Libre+Franklin:wght@400;600&display=swap">
+<link rel="stylesheet" href="frame.css">
+</head>
+<body>
+<div class="scene">
+  <svg id="tree" role="img" aria-labelledby="tree-title" preserveAspectRatio="xMinYMin meet">
+    <title id="tree-title">Sample tree: white blossom on dark wood, with one grafted limb in crimson blossom, bound with raffia.</title>
+    <g id="stage"></g>
+  </svg>
+</div>
+
+<header>
+  <a class="wordmark" href="./">Budwood</a>
+  <button class="button secondary" type="button">Connect Adena</button>
+</header>
+
+<main id="intro">
+  <h1>One tree, many people’s blossom</h1>
+  <p>Plant a tree on the Gno.land testnet and it grows as blocks pass. Take a cutting from someone’s branch, graft it onto yours, and the chain keeps where it came from.</p>
+  <div class="actions">
+    <button class="button primary" type="button">Plant your tree</button>
+    <button class="button secondary" type="button">See the orchard</button>
+  </div>
+</main>
+
+<aside class="tag" id="tag" hidden>
+  <h2 id="tag-name"></h2>
+  <p id="tag-origin"></p>
+</aside>
+
+<!-- the string is tied through the tag's hole, so it is drawn over the tag -->
+<svg class="twine" aria-hidden="true" focusable="false">
+  <path id="string"></path>
+  <circle id="knot" r="3"></circle>
+</svg>
+
+<footer>
+  <p><span class="long">The tree shown is a sample. </span>Built for the Gnome Tavern hackathon on Gno.land</p>
+</footer>
+
+<script type="module" src="frame.js"></script>
+</body>
+</html>

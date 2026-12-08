@@ -1,0 +1,99 @@
+[
+ {
+  "tree": {
+   "seed": 1857,
+   "habit": 1,
+   "blossom": 0,
+   "leaf": 1,
+   "age": 7,
+   "grafts": [
+    {
+     "on": 0,
+     "at": 6,
+     "bound": 3,
+     "seed": 4021,
+     "habit": 0,
+     "blossom": 3,
+     "leaf": 0
+    }
+   ]
+  },
+  "sha256": "575568450966747b902b7268b2c63fa5d571293dbb1ba656dcf061bc18fc0678"
+ },
+ {
+  "tree": {
+   "seed": 1857,
+   "habit": 1,
+   "blossom": 0,
+   "leaf": 1,
+   "age": 7,
+   "grafts": []
+  },
+  "sha256": "a4c39c55e231cf8ac7394647888b4eaaaeabf4415a397a7674043b3440642e0c"
+ },
+ {
+  "tree": {
+   "seed": 1857,
+   "habit": 1,
+   "blossom": 0,
+   "leaf": 1,
+   "age": 1,
+   "grafts": [
+    {
+     "on": 0,
+     "at": 6,
+     "bound": 3,
+     "seed": 4021,
+     "habit": 0,
+     "blossom": 3,
+     "leaf": 0
+    }
+   ]
+  },
+  "sha256": "9a22c36591fb863accd9438b68697dfdcbf5f030738661375833d377e0917cef"
+ },
+ {
+  "tree": {
+   "seed": 1857,
+   "habit": 1,
+   "blossom": 0,
+   "leaf": 1,
+   "age": 4,
+   "grafts": [
+    {
+     "on": 0,
+     "at": 6,
+     "bound": 3,
+     "seed": 4021,
+     "habit": 0,
+     "blossom": 3,
+     "leaf": 0
+    }
+   ],
+   "elongation": 500
+  },
+  "sha256": "e1e63f525c1122754b9eedc57c8a2bc3d4b9d4e5c6240f04587f46709834fa7b"
+ },
+ {
+  "tree": {
+   "seed": 2437362345,
+   "habit": 0,
+   "blossom": 2,
+   "leaf": 3,
+   "age": 7,
+   "grafts": []
+  },
+  "sha256": "cab237db370534b79a8e3e6ad43a925ef72a299c0d4102510ed19acdbb0367e3"
+ },
+ {
+  "tree": {
+   "seed": 3208781037,
+   "habit": 0,
+   "blossom": 1,
+   "leaf": 2,
+   "age": 7,
+   "grafts": []
+  },
+  "sha256": "76d99d845a114e41645476946968d218b05ff365f47c20b0463bccc135e024a1"
+ }
+]

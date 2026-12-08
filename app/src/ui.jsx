@@ -1,0 +1,376 @@
+// The parts every screen shares: the header and its menu, the foot of the first screen, the footer, the wallet sheet.
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { Link, navigate } from './router.jsx';
+import { Wordmark } from './brand.jsx';
+import { CONFIG, PREVIEW, gnot } from './config.js';
+import { useStore } from './store.js';
+import { approvals, previewName } from './wallet/preview-wallet.js';
+import { walletStore, txStore, sheetStore, connect, switchNetwork, switchPreviewAccount, canSwitchAccount, closeSheet, retry, getIntent } from './wallet/wallet.js';
+import { shortAddress } from './trees.js';
+
+export function Icon({ name }) {
+  const paths = {
+    check: 'M3 8.5l3.2 3.2L13 4.8',
+    close: 'M3.5 3.5l9 9M12.5 3.5l-9 9',
+  };
+  return (
+    <svg class="icon" viewBox="0 0 16 16" width="1em" height="1em" aria-hidden="true" focusable="false">
+      <path d={paths[name]} fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  );
+}
+
+/** The pages of the site, in the order of the header, the menu and the footer. */
+export const PAGES = [
+  ['/story', 'Story'],
+  ['/orchard', 'Orchard'],
+  ['/journeys', 'Journeys'],
+  ['/garden', 'Garden'],
+  ['/how', 'How it works'],
+  ['/about', 'About'],
+  ['/proof', 'Proof'],
+  ['/questions', 'Questions'],
+];
+
+function currentOf(path, href) {
+  if (path === href) return 'page';
+  if ((href === '/journeys' && path.startsWith('/variety/')) || (href === '/orchard' && path.startsWith('/tree/'))) return 'true';
+  return undefined;
+}
+
+const pageLinks = (path, { onClick, keep, of = PAGES } = {}) =>
+  of.map(([href, name]) => (
+    <Link key={href} class="navlink" href={href} aria-current={currentOf(path, href)} onClick={onClick} data-keep={keep}>
+      {name}
+    </Link>
+  ));
+
+/** The header keeps three pages in sight; the rest hang under one word. */
+const TOP = ['/story', '/orchard', '/garden'];
+function More({ path }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    if (!open) return undefined;
+    const outside = (e) => !ref.current?.contains(e.target) && setOpen(false);
+    const escape = (e) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      ref.current?.querySelector('button')?.focus();
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [open]);
+  const rest = PAGES.filter(([href]) => !TOP.includes(href));
+  const here = rest.some(([href]) => currentOf(path, href));
+  return (
+    <div class={`more${open ? ' open' : ''}`} ref={ref} onFocusOut={(e) => e.relatedTarget && !ref.current.contains(e.relatedTarget) && setOpen(false)}>
+      <button class={`navlink more-open${here ? ' here' : ''}`} type="button" aria-expanded={open} aria-controls="more-pages" onClick={() => setOpen((o) => !o)}>
+        More
+      </button>
+      <div class="more-list" id="more-pages">
+        {pageLinks(path, { of: rest, onClick: () => setOpen(false) })}
+      </div>
+    </div>
+  );
+}
+
+/** The menu of narrower screens: a modal dialog, so the page behind is inert, Escape closes it and focus comes back. */
+function Menu({ open, path, onClose }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (open && !d.open) d.showModal();
+    else if (!open && d.open) d.close();
+  }, [open]);
+  useEffect(() => {
+    if (!open || typeof matchMedia !== 'function') return undefined;
+    const wide = matchMedia('(min-width: 1100px)');
+    const gone = () => wide.matches && ref.current?.close();
+    wide.addEventListener('change', gone);
+    return () => wide.removeEventListener('change', gone);
+  }, [open]);
+  const close = () => ref.current?.close();
+  return (
+    <dialog ref={ref} class="menu" aria-label="Menu" onClose={onClose}>
+      <div class="menu-head">
+        <Link class="home-link" href="/" aria-label="Budwood" onClick={close}>
+          <Wordmark />
+        </Link>
+        <button class="menu-close" type="button" aria-label="Close the menu" onClick={close}>
+          <Icon name="close" />
+        </button>
+      </div>
+      <nav aria-label="Menu pages">{pageLinks(path, { onClick: close })}</nav>
+    </dialog>
+  );
+}
+
+export function Header({ path }) {
+  const w = useStore(walletStore);
+  const [menu, setMenu] = useState(false);
+  const ready = w.phase === 'ready';
+  const label = ready ? (PREVIEW ? previewName(w.address) : shortAddress(w.address)) : PREVIEW ? 'Connect wallet' : 'Connect Adena';
+  const short = ready ? 'Connected' : 'Connect';
+  return (
+    <>
+      <header>
+        <Link class="home-link" href="/" aria-label="Budwood" data-keep="box">
+          <Wordmark />
+        </Link>
+        <div class="bar">
+          <nav class="pages" aria-label="Pages" data-keep="box">
+            {pageLinks(path, { of: PAGES.filter(([href]) => TOP.includes(href)) })}
+            <More path={path} />
+          </nav>
+          <button class="menu-open" type="button" aria-haspopup="dialog" onClick={() => setMenu(true)} data-keep="box">
+            Menu
+          </button>
+          <button class="button secondary" type="button" onClick={connect} data-keep="box" data-wallet>
+            <span class="wide">{label}</span>
+            <span class="narrow">{short}</span>
+          </button>
+        </div>
+      </header>
+      <Menu open={menu} path={path} onClose={() => setMenu(false)} />
+    </>
+  );
+}
+
+/** What is true about where the trees on the page come from. */
+export function Provenance({ read }) {
+  if (PREVIEW) return null; // the strip at the bottom of every page says it
+  return (
+    <p class="provenance" data-keep="text">
+      Read from <a href={`${CONFIG.gnoweb}/${CONFIG.realm.replace('gno.land/', '')}`}>{CONFIG.realm}</a> on Onyx{read ? `, block ${read.toLocaleString('en')}` : ''}.
+    </p>
+  );
+}
+
+const realmLink = () => <a href={`${CONFIG.gnoweb}/${CONFIG.realm.replace('gno.land/', '')}`}>{CONFIG.realm}</a>;
+const startOver = () => document.dispatchEvent(new CustomEvent('budwood:reset-preview'));
+const StartOver = () => (
+  <button class="textbutton" type="button" aria-label="Start over: removes the trees you planted in this preview" onClick={startOver}>
+    Start over
+  </button>
+);
+
+function Entry({ strip = false }) {
+  return (
+    <p class="entry">
+      <a href={CONFIG.hackathon} target="_blank" rel="noreferrer">
+        Gnome Tavern hackathon entry on DoraHacks
+      </a>
+      <span class={strip ? 'wide' : undefined}>. Built on Gno.land.</span>
+    </p>
+  );
+}
+
+/** The foot of a first screen that is a scene: what is true about the tree on it, within sight. */
+export function Strip({ sample = false }) {
+  return (
+    <div class="strip">
+      <Entry strip />
+      {PREVIEW ? (
+        <p class="state">
+          <span class="wide">Preview build: the orchard is computed in this browser, not read from a chain.</span>
+          <span class="narrow">Preview: computed in this browser, not on a chain.</span>
+          {sample ? ' The tree on this page is a sample.' : ''} <StartOver />
+        </p>
+      ) : (
+        <p class="state">
+          Realm {realmLink()} on Onyx.{sample ? ' The tree on this page is a sample.' : ''}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** The footer at the end of every page. */
+export function Footer({ path, sample = false }) {
+  return (
+    <footer class="foot">
+      <nav aria-label="Footer">{pageLinks(path)}</nav>
+      {PREVIEW ? (
+        <p class="state">
+          Preview build: the orchard is computed in this browser, not read from a chain.{sample ? ' The tree on this page is a sample.' : ''} <StartOver />
+        </p>
+      ) : (
+        <p class="state">
+          Realm {realmLink()} on Onyx.{sample ? ' The tree on this page is a sample.' : ''}
+        </p>
+      )}
+      <Entry />
+      <div class="foot-mark" aria-hidden="true">
+        <Wordmark />
+      </div>
+    </footer>
+  );
+}
+
+function sheetView(w, tx, approval) {
+  const intent = getIntent();
+  const fee = tx.fee ? `up to ${gnot(tx.fee)} in fees and no other coins` : '';
+  switch (tx.phase) {
+    case 'signing':
+      if (PREVIEW) {
+        return {
+          id: 'signing',
+          title: 'Approve in the preview wallet',
+          line: `${tx.label}. In the preview nothing is sent: this stands in for the Adena window.`,
+          action: approval ? { label: 'Approve', onClick: approval.approve } : null,
+          secondary: approval ? { label: 'Close the request', onClick: approval.reject } : null,
+          busy: !approval,
+        };
+      }
+      return { id: 'signing', title: 'Approve in Adena', line: `${tx.label}. Adena shows the fee: ${fee}.`, busy: true };
+    case 'pending':
+      return {
+        id: 'pending',
+        title: 'Waiting for a block',
+        line: PREVIEW ? 'The preview puts it in the next block, a few seconds from now.' : 'Sent. The chain puts it in the next block, about four seconds.',
+        detail: PREVIEW ? '' : tx.hash,
+        busy: true,
+      };
+    case 'confirmed': {
+      const done = intent?.done ?? {};
+      const href = typeof done.href === 'function' ? done.href(tx) : done.href;
+      return {
+        id: 'confirmed',
+        title: 'Done',
+        line: done.line ?? 'It is in the orchard.',
+        detail: PREVIEW ? 'A preview change, kept in this browser.' : `Transaction ${tx.hash}, block ${tx.height}`,
+        action: { label: done.action ?? 'Close', href, onClick: href ? undefined : closeSheet, closes: true },
+        secondary: href ? { label: 'Close', onClick: closeSheet } : null,
+      };
+    }
+    case 'rejected':
+      return { id: 'rejected', title: 'You closed the request', line: 'Nothing changed. Your orchard is as it was.', action: { label: 'Try again', onClick: retry }, secondary: { label: 'Close', onClick: closeSheet } };
+    case 'failed':
+      return {
+        id: 'failed',
+        title: PREVIEW ? 'The call failed' : 'The chain said no',
+        line: tx.reason || 'The call failed.',
+        detail: tx.hash && !PREVIEW ? `Transaction ${tx.hash}` : '',
+        fail: true,
+        action: { label: 'Try again', onClick: retry },
+        secondary: { label: 'Close', onClick: closeSheet },
+      };
+    default:
+  }
+  const what = PREVIEW ? 'the preview wallet' : 'Adena';
+  switch (w.phase) {
+    case 'none':
+      return {
+        id: 'none',
+        title: 'Install Adena',
+        line: 'Budwood signs with the Adena wallet. Install it for this browser, make an account, then come back.',
+        action: { label: 'Get Adena', href: 'https://www.adena.app/', external: true },
+        secondary: { label: 'Close', onClick: closeSheet },
+      };
+    case 'connecting':
+      return { id: 'connecting', title: `Waiting for ${what}`, line: PREVIEW ? 'Connecting the preview wallet.' : 'Approve the connection in the Adena window.', busy: true, secondary: { label: 'Close', onClick: closeSheet } };
+    case 'locked':
+      return { id: 'locked', title: `Unlock ${what}`, line: w.message || 'Unlock the wallet, then try again.', action: { label: 'Try again', onClick: connect }, secondary: { label: 'Close', onClick: closeSheet } };
+    case 'wrongNetwork':
+      return {
+        id: 'wrongNetwork',
+        title: 'Switch Adena to Onyx',
+        line: w.message || `${PREVIEW ? 'The preview wallet' : 'Adena'} is on ${w.chainId || 'another network'}. Budwood runs on the Onyx testnet, ${CONFIG.chainId}.`,
+        action: { label: 'Switch to Onyx', onClick: switchNetwork },
+        secondary: { label: 'Close', onClick: closeSheet },
+      };
+    case 'ready':
+      return {
+        id: 'ready',
+        title: 'Connected',
+        line: PREVIEW ? `${previewName(w.address)}. A stand-in, not a real address.` : `${w.address} on the Onyx testnet.`,
+        detail: PREVIEW ? (canSwitchAccount() ? 'There are two stand-in growers, so you can leave a cutting from one and accept it as the other.' : '') : 'Test GNOT only. Need some? The faucet gives 50 a day.',
+        action: PREVIEW ? { label: 'Close', onClick: closeSheet } : { label: 'Open the faucet', href: CONFIG.faucet, external: true },
+        secondary: PREVIEW ? (canSwitchAccount() ? { label: `Switch to ${previewName(w.address === 'preview-wallet' ? 'preview-wallet-b' : 'preview-wallet')}`, onClick: switchPreviewAccount } : null) : { label: 'Close', onClick: closeSheet },
+      };
+    default:
+      return {
+        id: 'idle',
+        title: PREVIEW ? 'Connect the preview wallet' : 'Connect Adena',
+        line: PREVIEW
+          ? 'This preview has no chain behind it. The preview wallet stands in for Adena so you can try every step.'
+          : 'Budwood needs your address to plant and graft for you. It never asks for your keys.',
+        action: { label: PREVIEW ? 'Connect preview wallet' : 'Connect Adena', onClick: connect },
+        secondary: { label: 'Close', onClick: closeSheet },
+        message: w.message,
+      };
+  }
+}
+
+export function WalletSheet() {
+  const sheet = useStore(sheetStore);
+  const w = useStore(walletStore);
+  const tx = useStore(txStore);
+  const { pending } = useStore(approvals);
+  const first = useRef(null);
+  const view = sheet.open ? sheetView(w, tx, pending) : null;
+  const key = view ? `${view.id}${view.action ? '1' : '0'}` : '';
+
+  useEffect(() => {
+    if (view) first.current?.focus({ preventScroll: true });
+  }, [key]);
+  useEffect(() => {
+    if (!sheet.open) return undefined;
+    const esc = (e) => e.key === 'Escape' && closeSheet();
+    document.addEventListener('keydown', esc);
+    return () => document.removeEventListener('keydown', esc);
+  }, [sheet.open]);
+
+  if (!view) return null;
+  const act = view.action;
+  const button = (a, cls, ref) =>
+    a.href ? (
+      a.external ? (
+        <a class={`button ${cls}`} href={a.href} target="_blank" rel="noreferrer" ref={ref} onClick={a.closes ? closeSheet : undefined}>
+          {a.label}
+        </a>
+      ) : (
+        <a
+          class={`button ${cls}`}
+          href={a.href}
+          ref={ref}
+          onClick={(e) => {
+            e.preventDefault();
+            closeSheet();
+            navigate(a.href);
+          }}
+        >
+          {a.label}
+        </a>
+      )
+    ) : (
+      <button class={`button ${cls}`} type="button" ref={ref} onClick={a.onClick}>
+        {a.label}
+      </button>
+    );
+
+  return (
+    <section class="sheet" role="dialog" aria-modal="false" aria-labelledby="sheet-title" data-state={view.id} data-fail={view.fail ? 'true' : 'false'}>
+      <div aria-live="polite" aria-atomic="true">
+        <h2 id="sheet-title" tabIndex={-1} ref={act ? null : first}>
+          {view.title}
+        </h2>
+        <p class="line">{view.line}</p>
+        {view.message && w.phase === 'idle' && <p class="line">{view.message}</p>}
+        {view.detail && <p class="detail">{view.detail}</p>}
+      </div>
+      {(act || view.secondary) && (
+        <div class="sheet-actions">
+          {act && button(act, 'primary', first)}
+          {view.secondary && button(view.secondary, 'secondary')}
+        </div>
+      )}
+    </section>
+  );
+}
