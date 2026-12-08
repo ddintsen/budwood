@@ -1,0 +1,24 @@
+{
+  "name": "budwood-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The Budwood web app: an orchard on Gno.land, read from the realm and signed with Adena.",
+  "scripts": {
+    "dev": "vite --port 4610 --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --port 4612 --host 127.0.0.1",
+    "test": "node --test test/*.test.mjs",
+    "e2e": "node --test --test-concurrency=1 e2e/*.e2e.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "5.3.0",
+    "@fontsource-variable/hanken-grotesk": "5.3.0",
+    "preact": "11.2.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.2",
+    "vite": "8.4.0"
+  }
+}
