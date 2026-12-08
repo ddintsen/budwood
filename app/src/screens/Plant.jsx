@@ -5,7 +5,6 @@ import { useMemo, useState } from 'preact/hooks';
 import { Scene } from '../scene/Scene.jsx';
 import { BLOSSOMS, BLOSSOM_HEX, HABITS, LEAVES, grow } from '../rules.js';
 import { cleanName, LIMITS, RealmPanic } from '../chain/sim.js';
-import { Provenance } from '../ui.jsx';
 import { chain } from '../boot.js';
 import { Link } from '../router.jsx';
 import { motionStore, useAsync, useStore } from '../store.js';
@@ -95,8 +94,7 @@ export function PlantPage() {
         <Scene grown={grown} label="A tree of the kind you raised, grown." />
         <Screen>
           <h1 data-keep="text">You have raised your seedling</h1>
-          <p data-keep="text">Each address raises one seedling. After that wood comes as cuttings: take one from a tree, or accept one from the table.</p>
-          <Provenance />
+          <p data-keep="text">Each address raises one. From here, wood comes as cuttings.</p>
           <div class="actions" data-ground>
             <Link class="button primary" href="/orchard" data-keep="box">
               See the orchard
@@ -147,7 +145,7 @@ export function PlantPage() {
               </button>
             </div>
             <p id="name-help" class="help" aria-live="polite">
-              {touched && problem ? problem : 'Up to 24 letters, digits, spaces, hyphens and apostrophes.'}
+              {touched && problem ? problem : ''}
             </p>
           </div>
           <Wardrobe habit={habit} blossom={blossom} leaf={leaf} seed={EXAMPLE_SEED} pick={pick} />
@@ -159,9 +157,7 @@ export function PlantPage() {
               Surprise me
             </button>
           </div>
-          <p class="help">The tree on the page is one of this kind. Its exact shape is set when it is planted.</p>
         </form>
-        <Provenance />
         <Stages age={age} setAge={toAge} />
         <Burst at={burst} color={BLOSSOM_HEX[blossom]} />
       </Screen>

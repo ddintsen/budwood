@@ -6,7 +6,6 @@ import { useAsync, useStore } from '../store.js';
 import { useBlock } from '../clock.js';
 import { PREVIEW } from '../config.js';
 import { Scene } from '../scene/Scene.jsx';
-import { Provenance } from '../ui.jsx';
 import { wishName } from '../wishes.js';
 import { walletStore, submit, connect } from '../wallet/wallet.js';
 import { growTree, blossomName, shortAddress, number } from '../trees.js';
@@ -69,18 +68,15 @@ export function CuttingPage({ id }) {
     ? o.state === 'accepted'
       ? `${quicker ? 'Someone was quicker. It was accepted' : 'Accepted'} at block ${number(o.closedAt)}${taken?.owner ? ` by ${taken.owner === wallet.address ? 'you' : shortAddress(taken.owner)}` : ''}. It grows on as tree ${o.taken}.`
       : `Withdrawn at block ${number(o.closedAt)}. It cannot be accepted any more.`
-    : `Left by ${who} at block ${number(o.height)}, ${table ? 'for whoever comes next' : `for ${forWhom(o.to, wallet.address)}`}.`;
+    : `Left by ${who}, ${table ? 'for whoever comes next' : `for ${forWhom(o.to, wallet.address)}`}.`;
+  // a second line only where something stands in the way
   const reason = !open
     ? ''
-    : own
-      ? 'It is your cutting. Share its link, or take it back.'
-      : forOther
-        ? `It was left for ${shortAddress(o.to)}. Only that address can accept it.`
-        : waiting
-          ? 'Take one, leave one: you can accept from the table again once someone accepts a cutting of yours. Leave one from your own tree.'
-          : ready
-            ? `It arrives as a tree in its ${ordinal(o.gen)} generation, with your address on it and the giver’s tree written in its past.`
-            : 'Connect your wallet to accept it. Nothing is asked of you until you do.';
+    : forOther
+      ? `Only ${shortAddress(o.to)} can accept it.`
+      : waiting
+        ? 'Take one, leave one: you can accept again once someone accepts yours.'
+        : '';
 
   return (
     <>
@@ -95,7 +91,6 @@ export function CuttingPage({ id }) {
           {lead} {open || o.state === 'accepted' ? `Its wish: “${wishName(o.wish)}”.` : ''}
         </p>
         {reason && <p data-keep="text">{reason}</p>}
-        <Provenance />
         <div class="actions" data-ground>
           {open && own ? (
             <>

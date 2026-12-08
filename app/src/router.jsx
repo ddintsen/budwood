@@ -1,6 +1,7 @@
 // Addresses are real paths (/tree/12), so a tree can be shared; the host serves index.html for every path.
 import { useEffect, useReducer } from 'preact/hooks';
 import { driven } from './arrival.js';
+import { leaveOverlays } from './overlay.js';
 
 const listeners = new Set();
 const notify = () => listeners.forEach((f) => f());
@@ -8,7 +9,9 @@ if (typeof window !== 'undefined') window.addEventListener('popstate', notify);
 
 export function navigate(url, { replace = false } = {}) {
   const from = location.pathname;
-  history[replace ? 'replaceState' : 'pushState'](null, '', url);
+  // from an open sheet or menu the new page takes that step's place, so Back leads to the page before
+  history[replace || history.state?.over ? 'replaceState' : 'pushState'](null, '', url);
+  leaveOverlays();
   const show = () => {
     notify();
     window.scrollTo(0, 0);

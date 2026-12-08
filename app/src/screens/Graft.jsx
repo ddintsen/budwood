@@ -7,7 +7,6 @@ import { useBlock } from '../clock.js';
 import { Scene } from '../scene/Scene.jsx';
 import { stockIds } from '../chain/sim.js';
 import { MAX_GRAFTS } from '../rules.js';
-import { Provenance } from '../ui.jsx';
 import { walletStore, submit, connect } from '../wallet/wallet.js';
 import { growTree, blossomName, cap, blocksToNext, wait, isMine } from '../trees.js';
 import { Bare, ReadFailed, Reading, Screen, useTitle } from './common.jsx';
@@ -62,8 +61,8 @@ export function GraftPage({ query }) {
 
   if (!ready || !target) {
     const why = !ready
-      ? { title: 'Connect to choose your tree', line: `${cutting} is waiting. Connect your wallet and the page shows your trees.`, action: <button class="button primary" type="button" onClick={connect} data-keep="box">Connect to continue</button> }
-      : { title: 'You have no tree yet', line: `${cutting} needs a tree of yours to be bound on. Plant one first; it takes about thirty seconds to reach the generation that takes a cutting.`, action: <Link class="button primary" href="/plant" data-keep="box">Plant your tree</Link> };
+      ? { title: 'Connect to choose your tree', line: `${cutting} is waiting for your tree.`, action: <button class="button primary" type="button" onClick={connect} data-keep="box">Connect to continue</button> }
+      : { title: 'You have no tree yet', line: `${cutting} needs a tree of yours. A new one takes a graft after about half a minute.`, action: <Link class="button primary" href="/plant" data-keep="box">Plant your tree</Link> };
     return (
       <>
         <Bare label="A bare tree: no tree of yours is shown yet" />
@@ -116,7 +115,6 @@ export function GraftPage({ query }) {
             </select>
           </div>
         )}
-        <Provenance />
         <div class="actions" data-ground>
           <button class="button primary" type="button" onClick={graft} disabled={!stock} data-keep="box">
             Graft

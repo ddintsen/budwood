@@ -1,12 +1,13 @@
-// Which world the whole site is drawn in: the blue hour (WebGL; the live scene and the stills it rendered) or, where
-// the browser cannot draw 3D, the flat spring sky with the same trees drawn flat. One answer for every page.
+// The site has one look, the blue hour. What differs is how a tree is drawn: live in 3D where the browser can (WebGL),
+// and elsewhere flat, among the same pictures the 3D scene rendered beforehand. One answer for every page.
 import { createStore } from './store.js';
 import { webglOK } from './scene3d/support.js';
 
 export const worldStore = createStore({ gl: false });
 
 function set(gl) {
-  document.documentElement.classList.toggle('gl', gl);
+  document.documentElement.classList.add('gl'); // the blue hour's dress (styles.css)
+  document.documentElement.classList.toggle('flat', !gl);
   if (worldStore.get().gl !== gl) worldStore.set({ gl });
 }
 

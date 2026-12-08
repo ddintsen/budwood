@@ -4,7 +4,9 @@ const RPC = 'https://rpc.onyx.testnets.gno.land:443';
 const GNOWEB = 'https://onyx.testnets.gno.land';
 const GAS_WANTED = 300_000_000;
 const GAS_FEE = 600_000; // ugnot
-const MAX_DEPOSIT = '10000000ugnot';
+// A ceiling, not a price: only the bytes actually stored are charged, at the moment the package is switched on.
+// A realm of this size stores about twice its source, so 10 GNOT was too low and the approver left it parked.
+const MAX_DEPOSIT = '30000000ugnot';
 const NS = /^(g1[0-9a-z]{38}|nym-[a-z0-9-]+|[a-z][a-z0-9_]*)$/;
 
 const $ = (id) => document.getElementById(id);
@@ -89,7 +91,7 @@ async function connect() {
   $('balance').textContent = `${gnot.toLocaleString('en', { maximumFractionDigits: 3 })} test GNOT`;
   $('account').hidden = false;
   if (!$('ns').value) $('ns').value = address;
-  say('connectStatus', gnot < 12 ? 'Less than 12 test GNOT: get more at faucet.gno.land, then connect again.' : 'Connected.', gnot < 12);
+  say('connectStatus', gnot < 35 ? 'Less than 35 test GNOT: get more at faucet.gno.land, then connect again.' : 'Connected.', gnot < 35);
   await refresh();
 }
 

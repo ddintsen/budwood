@@ -102,6 +102,8 @@ test('buttons stand clear of the words: 48 px on a wide page, 32 on a phone, nev
       const tight = await page.evaluate((min) => {
         const out = [];
         for (const a of document.querySelectorAll('main .actions')) {
+          // hidden where a tab does the job, and the workshop's bar that stays at the foot of the screen
+          if (!a.getBoundingClientRect().height || getComputedStyle(a).position === 'sticky') continue;
           const top = a.getBoundingClientRect().top;
           let before = a.previousElementSibling;
           while (before && (!before.getBoundingClientRect().height || getComputedStyle(before).position === 'absolute' || getComputedStyle(before).position === 'fixed')) before = before.previousElementSibling;

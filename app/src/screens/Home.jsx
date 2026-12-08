@@ -5,19 +5,19 @@ import { Scene } from '../scene/Scene.jsx';
 import { Link } from '../router.jsx';
 import { growTree, SAMPLE } from '../trees.js';
 import { useTitle } from './common.jsx';
-import { Band, Figure, TextLink, WORKS } from './parts.jsx';
+import { Figure, TextLink } from './parts.jsx';
 import { Strip } from '../ui.jsx';
 import { WISHES } from '../wishes.js';
 
 const { grown } = growTree(SAMPLE, 0);
-const SAY = 'Every tree here grows with the blocks, whether or not anyone is watching. A cutting you give away keeps growing in someone else’s hands, and the one they give on carries yours with it. Budwood remembers every hand.'.split(' ');
+const SAY = 'A cutting you give away keeps growing in someone else’s hands.'.split(' ');
 const TAGS = [{ union: 0, name: 'Crimson graft', origin: 'From sample tree 4021, bound in generation 3', short: 'Sample tree 4021' }];
 
-
+/** The three ways wood moves: a picture and a name each; what they do is on How it works. */
 const WAYS = [
-  { id: 'grafted', title: 'Cut and graft', status: WORKS, text: 'Take a grown branch from another tree and bind it onto yours. The new limb keeps its own blossom.', caption: 'An example: sample tree 1857 with a branch of the Crimson founder bound onto it.' },
-  { id: 'founder-5', title: 'Leave a cutting', status: WORKS, text: 'Set a branch aside for one person, or leave it on the table for whoever comes next, with a wish.' },
-  { id: 'young', title: 'Accept a cutting', status: WORKS, text: 'It arrives already grown, with the giver’s tree written on it and the wishes of the gifts that led to it.' },
+  { id: 'grafted', title: 'Cut and graft', to: '/how#graft' },
+  { id: 'founder-5', title: 'Leave a cutting', to: '/how#leave' },
+  { id: 'young', title: 'Accept a cutting', to: '/how#accept' },
 ];
 
 export function Home() {
@@ -57,10 +57,6 @@ export function Home() {
               Raise a seedling
             </Link>
           </div>
-          <p class="table-card">
-            <span class="wide">Cuttings left for whoever comes next lie on the table in the orchard.</span>
-            <span class="narrow">The table is in the orchard.</span>
-          </p>
         </div>
         <Strip sample />
         <div class="below">
@@ -75,35 +71,26 @@ export function Home() {
               </p>
               <div class="actions">
                 <TextLink href="/story">See the story</TextLink>
-                <TextLink href="/about">What it is</TextLink>
               </div>
             </div>
           </section>
 
-          <section class="stack" aria-labelledby="ways">
-            <h2 id="ways">Three ways wood moves</h2>
-            <ul class="ways">
-              {WAYS.map((w) => (
-                <li key={w.id}>
-                  <Figure id={w.id} caption={w.caption} />
+          <ul class="ways" aria-label="Three ways wood moves">
+            {WAYS.map((w) => (
+              <li key={w.id}>
+                <Link href={w.to}>
+                  <Figure id={w.id} caption={false} />
                   <h3>{w.title}</h3>
-                  <p class="status">{w.status}</p>
-                  <p>{w.text}</p>
-                </li>
-              ))}
-            </ul>
-            <div class="actions">
-              <TextLink href="/how">How it works</TextLink>
-            </div>
-          </section>
+                </Link>
+              </li>
+            ))}
+          </ul>
 
           <section class="band wished" aria-labelledby="wishes">
             <div class="band-head">
               <h2 id="wishes">Every gift carries a wish</h2>
-              <p class="status">{WORKS}</p>
             </div>
             <div class="band-body">
-              <p>The giver chooses one of eight. A tree keeps the wishes of the unbroken line of gifts behind it, so a cutting given on again and again arrives carrying several. There is nothing to type and nothing to moderate.</p>
               <ul class="wishes" aria-label="The eight wishes">
                 {WISHES.map((w) => (
                   <li key={w}>{w}</li>
@@ -111,13 +98,6 @@ export function Home() {
               </ul>
             </div>
           </section>
-
-          <Band id="stands" title="Where it stands">
-            <p>Today this is a preview computed in your browser. The growth rules run in Gno and in JavaScript and are held to the same test vectors, and the preview’s gifts and wishes follow the contract’s rules. Next comes the upload to the Onyx testnet.</p>
-            <div class="actions">
-              <TextLink href="/proof">Proof and status</TextLink>
-            </div>
-          </Band>
         </div>
       </main>
     </>

@@ -36,8 +36,10 @@ export function stageFor(env) {
     s = Math.max(0.45, Math.min(s, room / (d.H - d.crownTop), env.phone ? (room - FOOT) / (d.cord.y - d.crownTop) : s));
   } else if (!still) {
     // on a short wide screen the tree gives way to the headline above it; the crown may reach a little into its feet
+    // a headline set in the left column stands beside the tree, and the tree keeps its full height
     const head = document.querySelector('.screen.home h1')?.getBoundingClientRect();
-    if (head) s = Math.max(0.45, Math.min(s, (H - head.bottom - window.scrollY + 24) / (d.H - d.crownTop)));
+    const words = Math.max(0, ...[...document.querySelectorAll('.screen.home h1 i')].map((e) => e.getBoundingClientRect().right));
+    if (head && words > W * 0.4) s = Math.max(0.45, Math.min(s, (H - head.bottom - window.scrollY + 24) / (d.H - d.crownTop)));
   }
   const px = still ? still.px : (W * d.px) / d.W;
   const py = still ? still.py : env.phone ? Math.min(H - (d.H - d.py) * s, H - FOOT - (d.cord.y - d.py) * s) : H - (d.H - d.py) * s;
