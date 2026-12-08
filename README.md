@@ -1,8 +1,15 @@
 # Budwood
 
-**Leave something that keeps growing.** Budwood is an orchard on [Gno.land](https://gno.land). Take a cutting from any grown branch, or leave one for a stranger with a wish. What you leave grows on in other hands, and the chain remembers every hand it passed through.
+**An orchard on Gno.land for anyone who would rather pass something on than own it: take a cutting from a tree, or leave one for a stranger with a wish, and it grows on in other hands.** It needs Gno because the orchard is the contract: a realm grows each tree with the blocks, draws it in `Render` and keeps every hand its wood passed through. No coins, no prices, no administrator.
 
 (Budwood is the wood a grower cuts buds from for grafting.)
+
+| At a glance | |
+| --- | --- |
+| Live app | https://budwood.click ([how to check it](https://budwood.click/entry.html)) |
+| Realm | [`gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard`](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard), [a tree the realm draws](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/1) |
+| Tests | 81 Gno tests pass (12 growth, 69 orchard); `gno test -v .` in each package |
+| On chain, 8 December 2026 | 8 founder trees; no visitor transaction yet |
 
 Built for the [Gnome Tavern hackathon](https://dorahacks.io/hackathon/gnome-tavern/detail) on DoraHacks.
 
@@ -11,11 +18,20 @@ Built for the [Gnome Tavern hackathon](https://dorahacks.io/hackathon/gnome-tave
 | Part | State |
 | --- | --- |
 | Growth rules | Written twice, in Gno (`realm/p/growth`) and in JavaScript (`prototype/first-frame`), and held to the same test vectors: the Gno output matches SHA-256 hashes made by the JavaScript code on 58 trees. |
-| Realm | `realm/r/orchard`, written in Gno with tests. It takes no coins, keeps no balance and has no administrator. Not yet uploaded to a chain. |
-| Web app | Runs today as a **preview**: the orchard is computed in your browser by a JavaScript copy of the realm's rules and kept in `localStorage`. Nothing is read from a chain and no transaction is sent. Set `VITE_REALM_PATH` and the same app reads the realm through the Onyx RPC and signs with [Adena](https://www.adena.app/). |
-| Onyx testnet | After the upload this table is updated with the realm path and the first transaction hashes. |
+| Realm | `realm/r/orchard`, written in Gno with tests, on the Onyx testnet at [`gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard`](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard) since 8 December 2026. It takes no coins, keeps no balance and has no administrator. |
+| Web app | Reads that realm through the Onyx RPC and signs with [Adena](https://www.adena.app/). Built without `VITE_REALM_PATH` it runs as a **preview**: the orchard is computed in your browser by a JavaScript copy of the realm's rules, and nothing is sent. |
 
-Live preview: https://budwood-ten.vercel.app
+Live app: https://budwood.click
+
+## On Onyx
+
+| What | Path or transaction |
+| --- | --- |
+| Growth package | `gno.land/p/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/growth` |
+| Orchard realm | [`gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard`](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard) ([source](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard$source)) |
+| Growth uploaded | `f83094ef36a8a191dba1e50582a6cffa35bc5726fbc460336a83b35f5bf664c1` (block 1715229) |
+| Orchard uploaded | `3149e362476457d608f36a0753f5c3f36a32b49f437666b999710ede5f3951f3` (block 1715567) |
+| Orchard switched on | `d4264da84b87ea76c84d94fdff383d9891cea5b1dad0fb6377b68df5937266b3` (block 1715574) |
 
 ## What you can do
 
@@ -30,16 +46,16 @@ The table keeps itself: an address may accept from the table while its table acc
 
 There are no coins, prices, tokens, rankings or free-text messages.
 
-## Try the preview
+## Try it
 
-Open the live preview, or run it locally (below). The preview wallet stands in for Adena and has **two stand-in growers**, so one visitor can play both hands of a gift:
+Open the live app. Reading the orchard needs nothing; to act you need [Adena](https://www.adena.app/) and test GNOT from the [faucet](https://faucet.gno.land) (the app offers to switch Adena to Onyx).
 
-1. Connect the preview wallet, raise a seedling, and wait a few seconds for it to reach its third generation.
+1. Raise a seedling, or open a founder tree and take a cutting.
 2. Open your tree, choose **Leave a cutting**, pick a branch and a wish, and leave it on the table.
-3. Open the wallet sheet and switch to the other preview grower, open the cutting's link and accept it.
-4. Switch back: your garden says what grew from your wood while you were away.
+3. Send its link; whoever opens it can accept it.
+4. Your garden says what grew from your wood while you were away.
 
-`?blockms=100` makes a preview block pass every 100 ms; the default follows Onyx's 3.6 seconds.
+Without a wallet, run the preview (below, no `VITE_REALM_PATH`): its stand-in wallet has **two growers**, so one visitor can play both hands of a gift. `?blockms=100` makes a preview block pass every 100 ms; the default follows Onyx's 3.6 seconds.
 
 ## How it works
 
@@ -47,6 +63,14 @@ Open the live preview, or run it locally (below). The preview wallet stands in f
 - **One set of rules, two languages.** Integer-only growth (truncating division, a 32-bit hash, a sine table) means the realm and the browser draw the same tree.
 - **The realm** (`realm/r/orchard`) has seven calls: `Plant`, `Take`, `Offer`, `Accept`, `Withdraw`, `Graft`, `Prune`. Each is a plain wallet call that sends no coins. It also answers read calls with JSON (`TreeJSON`, `List`, `Table`, `Hands`, `Line`, `Variety`, `Grower`, `Spread`, `OfferJSON`) and draws its own pages with `Render`. Any realm can show a grower's first tree through `Mark`.
 - **The full contract**, with limits, gas figures and why a call stops, is in [`realm/README.md`](realm/README.md).
+
+## Limits today
+
+- Testnet only. A testnet can be reset.
+- No administrator also means no patches: a fix would be a new realm.
+- 6 trees per address, 2,000 trees in the orchard.
+- "Take one, leave one" counts addresses, not people.
+- Not yet checked on real phones, Safari or Firefox.
 
 ## Repository
 

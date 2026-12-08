@@ -7,7 +7,6 @@ import { useAsync, useStore } from '../store.js';
 import { useBlock } from '../clock.js';
 import { walletStore } from '../wallet/wallet.js';
 import { Scene } from '../scene/Scene.jsx';
-import { Provenance } from '../ui.jsx';
 import { blossomName, growTree, isMine, number, shortAddress } from '../trees.js';
 import { wishName } from '../wishes.js';
 import { ReadFailed, Reading, Screen, useTitle } from './common.jsx';
@@ -76,7 +75,6 @@ export function VarietyPage({ id }) {
   };
   const { grown, age } = growTree(t, height);
   const mine = isMine(t, wallet.address);
-  const start = t.founder ? `Started on tree ${t.id}, a founder planted with the realm.` : `Started on tree ${t.id}, ${mine ? 'your seedling' : 'a seedling'} planted at block ${number(t.born)}.`;
   const others = v.trees - 1;
 
   const path = (
@@ -117,13 +115,11 @@ export function VarietyPage({ id }) {
       <Scene grown={grown} label={label(t, { age })} animKey={`v${t.id}`} />
       <Screen below={path}>
         <h1 data-keep="text">{t.name}</h1>
-        <p class="lead" data-keep="text">{start}</p>
-        <p data-keep="text">
+        <p class="lead" data-keep="text">
           {others === 0 && v.limbs === 0
             ? `No one has taken this wood yet.${mine ? '' : ' Be the second to keep it.'}`
             : `Its ${blossomName(t.blossom)} blossom grows on ${woodWords(v)}${v.deepest ? `, as far as ${v.deepest} ${v.deepest === 1 ? 'hand' : 'hands'} down` : ''}.`}
         </p>
-        <Provenance />
         <div class="actions" data-ground>
           <Link class="button primary" href={mine ? `/tree/${t.id}` : `/tree/${t.id}?pick=1`} data-keep="box">
             {mine ? 'Open your tree' : 'Cut a branch'}

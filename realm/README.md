@@ -244,3 +244,5 @@ Storage added by a call, in bytes, from filetests run one step at a time: `Plant
 With a Gno 1.8 toolchain, run `gno test -v .` in `p/growth` and in `r/orchard`. The realm needs the `avl` and `testutils` packages from the Gno examples. `r/orchard/filetests` checks the events.
 
 The paths in the sources (`gno.land/p/budwood/growth`, `gno.land/r/budwood/orchard`) are placeholders; `node tools/pack-realm.mjs --ns <namespace>` rewrites them for upload.
+
+On Onyx since 8 December 2026 as `gno.land/p/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/growth` and `gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard`. Storage deposit paid when each was switched on: 5.75 and 17.54 test GNOT.

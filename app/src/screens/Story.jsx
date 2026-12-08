@@ -23,7 +23,7 @@ const SCENE_LABELS = [
   'The keeper cuts a twig with his grafting knife beside the grown tree.',
   'The keeper walks with his lantern toward a new tree that rises from the ground.',
   'The keeper kneels and ties a tag onto a young twig. Paper tags with wishes hang from the tree.',
-  'The orchard at night. Lights fly between the trees for the acts recorded in this preview.',
+  `The orchard at night. Lights fly between the trees for the acts recorded ${PREVIEW ? 'in this preview' : 'in the orchard'}.`,
   'The keeper holds his lantern high, looking up at the night over the orchard.',
 ];
 
@@ -362,14 +362,6 @@ export function Story() {
   // a new screen opens at its top, whatever was read before it
   useLayoutEffect(() => window.scrollTo(0, 0), []);
 
-  // the stills are the blue hour too: without 3D the header, buttons and footer dress for it here
-  useEffect(() => {
-    if (gl) return undefined;
-    const root = document.documentElement;
-    root.classList.add('gl');
-    return () => root.classList.toggle('gl', worldStore.get().gl);
-  }, [gl]);
-
   // without 3D: the trees people planted are drawn over the night's still; the founders are in the picture already
   const flatNight = gl ? [] : then.filter((t) => !t.founder).slice(0, 3).map((t) => ({ grown: grownAs(t, stageOf(t, at)) }));
   const flatHero = hero ? [{ grown: replay?.grown ?? heroGrown, frame: heroGrown }] : [];
@@ -432,7 +424,7 @@ export function Story() {
         <div class="words">
           <h2 id="ch-leave">Leave one for the next.</h2>
           <p class="lead">Whoever receives a cutting can leave one in turn, with a wish. The wishes travel with the wood.</p>
-          <p class="status">Works in this preview: leave a cutting from any tree of yours.</p>
+          <p class="status">Leave a cutting from any tree of yours.</p>
         </div>
         <ul class={`hung-wishes${gathered ? ' gathered' : ''}`} aria-label="The eight wishes">
           {WISHES.map((w, i) => (
@@ -479,7 +471,6 @@ export function Story() {
               Cut a branch
             </Link>
           </div>
-          <p class="status">{PREVIEW ? 'Preview chain. On Onyx these will be real transactions.' : 'Read from the realm on Onyx.'}</p>
         </div>
       </section>
 
@@ -522,9 +513,11 @@ export function Story() {
               </div>
             </>
           )}
-          <p class="status">
-            Your trees and what grew from them are in <Link href="/garden">your garden</Link>.
-          </p>
+          {hero && (
+            <p class="status">
+              Your trees and what grew from them are in <Link href="/garden">your garden</Link>.
+            </p>
+          )}
         </div>
       </section>
 

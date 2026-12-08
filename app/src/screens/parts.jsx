@@ -1,10 +1,8 @@
 // The pieces the pages are made of: the opening on the blue-hour world, a band of words on the ground below it, and
-// the pictures of trees (stills of the app's own 3D scene; the same tree drawn flat where there is no 3D).
+// the pictures of trees (stills of the app's own 3D scene; a tree that has no still is drawn flat).
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useFit } from '../fit.js';
 import { Link } from '../router.jsx';
-import { useStore } from '../store.js';
-import { worldStore } from '../world.js';
 import { treeMarkup } from '../rules.js';
 import { PLATES, grownOf, altOf } from '../plates.js';
 
@@ -26,11 +24,10 @@ export function Drawing({ grown, label, frame = grown, class: cls = 'drawing' })
 }
 
 export function Plate({ id }) {
-  const { gl } = useStore(worldStore);
   const p = PLATES[id];
   if (p.size === 'hero') {
     const wide = urlOf(`${id}-wide`);
-    if (!gl || !wide) return <Drawing class="plate flat" grown={grownOf(id)} label={altOf(id)} />;
+    if (!wide) return <Drawing class="plate flat" grown={grownOf(id)} label={altOf(id)} />;
     return (
       <picture class="plate">
         <source media="(max-width: 699px), (orientation: portrait)" srcSet={urlOf(`${id}-tall`)} width="720" height="1440" />
@@ -39,7 +36,7 @@ export function Plate({ id }) {
     );
   }
   const url = urlOf(`${id}-tile`);
-  if (!gl || !url) return <Drawing class="tile flat" grown={grownOf(id)} frame={grownOf(p.frame ?? id)} label={altOf(id)} />;
+  if (!url) return <Drawing class="tile flat" grown={grownOf(id)} frame={grownOf(p.frame ?? id)} label={altOf(id)} />;
   return <img class="tile" src={url} alt={altOf(id)} width="720" height="900" loading="lazy" decoding="async" />;
 }
 
@@ -55,7 +52,7 @@ export function Figure({ id, caption }) {
   return (
     <figure>
       <Plate id={id} />
-      <figcaption>{caption ?? PLATES[id].caption}</figcaption>
+      {caption !== false && <figcaption>{caption ?? PLATES[id].caption}</figcaption>}
     </figure>
   );
 }
@@ -86,8 +83,11 @@ const Seal = () => (
   </svg>
 );
 
-/** The opening of a page: the headline and lead on open sky, over a tree the app's renderer drew. */
-export function Hero({ plate, title, lead, children }) {
+/**
+ * The opening of a page: the headline and one line on open sky, over a tree the app's renderer drew. `list` marks a page
+ * whose trees are its content: on a phone they follow the words at once. `note` is said where the picture needs it.
+ */
+export function Hero({ plate, title, lead, list = false, note, children }) {
   const head = useRef(null);
   useFit(head, title);
   // the foot of the first screen is the page's own contents, read from its section titles
@@ -109,7 +109,7 @@ export function Hero({ plate, title, lead, children }) {
     h.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
   return (
-    <div class={title.split(' ').length === 2 ? 'hero split' : 'hero'}>
+    <div class={`hero${title.split(' ').length === 2 ? ' split' : ''}${list ? ' list' : ''}`}>
       <Plate id={plate} />
       <div class="hero-words">
         <h1 ref={head}>
@@ -123,7 +123,7 @@ export function Hero({ plate, title, lead, children }) {
         {children}
       </div>
       <Seal />
-      <p class="caption">{PLATES[plate].caption}</p>
+      {note && <p class="caption">{note}</p>}
       {index.length > 0 && (
         <button class="hero-next" type="button" onClick={() => go(index[at % index.length].id)} onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
           <span class="hero-drop" aria-hidden="true" />
@@ -133,6 +133,18 @@ export function Hero({ plate, title, lead, children }) {
         </button>
       )}
     </div>
+  );
+}
+
+/** A title that opens its words on tap. */
+export function More({ id, title, children }) {
+  return (
+    <details class="more-of">
+      <summary>
+        <h2 id={id}>{title}</h2>
+      </summary>
+      <div>{children}</div>
+    </details>
   );
 }
 
@@ -149,7 +161,6 @@ export function Band({ id, title, status, wide = false, children }) {
   );
 }
 
-export const WORKS = 'Works in this preview';
 export const LATER = 'Arrives when the contract is on Onyx';
 
 /** A text link that stands where an action stands. */

@@ -7,7 +7,6 @@ import { PREVIEW } from '../config.js';
 import { MAX_AGE } from '../rules.js';
 import { walletStore, connect } from '../wallet/wallet.js';
 import { growTree, number, shortAddress } from '../trees.js';
-import { Provenance } from '../ui.jsx';
 import { useTitle } from './common.jsx';
 import { namesOf, treesOf } from './data.js';
 import { Band, Drawing, Hero } from './parts.jsx';
@@ -49,8 +48,8 @@ function Mine({ entry, height }) {
             <Origin t={tree} parent={parent} />
           </p>
         )}
-        <p>{donors.length ? <>Carries wood from <Trees list={donors} />.</> : 'No grafts yet.'}</p>
-        <p>{takers.length ? <>Its wood grows on <Trees list={takers} />.</> : 'Nobody has grafted from it yet.'}</p>
+        {donors.length > 0 && <p>Carries wood from <Trees list={donors} />.</p>}
+        {takers.length > 0 && <p>Its wood grows on <Trees list={takers} />.</p>}
         {grownFrom > 0 && <p>{grownFrom === 1 ? 'One tree has' : `${grownFrom} trees have`} grown from it as cuttings.</p>}
         {offer && (
           <p>
@@ -108,22 +107,23 @@ export function Garden() {
       <Hero
         plate="garden"
         title="Your garden."
+        list={trees.length > 0}
         lead={
           !ready
-            ? `Connect a wallet to see your trees, who took wood from them and what you took from others.${PREVIEW ? ' In this preview the wallet is a stand-in kept in your browser.' : ''}`
+            ? 'Your trees, and where their wood went.'
             : none
               ? 'No trees yet. Raise a seedling and it will be here.'
               : read.status === 'error'
-                ? `${read.error?.message || 'The node did not answer.'} Nothing on this page is guessed.`
+                ? read.error?.message || 'The node did not answer.'
                 : trees.length
-                  ? 'Your trees, who took wood from them and what you took from others.'
+                  ? 'Your trees, and where their wood went.'
                   : 'Reading your trees.'
         }
       >
         {!ready && (
           <div class="actions">
             <button class="button primary" type="button" onClick={connect}>
-              Connect wallet
+              {PREVIEW ? 'Connect wallet' : 'Connect Adena'}
             </button>
           </div>
         )}
@@ -143,7 +143,6 @@ export function Garden() {
         )}
       </Hero>
       <div class="below">
-        <Provenance />
         {ready && trees.length > 0 && (
           <ul class="mine" aria-label="Your trees">
             {trees.map((entry) => (

@@ -18,7 +18,9 @@ export function measure(groundPx) {
   const keep = keepRects();
   // on a phone, what starts below the tree's own ground (a form dropped under the first screen) does not push the tree about
   const below = (e) => phone && e.getBoundingClientRect().top + down >= H - ground;
-  const kept = all.filter((e) => !(phone && onGround(e)) && !below(e));
+  // actions that stand at the foot of the screen (a phone's, an upright tablet's) are on the ground, under the tree
+  const footed = (e) => phone || getComputedStyle(e.closest('[data-ground]')).position === 'absolute';
+  const kept = all.filter((e) => !(onGround(e) && footed(e)) && !below(e));
   const range = document.createRange();
   let bottom = 0;
   for (const e of kept) {

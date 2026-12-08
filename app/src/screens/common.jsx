@@ -52,7 +52,7 @@ export function ReadFailed({ error, retry, title = 'The orchard did not load' })
       <Bare label="A bare tree: the orchard could not be read" />
       <Screen>
         <h1 data-keep="text">{title}</h1>
-        <p data-keep="text">{error?.message || 'The node did not answer.'} Nothing on this page is guessed, so there is nothing to show until it answers.</p>
+        <p data-keep="text">{error?.message || 'The node did not answer.'}</p>
         <div class="actions" data-ground>
           <button class="button primary" type="button" onClick={retry} data-keep="box">
             Try again

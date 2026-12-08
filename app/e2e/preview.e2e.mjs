@@ -34,10 +34,10 @@ async function fresh(path) {
 test('the home page tells the truth about itself and has the strip', async () => {
   const { page, log } = await fresh('/');
   assert.match(await page.locator('h1').innerText(), /Leave something\s+that keeps\s+growing\./);
-  const footer = await page.locator('footer').innerText();
-  assert.match(footer, /Gnome Tavern hackathon entry on DoraHacks/);
-  assert.match(footer, /Preview build: the orchard is computed in this browser, not read from a chain/);
-  assert.match(footer, /sample/);
+  const foot = (await page.locator('.strip').innerText()).replace(/\s+/g, ' ');
+  assert.match(foot, /Gnome Tavern hackathon entry on DoraHacks/);
+  assert.match(foot, /Preview: computed in this browser, not on a chain\. This tree is a sample\./);
+  assert.equal(await page.locator('footer p:visible').count(), 0, 'said once: the footer does not repeat the foot of the first screen');
   assert.doesNotMatch(await page.locator('body').innerText(), /on chain/i);
   assert.equal(await page.locator('.tag').count(), 1);
   assert.deepEqual(log, []);
@@ -99,10 +99,10 @@ test('plant, wait for a cutting, graft from a founder, prune: every state on the
   await page.goto(`${base}/journeys`);
   await page.locator('.varieties li').nth(8).waitFor();
   assert.match(await page.locator('.varieties li').nth(7).innerText(), /Coral founder[\s\S]*On 1 tree and 1 grafted limb\./);
-  assert.match(await page.locator('.varieties li').nth(8).innerText(), /Test tree[\s\S]*Still only on its own tree\./);
+  assert.equal((await page.locator('.varieties li').nth(8).innerText()).trim(), 'Test tree', 'wood that has not travelled says nothing');
   await page.goto(`${base}/garden`);
   await page.locator('.mine li').waitFor();
-  assert.match(await page.locator('.mine li').innerText(), /Test tree[\s\S]*Generation \d of 7\.[\s\S]*Carries wood from Coral founder\.[\s\S]*Nobody has grafted from it yet\./);
+  assert.match(await page.locator('.mine li').innerText(), /Test tree[\s\S]*Generation \d of 7\.[\s\S]*Carries wood from Coral founder\./);
 
   // prune
   await page.goto(`${base}/tree/9`);
@@ -280,9 +280,14 @@ for (const world of ['3d', 'flat']) {
     [1440, 900],
     [375, 812],
   ]) {
-    test(`every page at ${width}, ${world}: its title, a clean console, nothing off the side, the footer`, async () => {
+    test(`every page at ${width}, ${world}: its title, a clean console, nothing off the side, the footer`, async (t) => {
       const own = world === '3d' ? await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] }) : null;
       const ctx = await (own ?? browser).newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
+      // also after a failure: a browser left open keeps the run from ever ending
+      t.after(async () => {
+        await ctx.close();
+        await own?.close();
+      });
       for (const [path, title] of ROUTES) {
         const page = await ctx.newPage();
         const log = watch(page);
@@ -304,16 +309,17 @@ for (const world of ['3d', 'flat']) {
           // a page that is only its scene says these at the foot of the picture, every other page in the footer
           foot: [...document.querySelectorAll('.strip, footer')].map((e) => e.innerText).join('\n'),
         }));
-        // the story's flat stills are pictures of the blue hour, so it keeps that dress without a canvas
-        if (world === 'flat') assert.equal(path === '/story' ? seen.canvas : seen.gl, false, path);
+        // one look with or without 3D: the blue hour; without it no canvas is made
+        assert.equal(seen.gl, true, path);
+        if (world === 'flat') assert.equal(seen.canvas, false, path);
         assert.ok(seen.side <= 0, `${path}: ${seen.side}px of sideways scroll`);
         assert.deepEqual(seen.links, ['Story', 'Orchard', 'Journeys', 'Garden', 'How it works', 'About', 'Proof', 'Questions'], path);
-        for (const line of [/Preview(?: build)?: /, /Start over/, /Gnome Tavern hackathon entry on DoraHacks/]) assert.match(seen.foot, line, path);
+        // a phone says the same in fewer words
+        const entry = width < 700 ? /Gnome Tavern entry/ : /Gnome Tavern hackathon entry on DoraHacks/;
+        for (const line of [/Preview(?: build)?: /, /Start over/, entry]) assert.match(seen.foot, line, path);
         assert.deepEqual(log, [], path);
         await page.close();
       }
-      await ctx.close();
-      await own?.close();
     });
   }
 }
@@ -326,7 +332,7 @@ test('wide: the header names the pages and marks the one you are on', async () =
   await page.locator('header .more-list').getByRole('link', { name: 'Questions' }).waitFor();
   assert.deepEqual(await page.locator('header .more-list a').allInnerTexts(), ['Journeys', 'How it works', 'About', 'Proof', 'Questions']);
   assert.equal(await page.locator('header .pages a[aria-current="page"]').innerText(), 'How it works');
-  assert.equal(await page.locator('.menu-open').isVisible(), false);
+  assert.equal(await page.locator('.menu-open:visible').count(), 0, 'neither the menu button nor the tab bar on a wide screen');
   await page.locator('header .pages').getByRole('link', { name: 'Proof' }).click();
   await page.waitForURL(/\/proof$/);
   await more.click();
@@ -335,14 +341,14 @@ test('wide: the header names the pages and marks the one you are on', async () =
   await page.close();
 });
 
-test('phone menu: opens as a modal, holds the focus, Escape and the close button give it back', async () => {
+test('phone: "More" opens the menu as a modal, holds the focus; Escape, the close button and Back give it back', async () => {
   const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
   const page = await ctx.newPage();
   const log = watch(page);
   await page.goto(`${base}/about`);
   await page.waitForSelector('html[data-ready]');
   assert.equal(await page.locator('header .pages').isVisible(), false);
-  const opener = page.getByRole('button', { name: 'Menu', exact: true });
+  const opener = page.getByRole('button', { name: 'More', exact: true });
   const focused = () => page.evaluate(() => ({ inside: !!document.activeElement.closest('dialog.menu'), body: document.activeElement === document.body, opener: document.activeElement.classList.contains('menu-open') }));
 
   await opener.focus();
@@ -357,7 +363,7 @@ test('phone menu: opens as a modal, holds the focus, Escape and the close button
     assert.ok(f.inside || f.body, 'focus never reaches the page behind');
   }
   assert.equal(await menu.locator('nav a[aria-current="page"]').innerText(), 'About');
-  const small = await menu.locator('a, button').evaluateAll((list) => list.filter((e) => e.getBoundingClientRect().height < 44).map((e) => e.textContent));
+  const small = await menu.locator('a:visible, button:visible').evaluateAll((list) => list.filter((e) => e.getBoundingClientRect().height < 44).map((e) => e.textContent));
   assert.deepEqual(small, []);
   await page.keyboard.press('Escape');
   await menu.waitFor({ state: 'hidden' });
@@ -368,11 +374,20 @@ test('phone menu: opens as a modal, holds the focus, Escape and the close button
   await menu.waitFor({ state: 'hidden' });
   assert.equal((await focused()).opener, true, 'the close button gives the focus back');
 
+  // the phone's Back closes the menu and stays on the page
+  await opener.click();
+  await page.goBack();
+  await menu.waitFor({ state: 'hidden' });
+  assert.match(page.url(), /\/about$/);
+
   await opener.click();
   await menu.getByRole('link', { name: 'Journeys' }).click();
   await page.waitForURL(/\/journeys$/);
   await menu.waitFor({ state: 'hidden' });
   await page.waitForFunction(() => document.activeElement?.id === 'main', null, { timeout: 3000 });
+  // and from there Back leads to the page before, not to the menu
+  await page.goBack();
+  await page.waitForURL(/\/about$/);
   assert.deepEqual(log, []);
   await ctx.close();
 });
@@ -386,8 +401,9 @@ for (const [width, height] of [
   [1440, 900],
   [375, 812],
 ]) {
-  test(`the story at ${width}: one scene in 3D with reduced motion, six screens, the generations by keyboard, a clean console`, async () => {
+  test(`the story at ${width}: one scene in 3D with reduced motion, six screens, the generations by keyboard, a clean console`, async (t) => {
     const gpu = await chromium.launch({ channel: 'chrome', headless: true, args: GPU });
+    t.after(() => gpu.close());
     const ctx = await gpu.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
     const page = await ctx.newPage();
     const log = watch(page);
@@ -418,7 +434,6 @@ for (const [width, height] of [
     assert.match(await page.locator('.ch-away').innerText(), /Nothing of yours grows here yet./);
     assert.equal(await page.locator('.story-end .primary').getAttribute('href'), '/tree/4?pick=1');
     assert.deepEqual(log, []);
-    await gpu.close();
   });
 
   test(`the story at ${width} without 3D: a still of the scene on every screen, the same words`, async () => {
@@ -459,3 +474,50 @@ test('the story keeps its record: a planting shows as an act, and the tree is th
   assert.deepEqual(log, []);
   await page.close();
 });
+
+test('phone: the tabs lead to the working screens, a tree can be picked at once, and Back ends the picking', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
+  const page = await ctx.newPage();
+  const log = watch(page);
+  await page.goto(`${base}/?flat=1`);
+  await page.waitForSelector('html[data-ready]');
+  const tabs = page.getByRole('navigation', { name: 'Sections' });
+  assert.deepEqual(await tabs.locator('a, button').allInnerTexts(), ['Orchard', 'Plant', 'Garden', 'Story', 'More']);
+  await tabs.getByRole('link', { name: 'Orchard' }).click();
+  await page.locator('.plot').first().waitFor();
+  assert.equal(await tabs.locator('[aria-current="page"]').innerText(), 'Orchard');
+  const first = await page.locator('.plot').first().boundingBox();
+  const bar = await tabs.boundingBox();
+  assert.ok(first.y + first.height <= bar.y, `the first tree is wholly in sight: it ends at ${first.y + first.height}, the tabs start at ${bar.y}`);
+
+  await page.locator('.plot a').first().click();
+  await page.waitForURL(/\/tree\/8$/);
+  await page.getByRole('button', { name: 'Take a cutting' }).click();
+  await page.locator('.ring').first().waitFor();
+  await page.goBack();
+  await page.getByRole('button', { name: 'Take a cutting' }).waitFor();
+  assert.match(page.url(), /\/tree\/8$/);
+  assert.equal(await page.locator('.ring').count(), 0);
+
+  // a sheet closes with Back too
+  await page.locator('header [data-wallet]').click();
+  await sheet(page).waitFor();
+  await page.goBack();
+  await sheet(page).waitFor({ state: 'detached' });
+  assert.match(page.url(), /\/tree\/8$/);
+  await page.goBack();
+  await page.waitForURL(/\/orchard$/);
+  assert.deepEqual(log, []);
+  await ctx.close();
+});
+
+test('the app can be installed: the manifest opens on the orchard and its icons are there', async () => {
+  const { page } = await fresh('/');
+  const href = await page.getAttribute('link[rel="manifest"]', 'href');
+  const manifest = await page.evaluate((u) => fetch(u).then((r) => r.json()), href);
+  assert.equal(manifest.start_url, '/orchard');
+  assert.equal(manifest.display, 'standalone');
+  for (const icon of manifest.icons) assert.equal(await page.evaluate((u) => fetch(u).then((r) => r.headers.get('content-type')), icon.src), 'image/png', icon.src);
+  await page.close();
+});
+

@@ -32,7 +32,9 @@ const probe = () => {
     .filter(([, r]) => r.height < 24 || r.width < 24)
     .map(([e, r]) => `${label(e)} ${Math.round(r.width)}x${Math.round(r.height)}`);
   const words = [...document.querySelectorAll('h1, h2, h3, p, li, a[href], button, label')].filter(seen);
-  const off = words.filter((e) => { const r = e.getBoundingClientRect(); return r.right > vw + 1 || r.left < -1; }).map(label);
+  // a row that is swiped sideways reaches past the screen on purpose
+  const swiped = (e) => { for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) if (/auto|scroll/.test(getComputedStyle(a).overflowX) && a.scrollWidth > a.clientWidth) return true; return false; };
+  const off = words.filter((e) => { const r = e.getBoundingClientRect(); return (r.right > vw + 1 || r.left < -1) && !swiped(e); }).map(label);
   // the words themselves must stick out: a button's hover fill is a large circle clipped on purpose
   const spills = (e) => { const range = document.createRange(); range.selectNodeContents(e); const t = range.getBoundingClientRect(); const r = e.getBoundingClientRect(); return t.right > r.right + 1 || t.left < r.left - 1; };
   const clipped = words.filter((e) => getComputedStyle(e).overflowX !== 'visible' && e.scrollWidth > e.clientWidth + 1 && spills(e)).map(label);

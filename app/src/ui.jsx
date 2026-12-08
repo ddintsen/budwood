@@ -1,15 +1,17 @@
-// The parts every screen shares: the header and its menu, the foot of the first screen, the footer, the wallet sheet.
+// The parts every screen shares: the header, its menu and the tabs of a phone, the foot of the first screen, the footer,
+// the wallet sheet.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Link, navigate } from './router.jsx';
+import { useBack } from './overlay.js';
 import { Wordmark } from './brand.jsx';
-import { CONFIG, PREVIEW, gnot } from './config.js';
+import { CONFIG, PREVIEW, gnot, realmURL, shortRealm } from './config.js';
 import { useStore } from './store.js';
 import { approvals, previewName } from './wallet/preview-wallet.js';
 import { walletStore, txStore, sheetStore, connect, switchNetwork, switchPreviewAccount, canSwitchAccount, closeSheet, retry, getIntent } from './wallet/wallet.js';
 import { shortAddress } from './trees.js';
 
 export function Icon({ name }) {
-  const paths = {
+  const paths = {
     check: 'M3 8.5l3.2 3.2L13 4.8',
     close: 'M3.5 3.5l9 9M12.5 3.5l-9 9',
   };
@@ -38,9 +40,18 @@ function currentOf(path, href) {
   return undefined;
 }
 
+/** The tabs at the foot of a phone and an upright tablet; the rest of the pages are under "More". */
+const TABS = [
+  ['/orchard', 'Orchard'],
+  ['/plant', 'Plant'],
+  ['/garden', 'Garden'],
+  ['/story', 'Story'],
+];
+const tabbed = (href) => (TABS.some(([t]) => t === href) ? 'true' : undefined);
+
 const pageLinks = (path, { onClick, keep, of = PAGES } = {}) =>
   of.map(([href, name]) => (
-    <Link key={href} class="navlink" href={href} aria-current={currentOf(path, href)} onClick={onClick} data-keep={keep}>
+    <Link key={href} class="navlink" href={href} aria-current={currentOf(path, href)} onClick={onClick} data-keep={keep} data-tab={tabbed(href)}>
       {name}
     </Link>
   ));
@@ -96,6 +107,7 @@ function Menu({ open, path, onClose }) {
     return () => wide.removeEventListener('change', gone);
   }, [open]);
   const close = () => ref.current?.close();
+  useBack(open, close);
   return (
     <dialog ref={ref} class="menu" aria-label="Menu" onClose={onClose}>
       <div class="menu-head">
@@ -137,22 +149,26 @@ export function Header({ path }) {
           </button>
         </div>
       </header>
+      <nav class="tabbar" aria-label="Sections">
+        {TABS.map(([href, name]) => (
+          <Link key={href} href={href} aria-current={currentOf(path, href)}>
+            {name}
+          </Link>
+        ))}
+        <button class={`menu-open${PAGES.some(([href]) => !tabbed(href) && currentOf(path, href)) ? ' here' : ''}`} type="button" aria-haspopup="dialog" onClick={() => setMenu(true)}>
+          More
+        </button>
+      </nav>
       <Menu open={menu} path={path} onClose={() => setMenu(false)} />
     </>
   );
 }
 
-/** What is true about where the trees on the page come from. */
-export function Provenance({ read }) {
-  if (PREVIEW) return null; // the strip at the bottom of every page says it
-  return (
-    <p class="provenance" data-keep="text">
-      Read from <a href={`${CONFIG.gnoweb}/${CONFIG.realm.replace('gno.land/', '')}`}>{CONFIG.realm}</a> on Onyx{read ? `, block ${read.toLocaleString('en')}` : ''}.
-    </p>
-  );
-}
-
-const realmLink = () => <a href={`${CONFIG.gnoweb}/${CONFIG.realm.replace('gno.land/', '')}`}>{CONFIG.realm}</a>;
+const realmLink = (words) => (
+  <a href={realmURL()} title={CONFIG.realm}>
+    {words}
+  </a>
+);
 const startOver = () => document.dispatchEvent(new CustomEvent('budwood:reset-preview'));
 const StartOver = () => (
   <button class="textbutton" type="button" aria-label="Start over: removes the trees you planted in this preview" onClick={startOver}>
@@ -160,49 +176,55 @@ const StartOver = () => (
   </button>
 );
 
-function Entry({ strip = false }) {
-  return (
-    <p class="entry">
-      <a href={CONFIG.hackathon} target="_blank" rel="noreferrer">
-        Gnome Tavern hackathon entry on DoraHacks
-      </a>
-      <span class={strip ? 'wide' : undefined}>. Built on Gno.land.</span>
-    </p>
-  );
-}
+const Entry = () => (
+  <p class="entry">
+    <a href={CONFIG.hackathon} target="_blank" rel="noreferrer">
+      Gnome Tavern<span class="wide"> hackathon</span> entry<span class="wide"> on DoraHacks</span>
+    </a>
+  </p>
+);
 
 /** The foot of a first screen that is a scene: what is true about the tree on it, within sight. */
 export function Strip({ sample = false }) {
   return (
     <div class="strip">
-      <Entry strip />
+      <Entry />
       {PREVIEW ? (
         <p class="state">
-          <span class="wide">Preview build: the orchard is computed in this browser, not read from a chain.</span>
-          <span class="narrow">Preview: computed in this browser, not on a chain.</span>
-          {sample ? ' The tree on this page is a sample.' : ''} <StartOver />
+          Preview: computed in this browser, not on a chain.{sample ? ' This tree is a sample.' : ''} <StartOver />
         </p>
       ) : (
         <p class="state">
-          Realm {realmLink()} on Onyx.{sample ? ' The tree on this page is a sample.' : ''}
+          {realmLink(
+            <>
+              <span class="wide">On the </span>Onyx testnet
+            </>,
+          )}
+          .
+          {sample && (
+            <>
+              <span class="wide"> This tree is a sample.</span>
+              <span class="narrow"> Sample tree.</span>
+            </>
+          )}
         </p>
       )}
     </div>
   );
 }
 
-/** The footer at the end of every page. */
+/** The footer at the end of every page. Under a first screen that already has these lines, it keeps to the pages. */
 export function Footer({ path, sample = false }) {
   return (
     <footer class="foot">
       <nav aria-label="Footer">{pageLinks(path)}</nav>
       {PREVIEW ? (
         <p class="state">
-          Preview build: the orchard is computed in this browser, not read from a chain.{sample ? ' The tree on this page is a sample.' : ''} <StartOver />
+          Preview build: the orchard is computed in this browser, not read from a chain.{sample ? ' This tree is a sample.' : ''} <StartOver />
         </p>
       ) : (
         <p class="state">
-          Realm {realmLink()} on Onyx.{sample ? ' The tree on this page is a sample.' : ''}
+          On the Onyx testnet: {realmLink(shortRealm())}.{sample ? ' This tree is a sample.' : ''}
         </p>
       )}
       <Entry />
@@ -320,6 +342,7 @@ export function WalletSheet() {
   useEffect(() => {
     if (view) first.current?.focus({ preventScroll: true });
   }, [key]);
+  useBack(sheet.open, closeSheet);
   useEffect(() => {
     if (!sheet.open) return undefined;
     const esc = (e) => e.key === 'Escape' && closeSheet();

@@ -5,7 +5,6 @@ import { Link } from '../router.jsx';
 import { useAsync } from '../store.js';
 import { useBlock } from '../clock.js';
 import { PREVIEW } from '../config.js';
-import { Provenance } from '../ui.jsx';
 import { growTree, blossomName, shortAddress, number } from '../trees.js';
 import { ReadFailed, useTitle } from './common.jsx';
 import { Drawing, Hero, Plate, stillOf } from './parts.jsx';
@@ -23,10 +22,12 @@ function Plot({ tree, height, href }) {
       <Link href={href} aria-label={`${tree.name}, ${blossomName(tree.blossom)} blossom${cuttings ? `, ${cuttings} ${cuttings === 1 ? 'cutting' : 'cuttings'}` : ''}`}>
         {still ? <Plate id={still} /> : <Drawing class="tile flat" grown={grown} />}
         <span class="name">{tree.name}</span>
-        <span class="meta">
-          {tree.founder ? 'Founder' : `by ${shortAddress(tree.owner)}`}
-          {cuttings ? `, ${cuttings} ${cuttings === 1 ? 'cutting' : 'cuttings'}` : ''}
-        </span>
+        {/* a founder's name already says what it is */}
+        {(!tree.founder || cuttings > 0) && (
+          <span class="meta">
+            {[tree.founder ? '' : `by ${shortAddress(tree.owner)}`, cuttings ? `${cuttings} ${cuttings === 1 ? 'cutting' : 'cuttings'}` : ''].filter(Boolean).join(', ')}
+          </span>
+        )}
       </Link>
     </li>
   );
@@ -59,7 +60,7 @@ export function Orchard({ query }) {
   if (first.status === 'error') return <ReadFailed error={first.error} retry={first.retry} />;
 
   const loading = first.status === 'loading';
-  const { total = 0, trees = [], height: read } = first.data ?? {};
+  const { total = 0, trees = [] } = first.data ?? {};
   const all = [...trees, ...more.pages.flat()];
   const loadMore = async () => {
     setMore((m) => ({ ...m, loading: true, error: null }));
@@ -77,13 +78,12 @@ export function Orchard({ query }) {
     : total === 0
       ? 'Nobody has planted here yet.'
       : onto
-        ? 'Choose a tree to take a cutting from. You will pick the branch on the next page.'
-        : `${number(total)} ${total === 1 ? 'tree' : 'trees'}, newest first. Open one to see its cuttings and take one of your own.`;
+        ? 'Choose a tree to take a cutting from.'
+        : `${number(total)} ${total === 1 ? 'tree' : 'trees'}. Open one to take a cutting.`;
 
   return (
     <main id="main" tabIndex={-1} class="page orchard" aria-busy={loading ? 'true' : undefined}>
-      <Hero plate="orchard" title={!loading && total === 0 ? 'No tree yet' : 'The orchard'} lead={lead}>
-        <Provenance read={read} />
+      <Hero plate="orchard" title={!loading && total === 0 ? 'No tree yet' : 'The orchard'} lead={lead} list={total > 0}>
         {!loading && (
           <div class="actions">
             <Link class="button primary" href="/plant">
@@ -93,23 +93,17 @@ export function Orchard({ query }) {
         )}
       </Hero>
       <div class="below">
-        {table.status === 'ok' && !onto && (
+        {table.status === 'ok' && !onto && table.data.offers.length > 0 && (
           <section class="on-table" aria-labelledby="on-table">
             <h2 id="on-table">On the table</h2>
-            {table.data.offers.length ? (
-              <>
-                <p class="note">
-                  {table.data.total} {table.data.total === 1 ? 'cutting lies' : 'cuttings lie'} here for whoever comes next. Accept one and it is your tree; leave one of your own to accept another.
-                </p>
-                <ul class="rows" aria-label="Cuttings on the table">
-                  {table.data.offers.map((o) => (
-                    <OnTable key={o.id} offer={o} height={height} />
-                  ))}
-                </ul>
-              </>
-            ) : (
-              <p class="note">No cuttings on the table yet. Take any branch of a tree, then leave one.</p>
-            )}
+            <p class="note">
+              {table.data.total} {table.data.total === 1 ? 'cutting lies' : 'cuttings lie'} here for whoever comes next.
+            </p>
+            <ul class="rows" aria-label="Cuttings on the table">
+              {table.data.offers.map((o) => (
+                <OnTable key={o.id} offer={o} height={height} />
+              ))}
+            </ul>
           </section>
         )}
         {total > 0 && (

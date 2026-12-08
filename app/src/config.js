@@ -10,11 +10,16 @@ export const CONFIG = {
   faucet: 'https://faucet.gno.land',
   hackathon: 'https://dorahacks.io/hackathon/gnome-tavern/detail',
   buidl: env.VITE_BUIDL_URL || '',
+  source: 'https://github.com/ddintsen/budwood',
+  uploadTx: env.VITE_UPLOAD_TX || '', // hash of the transaction that uploaded the realm
   realm: env.VITE_REALM_PATH || '', // for example gno.land/r/<namespace>/orchard
   blockSeconds: 3.6, // measured on Onyx over 1000 blocks
 };
 
 export const PREVIEW = CONFIG.realm === '';
+/** The realm on gnoweb, and its path short enough to read: an address namespace is cut in the middle. */
+export const realmURL = () => `${CONFIG.gnoweb}/${CONFIG.realm.replace('gno.land/', '')}`;
+export const shortRealm = () => CONFIG.realm.replace(/(g1[0-9a-z]{4})[0-9a-z]{30}([0-9a-z]{4})/, '$1…$2');
 
 // Gas for each call, set above what gno test measured (realm/README.md, Gas): Plant 0.003B, Take 0.05B to 0.13B,
 // Offer 0.07B, Accept 0.003B, Withdraw 0.001B, Graft 0.07B to 0.15B, Prune 0.001B. The chain's own figures are still to be

@@ -1,21 +1,27 @@
-// What is real today, said plainly. Nothing is read from a chain yet.
-import { CONFIG } from '../config.js';
+// What is real today, said plainly: one ledger for the preview build, one for the build that reads the realm.
+import { CONFIG, PREVIEW, realmURL } from '../config.js';
 import { useTitle } from './common.jsx';
 import { Band, External, Hero } from './parts.jsx';
 
-const LEDGER = [
+const LEDGER = PREVIEW ? [
   ['The orchard you see', 'Computed in this browser by a copy of the contract’s rules. The wallet is a stand-in and sends no transaction.'],
-  ['Growth rules', 'A Gno package and a JavaScript copy, held to the same test vectors.'],
-  ['Contract', 'Written in Gno with tests: plant, take, leave, accept, withdraw, graft, prune, and pages it draws itself. Not yet on Onyx.'],
-  ['Wallet', 'The app is built to sign each action with Adena on Onyx. Not yet run against the live chain.'],
-  ['Source', 'The repository will be public before the hackathon submission.'],
+  ['Contract', 'Written in Gno with tests. Not yet on Onyx.'],
+  ['Wallet', 'Built to sign each action with Adena on Onyx. Not yet run against the live chain.'],
+  ['Growth rules', 'Gno and JavaScript, held to the same test vectors.'],
+  ['Source', <External href={CONFIG.source}>The repository on GitHub</External>],
+] : [
+  ['The orchard you see', 'Read from the contract. No server and no database of our own.'],
+  ['Contract', 'On Onyx since 8 December 2026. It takes no coins and has no administrator.'],
+  ['Wallet', 'Adena signs each action.'],
+  ['Growth rules', 'Gno and JavaScript, held to the same test vectors.'],
+  ['Source', <External href={CONFIG.source}>The repository on GitHub</External>],
 ];
 
 export function Proof() {
   useTitle('Proof');
   return (
     <main id="main" class="page" tabIndex={-1}>
-      <Hero plate="proof" title="What is real today." lead="Nothing on this site is read from a chain yet." />
+      <Hero plate="proof" title="What is real today." lead={PREVIEW ? 'Nothing on this site is read from a chain yet.' : 'The orchard on this site is read from the Onyx testnet.'} />
       <div class="below">
         <dl class="ledger">
           {LEDGER.map(([item, state]) => (
@@ -25,11 +31,26 @@ export function Proof() {
             </div>
           ))}
         </dl>
-        <Band id="check" title="How you will check it">
-          <p>Once the contract is uploaded, this page will give its address on gnoweb, where its source is readable and it draws the same trees, and the hash of the first real actions.</p>
+        <Band id="check" title={PREVIEW ? 'How you will check it' : 'Check it yourself'}>
+          {PREVIEW ? (
+            <p>Once the contract is uploaded, this page will give its address on gnoweb, where its source is readable and it draws the same trees, and the hash of the first real actions.</p>
+          ) : (
+            <>
+              <p>
+                Realm <span class="path">{CONFIG.realm}</span>
+              </p>
+              {CONFIG.uploadTx && (
+                <p>
+                  Upload transaction <span class="path">{CONFIG.uploadTx}</span>
+                </p>
+              )}
+            </>
+          )}
           <div class="actions">
+            {!PREVIEW && <a class="textlink" href="/entry.html">How to check it</a>}
+            {!PREVIEW && <External href={realmURL()}>Open the orchard on gnoweb</External>}
+            {!PREVIEW && <External href={`${realmURL()}$source`}>Read its source</External>}
             <External href={CONFIG.hackathon}>The hackathon page on DoraHacks</External>
-            <External href="https://gno.land">gno.land</External>
           </div>
         </Band>
       </div>

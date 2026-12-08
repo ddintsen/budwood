@@ -8,7 +8,7 @@ export const FULL = 7;
 
 /** True on a phone, where the tree has a room of its own above the choices. */
 export function useNarrow() {
-  const query = '(max-width: 699px)';
+  const query = '(max-width: 699px), (max-width: 1099px) and (orientation: portrait)'; // the tabbed layouts (styles.css)
   const [narrow, setNarrow] = useState(() => typeof matchMedia === 'function' && matchMedia(query).matches);
   useEffect(() => {
     if (typeof matchMedia !== 'function') return undefined;

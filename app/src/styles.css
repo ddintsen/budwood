@@ -146,7 +146,7 @@ header .button { padding: 0 var(--s4); white-space: nowrap; }
 }
 .primary { color: var(--paper); background: var(--ink); }
 .primary:hover:not(:disabled) { background: #3a2a23; }
-.secondary { color: var(--ink); background: transparent; border: 1.5px solid var(--ink); }
+.secondary { color: var(--ink); background: rgba(30, 21, 18, 0.09); border: 0; }
 .secondary:hover:not(:disabled) { background: var(--paper); }
 .button:disabled { opacity: 0.45; cursor: not-allowed; }
 .textlink { display: inline-flex; align-items: center; min-height: 44px; font: 600 var(--fs-action) / var(--lh-action) var(--text); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
@@ -188,7 +188,7 @@ header .button { padding: 0 var(--s4); white-space: nowrap; }
 .below { display: flow-root; padding: var(--s1) var(--edge) 0; } /* flow-root: a first section keeps its space inside the ground */
 .below .primary { color: var(--ink); background: var(--paper); }
 .below .primary:hover:not(:disabled) { background: var(--horizon); }
-.below .secondary { color: var(--paper); border-color: rgba(255, 255, 255, 0.7); }
+.below .secondary { color: var(--paper); background: rgba(255, 255, 255, 0.14); }
 .below .secondary:hover:not(:disabled) { background: rgba(255, 255, 255, 0.12); }
 .foot { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s2); padding: var(--gap-section) var(--edge) var(--s7); font-size: var(--fs-small); line-height: var(--lh-small); }
 .foot nav { display: flex; flex-wrap: wrap; column-gap: var(--s6); margin-bottom: var(--s5); }
@@ -214,7 +214,6 @@ header .button { padding: 0 var(--s4); white-space: nowrap; }
 .hero picture.plate img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 72% 100%; }
 .hero svg.plate { top: var(--head); left: 44%; width: 52%; height: calc(100% - var(--head)); }
 .hero .caption { position: absolute; right: var(--edge); bottom: var(--s5); max-width: 36em; text-align: right; color: var(--soft); }
-html:not(.gl) .hero { border-bottom: 0; }
 
 .band { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--s8); align-items: start; margin-top: var(--gap-section); }
 .band:first-child, .note:first-child { margin-top: var(--s8); }
@@ -287,7 +286,7 @@ svg.tile.flat { padding: var(--s3) var(--s3) 0; background: linear-gradient(var(
 /* ---- the tag hangs from a union; a new one drops and swings once about its hole ---- */
 .tag {
   position: absolute; z-index: 2; width: max-content; max-width: 236px;
-  padding: var(--s3) var(--s4) var(--s3) 36px; border: 1.5px solid var(--ink); border-radius: var(--r);
+  padding: var(--s3) var(--s4) var(--s3) 36px; border: 0; border-radius: var(--r);
   background: var(--paper); color: var(--ink); font-size: var(--fs-small); line-height: var(--lh-small);
   transform: rotate(3deg); transform-origin: 18px 23px;
 }
@@ -314,7 +313,7 @@ svg.tile.flat { padding: var(--s3) var(--s3) 0; background: linear-gradient(var(
 .sheet {
   position: fixed; right: var(--edge); bottom: var(--s8); z-index: 8;
   width: min(400px, calc(100vw - 32px)); max-height: calc(100vh - 96px); overflow-y: auto; padding: var(--s6);
-  border: 1.5px solid var(--ink); border-radius: var(--r); background: var(--paper); color: var(--ink); --soft: var(--muted);
+  border: 0; border-radius: var(--r); background: var(--paper); color: var(--ink); --soft: var(--muted);
   animation: sheet-in 160ms ease-out both;
 }
 @keyframes sheet-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -344,7 +343,7 @@ form .field { margin-top: 0; }
 label, legend { display: block; font: 600 var(--fs-small) / var(--lh-small) var(--text); }
 .field label { margin-bottom: var(--s2); }
 input[type='text'], select {
-  width: 100%; height: 48px; padding: 0 var(--s4); border: 1.5px solid var(--ink); border-radius: var(--r);
+  width: 100%; height: 48px; padding: 0 var(--s4); border: 0; border-radius: var(--r);
   background: var(--paper); color: var(--ink); font: 400 var(--fs-body) var(--text);
 }
 .field select { max-width: 360px; }
@@ -355,7 +354,7 @@ fieldset { margin: var(--s4) 0 0; padding: 0; border: 0; min-width: 0; }
 legend { margin-bottom: var(--s2); padding: 0; }
 .choices, .swatches { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .choice, .swatch { position: relative; cursor: pointer; }
-.choice { display: inline-flex; align-items: center; height: 44px; padding: 0 var(--s4); border: 1.5px solid var(--ink); border-radius: var(--r); font: 600 15px var(--text); }
+.choice { display: inline-flex; align-items: center; height: 44px; padding: 0 var(--s4); border: 0; border-radius: var(--r); background: rgba(30, 21, 18, 0.09); font: 600 15px var(--text); }
 .choice.on { background: var(--ink); color: var(--paper); }
 .choice input, .swatch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .swatch { width: 40px; height: 40px; border-radius: 50%; }
@@ -443,7 +442,7 @@ legend { margin-bottom: var(--s2); padding: 0; }
   .screen.form + .strip { min-height: 0; margin-top: 0; padding-top: var(--s5); } /* a form runs on: its foot starts under the button, not over it */
   .screen > .actions .textlink { flex: 1 1 auto; justify-content: center; margin: 0; white-space: nowrap; }
   .screen > .actions .primary { color: var(--ink); background: var(--paper); }
-  .screen > .actions .secondary { color: var(--paper); background: transparent; border-color: #8b807b; }
+  .screen > .actions .secondary { color: var(--paper); background: rgba(255, 255, 255, 0.14); }
   .screen > .actions :focus-visible { outline-color: var(--paper); }
   .screen .provenance { display: none; }
   .screen.form { display: block; padding-bottom: var(--s7); }
@@ -541,7 +540,7 @@ html.gl header, html.gl .screen, html.gl .hero-words, html.gl .hero .caption { t
 html.gl .skip { color: var(--on-cream); background: var(--cream); }
 html.gl .primary, html.gl .below .primary, html.gl .screen > .actions .primary { color: var(--on-cream); background: var(--cream); text-shadow: none; }
 html.gl .primary:hover:not(:disabled), html.gl .below .primary:hover:not(:disabled) { background: #fff4d8; }
-html.gl .secondary, html.gl .below .secondary, html.gl .screen > .actions .secondary { color: var(--cream); background: rgba(8, 28, 40, 0.42); border: 1.5px solid rgba(244, 231, 196, 0.72); }
+html.gl .secondary, html.gl .below .secondary, html.gl .screen > .actions .secondary { color: var(--cream); background: rgba(244, 231, 196, 0.15); border: 0; }
 html.gl .secondary:hover:not(:disabled), html.gl .below .secondary:hover:not(:disabled) { background: rgba(244, 231, 196, 0.16); }
 html.gl .screen > .actions :focus-visible { outline-color: var(--cream); }
 
@@ -566,7 +565,7 @@ html.gl .twine { z-index: 1; transition: opacity 320ms ease-out; } /* the string
 html.gl .twine path { stroke: var(--twine); stroke-width: 1.6; }
 html.gl .twine circle { display: none; }
 html.gl .sheet .primary { color: var(--cream); background: var(--on-cream); }
-html.gl .sheet .secondary { color: var(--on-cream); background: transparent; border: 1.5px solid var(--on-cream); }
+html.gl .sheet .secondary { color: var(--on-cream); background: rgba(30, 21, 18, 0.1); border: 0; }
 html.gl .sheet .button:focus-visible, html.gl .sheet a:focus-visible, html.gl .sheet .textbutton:focus-visible { outline-color: var(--on-cream); }
 /* a sheet that opens among a screen's buttons (grafting on a phone) keeps the sheet's own colours: the screen rules above
    would paint cream on cream */
@@ -577,8 +576,8 @@ html.gl .screen > .actions .sheet :focus-visible { outline-color: var(--on-cream
 
 /* forms on the night field */
 html.gl input[type='text'], html.gl select { color: var(--on-cream); background: var(--cream); border-color: transparent; text-shadow: none; }
-html.gl input[aria-invalid='true'] { border-color: #ff8f9f; border-width: 3px; }
-html.gl .choice { border-color: rgba(244, 231, 196, 0.72); background: rgba(8, 28, 40, 0.42); }
+html.gl input[aria-invalid='true'] { outline: 3px solid #ff8f9f; outline-offset: 2px; }
+html.gl .choice { background: rgba(244, 231, 196, 0.15); }
 html.gl .choice.on { color: var(--on-cream); background: var(--cream); text-shadow: none; }
 html.gl .swatch span { border-color: rgba(244, 231, 196, 0.8); }
 html.gl .swatch.on { outline-color: var(--cream); }
@@ -633,7 +632,6 @@ html.gl .screen.home .table-card {
   color: var(--on-cream); background: var(--cream); border-radius: var(--r); font-size: max(13px, calc(14px * var(--stage-s, 1))); line-height: 1.36; text-shadow: none;
   box-shadow: inset 0 0 18px rgba(176, 126, 82, 0.24); transform: rotate(-1.2deg);
 }
-html:not(.gl) .screen.home .table-card { display: none; }
 html.gl .home-page .strip { flex-direction: column-reverse; align-items: flex-start; justify-content: flex-start; gap: var(--s2); width: max(430px, min(34.7222vw, 55.5556vh)); height: var(--strip); min-height: 0; padding: 0 0 var(--s3) min(5vw, 8vh); background: none; font-size: 13px; line-height: 17px; }
 html.gl .home-page .strip .state { max-width: 440px; text-align: left; }
 html.gl body:has(.home-page) header { padding-right: min(5vw, 8vh); padding-left: min(5vw, 8vh); }
@@ -747,7 +745,7 @@ html.gl .hung-wishes li { color: var(--on-cream); background: var(--cream); }
 .story-end { position: relative; z-index: 2; padding: 224px var(--edge) 0; color: var(--paper); background: linear-gradient(rgba(30, 21, 18, 0), var(--ink) 200px); --fg: #fff; }
 .story-end h2 { max-width: 9em; font-size: var(--fs-hero); line-height: var(--lh-hero); letter-spacing: -0.025em; }
 .story-end .primary { color: var(--ink); background: var(--paper); }
-.story-end .secondary { color: var(--paper); border-color: rgba(255, 255, 255, 0.7); }
+.story-end .secondary { color: var(--paper); background: rgba(255, 255, 255, 0.14); }
 
 /* the blue hour: the words keep a soft dusk behind them wherever the world is bright */
 html.gl body:has(.story) { background: var(--deep); }
@@ -758,8 +756,8 @@ html.gl .ch-table::before { content: ''; position: absolute; z-index: -1; inset:
 html.gl .chapter .words::before { content: ''; position: absolute; z-index: -1; inset: -96px -168px; background: radial-gradient(closest-side, rgba(5, 24, 38, 0.74), rgba(5, 24, 38, 0.54) 52%, rgba(5, 24, 38, 0)); pointer-events: none; }
 html.gl .story-end { color: var(--cream); background: linear-gradient(rgba(12, 31, 40, 0), rgba(12, 31, 40, 0.86) 130px, var(--deep) 220px); --fg: var(--cream); }
 html.gl .story-end .primary { color: var(--on-cream); background: var(--cream); }
-html.gl .story-end .secondary { color: var(--cream); border: 1.5px solid rgba(244, 231, 196, 0.72); }
-html.gl .chapter .secondary { color: var(--cream); background: rgba(8, 28, 40, 0.5); border: 1.5px solid rgba(244, 231, 196, 0.72); }
+html.gl .story-end .secondary { color: var(--cream); border: 0; }
+html.gl .chapter .secondary { color: var(--cream); background: rgba(244, 231, 196, 0.15); border: 0; }
 html.gl .chapter .primary { color: var(--on-cream); background: var(--cream); text-shadow: none; }
 
 /* without 3D: each screen is a still rendered from the same scene, with the same words; stills melt into one another */
@@ -1274,9 +1272,9 @@ html .studio label.choice.card:not(.on) { background: linear-gradient(#7aa6ae 0,
 }
 @keyframes menu-in { from { opacity: 0; translate: 0 28px; } }
 
-/* ---- the workshop on a phone: the living tree stays at the top of the screen while its pieces are chosen below ---- */
+/* ---- the workshop on a phone or an upright tablet: the living tree stays at the top while its pieces are chosen below ---- */
 .tree-room { display: contents; }
-@media (max-width: 699px) {
+@media (max-width: 699px), (max-width: 1099px) and (orientation: portrait) {
   html .screen.studio { width: auto; padding-top: 0; background: var(--deep); }
   .tree-room { position: sticky; top: 0; z-index: 5; display: block; height: max(300px, 50svh); margin: calc(-1 * var(--head)) calc(-1 * var(--edge)) 0; overflow: hidden; touch-action: pan-y; }
   .tree-room .scene { height: 100%; }
@@ -1309,3 +1307,240 @@ html .studio label.choice.card:not(.on) { background: linear-gradient(#7aa6ae 0,
   html.gl body:has(.screen:not(.form) > .actions > :nth-child(3)) .turn { top: calc(var(--hero) - 268px); }
   html .screen:not(.form):has(> .actions > :nth-child(3)) + .strip { min-height: calc(var(--strip) + 132px); margin-top: -132px; padding-top: 132px; }
 }
+
+/* an address or a hash in running text breaks where it must */
+.path { overflow-wrap: anywhere; }
+
+/* ======== say each thing once: one title and one line to a screen, the longer words opened on tap ======== */
+.tabbar { display: none; }
+#app:has(.strip) .foot > p { display: none; }
+.sheet { z-index: 45; }
+
+.asked { max-width: 760px; padding-top: var(--s8); }
+.band + .asked, .wide-band + .asked { padding-top: var(--gap-section); }
+.more-of { border-bottom: 1px solid color-mix(in srgb, currentColor 24%, transparent); }
+.more-of summary { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); min-height: 64px; padding: var(--s3) 0; border-radius: var(--r); list-style: none; cursor: pointer; }
+.more-of summary::-webkit-details-marker { display: none; }
+.more-of summary::after { content: '+'; flex: none; color: var(--soft); font: 300 28px / 28px var(--text); }
+.more-of[open] summary::after { content: '2'; }
+.more-of summary h2 { font-size: var(--fs-name); font-weight: 600; line-height: var(--lh-name); }
+.more-of summary:hover h2 { color: var(--warm); }
+.more-of summary:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+.more-of > div { max-width: var(--measure); padding-bottom: var(--s5); }
+.more-of > div p + p { margin-top: var(--gap-para); }
+
+.home-page .ways a { display: block; border-radius: var(--r); text-decoration: none; }
+.home-page .ways a:hover h3 { text-decoration: underline; text-underline-offset: 5px; }
+.home-page .ways figure { margin: 0; }
+.home-page .ways h3 { margin-top: var(--s4); }
+@media (max-width: 699px) {
+  .home-page .ways { display: flex; gap: var(--s3); margin: var(--s7) calc(-1 * var(--edge)) 0; padding: 0 var(--edge) var(--s1); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--edge); scrollbar-width: none; }
+  .home-page .ways li:nth-child(n) { flex: 0 0 68%; margin: 0; padding: 0; scroll-snap-align: start; }
+  html.gl .home-page .strip .entry { display: block; }
+}
+
+/* ======== a phone and an upright tablet work as an app: tabs at the foot, the trees at once, the main action in reach ======== */
+@media (max-width: 699px), (max-width: 1099px) and (orientation: portrait) {
+  :root {
+    --tabs: calc(58px + env(safe-area-inset-bottom, 0px));
+    --hero: max(calc(100vh - var(--tabs)), 600px);
+    --hero: max(calc(100svh - var(--tabs)), 600px);
+  }
+  body { padding-bottom: var(--tabs); }
+  .tabbar { position: fixed; right: 0; bottom: 0; left: 0; z-index: 30; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: var(--tabs); padding-bottom: env(safe-area-inset-bottom, 0px); color: var(--paper); background: var(--ink); view-transition-name: tabs; }
+  .tabbar > * { display: flex; align-items: center; justify-content: center; min-height: 56px; padding: 0; border: 0; border-top: 3px solid transparent; border-radius: 0; background: none; color: inherit; font: 600 14px / 18px var(--text); text-decoration: none; cursor: pointer; }
+  .tabbar > [aria-current], .tabbar > .here { border-top-color: #ffbe6e; color: #ffbe6e; }
+  .tabbar > :focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
+  html.gl .tabbar { color: #f4e7c4; background: #081b27; }
+  html.gl .tabbar > [aria-current], html.gl .tabbar > .here { color: #ffbe6e; }
+  header .menu-open { display: none; }
+  .menu .navlink[data-tab] { display: none; }
+  .sheet { bottom: calc(var(--tabs) + var(--s3)); max-height: calc(100vh - var(--tabs) - var(--s8)); }
+  .foot { padding-top: var(--s8); padding-bottom: var(--s5); }
+  .foot nav, .foot .foot-mark { display: none; }
+  #app:has(.strip) .foot { display: none; }
+  .chapter { min-height: max(calc(100svh - var(--tabs)), 640px); }
+
+  /* a page that explains: the picture and its title, then the rest without an empty screen between */
+  html .hero { min-height: 0; }
+  html .hero:has(picture.plate) .hero-words { padding-top: 34svh; }
+  html .hero:has(.hero-words > .actions):has(picture.plate) .hero-words { padding-top: 32svh; }
+  html.gl .hero picture.plate { height: 100%; }
+  html.gl .hero picture.plate::after { inset: 34% 0 0; background: linear-gradient(rgba(12, 31, 40, 0) 0, rgba(12, 31, 40, 0.5) 34%, rgba(12, 31, 40, 0.86) 64%, var(--deep) 100%); }
+  html.gl .hero::after { display: none; }
+
+  /* a page whose trees are its content: the words are short and the trees follow at once; planting is a tab */
+  html .hero.list { padding-bottom: 0; }
+  html .hero.list .plate { display: none; }
+  #app .hero.list .hero-words { padding-top: var(--s5); } /* stronger than the rules that clear a picture above the words */
+  html .hero.list .hero-words > h1 { margin: 0; font-size: 44px; line-height: 1; }
+  html .hero.list .hero-words > h1 span:nth-child(n) { display: inline; font-size: 1em; white-space: normal; }
+  html .hero.list h1 i { display: inline; width: auto; white-space: normal; }
+  html .hero.list .hero-under { margin-top: var(--s3); }
+  html .hero.list .hero-words > .actions { display: none; }
+  .hero.list + .below { background: none; }
+  .hero.list + .below .rows:first-child, .hero.list + .below .varieties:first-child, .hero.list + .below .mine:first-child { margin-top: var(--s5); }
+  .hero.list + .below .on-table { margin-top: var(--s5); }
+  .hero-next { display: none; } /* the page's contents follow at once */
+  /* a page with an action of its own (the garden before a wallet): the words and the button stand low, in reach */
+  html .hero:not(.list):has(.hero-words > .actions) { min-height: var(--hero); }
+
+  /* the workshop: the tree above, the pieces below, and "Plant" staying in reach of the thumb */
+  .tree-room { height: max(264px, 42svh); background: var(--deep); }
+  /* a flat drawing has dark wood: it stands against the evening glow, as on the pictures of the trees */
+  html.flat .tree-room { background: linear-gradient(#3b7c93 0, #8fb9bf 60%, #e8cdb0 86%, var(--deep) 100%); }
+  html .screen.form.studio .actions { position: sticky; bottom: var(--tabs); z-index: 6; margin-right: calc(-1 * var(--edge)); margin-left: calc(-1 * var(--edge)); padding: var(--s4) var(--edge) var(--s3); background: linear-gradient(rgba(12, 31, 40, 0), var(--deep) 18px); }
+}
+/* the upright tablet: a scene's actions stand at the foot of its first screen, as on a phone */
+@media (min-width: 700px) and (max-width: 1099px) and (orientation: portrait) {
+  .screen:not(.form):not(.studio):not(.home) > .actions { position: absolute; bottom: var(--s5); left: var(--edge); margin: 0; }
+  html .screen.studio { width: auto; max-width: none; padding-right: var(--edge); padding-left: var(--edge); }
+  html .screen.studio form, html .screen.studio h1, html .screen.studio .stages { width: min(560px, 100%); max-width: none; margin-right: auto; margin-left: auto; }
+}
+/* a short phone: smaller words, so the tree and the choices keep their room */
+@media (max-width: 699px) and (max-height: 740px) {
+  html .screen.home h1 span:nth-child(n), html.gl .screen.home h1 span:nth-child(n) { font-size: calc(var(--line, 14vw) * 0.76); }
+  .turn .word { display: none; }
+  .tree-room { height: 208px; }
+  .screen.studio h1 { margin-top: var(--s2); }
+  html .screen.studio:not(.home) h1 { font-size: 34px; }
+  .studio label.card .thumb { height: 72px; }
+}
+
+/* ---- a phone's own sizes, as in an app: the headline leaves the screen to the trees, controls stand 44-48 px ---- */
+@media (max-width: 699px) {
+  :root { --tabs: calc(52px + env(safe-area-inset-bottom, 0px)); }
+  html .screen.home h1, html.gl .screen.home h1,
+  html .screen.home h1 span:nth-child(n), html.gl .screen.home h1 span:nth-child(n) { font-size: min(40px, 10.6vw); line-height: 1; }
+  html .hero .hero-words > h1, html .hero .hero-words > h1 span:nth-child(n) { font-size: min(36px, 9.6vw); line-height: 1.02; }
+  html .hero .hero-words > h1 span:nth-child(n), html .hero h1 i { display: inline; width: auto; white-space: normal; }
+  html .hero.list .hero-words > h1 { font-size: 30px; }
+  html .screen:not(.home) h1 { font-size: 32px; line-height: 1.04; }
+  html .hero .hero-under .lead { font-size: 15px; line-height: 22px; }
+  .below .band h2, .below .stack > h2, .below .trio h2, .below .journey h2, .below .later h2 { font-size: 24px; line-height: 1.12; }
+  .say h2, .home-page .stack > h2, .home-page .wished h2 { font-size: 32px; line-height: 1.04; }
+  .say-text { font-size: 19px; line-height: 1.35; }
+  .home-page .wishes li { font-size: 28px; line-height: 1.15; }
+  .menu .navlink { min-height: 52px; font-size: 30px; }
+  .tabbar > * { min-height: 52px; font-size: 13px; }
+  html.gl .screen.home .actions .button { min-height: 48px; font-size: 15px; }
+  .studio .tab { min-height: 44px; font-size: 15px; }
+  .studio form .actions .primary, .studio form .actions .surprise { min-height: 48px; font-size: 16px; }
+  .studio label.card .thumb { height: 76px; }
+}
+@media (max-width: 699px) and (max-height: 740px) {
+  html .screen.home h1, html.gl .screen.home h1,
+  html .screen.home h1 span:nth-child(n), html.gl .screen.home h1 span:nth-child(n) { font-size: min(34px, 9.4vw); }
+  html .screen.studio:not(.home) h1 { font-size: 26px; }
+  .studio label.card .thumb { height: 60px; }
+}
+
+/* ======== the interface, second pass (owner, 8 Dec: the scene is beautiful, the interface is not) ========
+   As on award sites built over a 3D scene: the scene is the page; the chrome is hairline words and smoked glass;
+   one filled action to a screen; one voice for every title; no cream slabs but that action. */
+:root { --glass: rgba(30, 58, 74, 0.74); --glass-lift: rgba(244, 231, 196, 0.13); }
+
+/* one voice for titles: the display face, condensed, one weight, one colour; only the home keeps its amber word */
+html body .hero h1, html body .screen h1, html body .chapter h1, html body .chapter h2, html body .say h2, html body .home-page .stack > h2, html body .home-page .wished h2, html body .below h2 { font-family: var(--display); font-stretch: 80%; font-weight: 520; letter-spacing: -0.015em; }
+html.gl body .hero h1 span:nth-child(n), html body .hero h1 span:nth-child(n) i { color: inherit; font-weight: 520; }
+html body .screen.home h1 span:nth-child(n) { font-weight: 480; }
+html body .screen.home h1 span:nth-child(3) { font-weight: 640; }
+
+/* the second action and the wallet: smoked glass with a hairline, never a heavy outline */
+#app :is(.screen, .hero, .below, .chapter) .button.secondary, html.gl #app .screen.home .actions .button.secondary, #app header .button.secondary { color: #f4e7c4; background: var(--glass); border: 0; text-shadow: none; -webkit-backdrop-filter: blur(14px) saturate(1.25); backdrop-filter: blur(14px) saturate(1.25); }
+@media (hover: hover) {
+  #app :is(.screen, .hero, .below, .chapter) .button.secondary:hover:not(:disabled), #app header .button.secondary:hover:not(:disabled), html.gl #app .screen.home .actions .button.secondary:hover:not(:disabled) { color: var(--on-cream); }
+}
+#app header .button.secondary { font-size: 14px; }
+html.gl #app .screen.home > .actions .button.secondary::before { display: block; } /* the dark words of the hover stand on its fill */
+.pages .navlink[aria-current], .pages .navlink:hover { text-decoration-thickness: 1px; text-underline-offset: 9px; }
+
+/* the planting panel: one capsule of three, pictures that are chosen by a ring, a field that belongs to the dusk */
+html .studio .named input { color: #f4e7c4; background: var(--glass-lift); border: 0; caret-color: #ffbe6e; }
+html .studio .named input:focus-visible { outline: 2px solid #f4e7c4; outline-offset: 2px; }
+html .studio .tabs { gap: 4px; padding: 4px; border-radius: var(--r); background: var(--glass-lift); }
+html .studio .tabs .tab { min-height: 44px; background: transparent; color: rgba(244, 231, 196, 0.78); }
+html .studio .tabs .tab:hover { translate: 0 0; color: #f4e7c4; }
+html .studio .tabs .tab[aria-selected='true'] { background: #f4e7c4; color: #1e1512; }
+html .studio label.choice.card, html .studio label.choice.card.on { color: #f4e7c4; background: linear-gradient(#7aa6ae 0, #6a97a4 58%, #1f4a5e 82%); text-shadow: 0 1px 6px rgba(6, 28, 44, 0.7); }
+html .studio label.swatch.card, html .studio label.swatch.card.on { color: #f4e7c4; background: var(--glass-lift); text-shadow: none; }
+/* the chosen picture is named on cream; no ring around it */
+html .studio label.card.on > span.card-name { padding: 2px 10px; border-radius: var(--r); background: #f4e7c4; color: #1e1512; text-shadow: none; }
+
+/* trees as pictures with their names on them, like a wall of plates */
+.plot a, .varieties a { position: relative; }
+.plot a > .tile, .varieties a > .tile { display: block; width: 100%; border-radius: var(--r); }
+.plot a > .name, .varieties a > h2 { position: relative; z-index: 1; margin: -46px 0 0; padding: 0 14px 14px; color: #f4e7c4; text-shadow: 0 1px 12px rgba(3, 14, 22, 0.95); }
+.plot a:has(> .meta) > .name { margin-top: -64px; padding-bottom: 0; }
+.plot a > .meta, .varieties a > .spread { position: relative; z-index: 1; margin: 0; padding: 2px 14px 12px; color: rgba(244, 231, 196, 0.82); font-size: 12px; line-height: 16px; text-shadow: 0 1px 8px rgba(3, 14, 22, 0.95); }
+.varieties a:has(> .spread) > h2 { margin-top: -66px; padding-bottom: 0; }
+.plot a::after, .varieties a::after { content: ''; position: absolute; right: 0; bottom: 0; left: 0; height: 96px; border-radius: 0 0 var(--r) var(--r); background: linear-gradient(rgba(8, 24, 35, 0), rgba(8, 24, 35, 0.82)); pointer-events: none; }
+.plot a:hover > .name, .varieties a:hover > h2 { text-decoration: none; }
+
+@media (max-width: 699px) {
+  .logo { height: 24px; }
+  html body .hero:has(+ .below > .asked) { padding-bottom: 0; }
+  html body .hero:has(+ .below > .asked) .hero-under { display: none; }
+  html body .below > .asked:first-child { padding-top: var(--s5); }
+  #app header .button.secondary { min-height: 44px; }
+  .varieties, .rows { gap: 10px; }
+  .plot a > .name, .varieties a > h2 { font-size: 16px; line-height: 20px; padding-right: 10px; padding-left: 12px; }
+  .below .band > p, .below .stack > p, .below .say p:not(.say-text) { font-size: 16px; line-height: 25px; color: rgba(244, 231, 196, 0.86); }
+
+  /* what is true about the page: one quiet line, not a block */
+  html body .strip, html.gl body .home-page .strip { flex-direction: row-reverse; flex-wrap: wrap; justify-content: space-between; align-items: baseline; align-content: flex-end; gap: 2px 12px; font-size: 11.5px; }
+  html body .strip p { margin: 0; color: rgba(244, 231, 196, 0.72); }
+  html body .strip .entry { display: block; }
+}
+
+/* the sections: a dock of smoked glass floating over the ground, the page you are on filled */
+@media (max-width: 699px), (max-width: 1099px) and (orientation: portrait) {
+  :root { --tabs: calc(70px + env(safe-area-inset-bottom, 0px)); }
+  html body .tabbar { right: 10px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); left: 10px; height: 56px; gap: 2px; padding: 5px; border: 0; border-radius: var(--r); background: rgba(38, 66, 80, 0.66); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); }
+  html body .tabbar > * { min-height: 44px; border: 0; border-radius: var(--r); color: rgba(244, 231, 196, 0.76); font-size: 13px; }
+  html.gl body .tabbar > [aria-current], html.gl body .tabbar > .here { background: #f4e7c4; color: #1e1512; text-shadow: none; }
+}
+@media (min-width: 700px) and (max-width: 1099px) and (orientation: portrait) {
+  html body .tabbar { right: auto; left: 50%; width: 520px; translate: -50% 0; }
+}
+
+/* a word's own padding (room for its unmasking) does not widen the space between words */
+html body .hero h1 span, html body .screen.home h1 span { margin-right: -0.12em; }
+
+/* ---- a wide screen: one block of words, low and to the left; the rest of the picture belongs to the tree ---- */
+@media (min-width: 700px) and (orientation: landscape) {
+  html body .hero .bow, html body .hero .hero-next { display: none; }
+  html body .hero .hero-words { justify-content: flex-end; align-items: flex-start; padding-bottom: clamp(24px, 6vh, 72px); }
+  html body .hero .hero-words > h1 { order: 1; display: block; width: auto; max-width: 11em; margin: 0; padding-top: 0; font-size: clamp(46px, 5vw, 80px); line-height: 0.98; text-wrap: balance; }
+  html body .hero .hero-words > h1 span:nth-child(n), html body .hero .hero-words > h1 i { display: inline; width: auto; padding-left: 0; font-size: inherit; white-space: normal; }
+  html body .hero .hero-words > .hero-under { order: 2; display: block; align-self: flex-start; width: auto; max-width: 26em; margin: var(--s4) 0 0; }
+  html body .hero.hero .hero-words > :not(h1):not(.hero-under) { order: 3; align-self: flex-start; width: auto; margin-top: var(--s5); }
+  html body .hero.hero .hero-words > .actions.actions { margin-top: var(--s7); } /* buttons stand clear of the words */
+  html body .hero:not(:has(.hero-next)) .hero-words > h1 { margin-bottom: 0; }
+
+  html.gl body #app .screen.home h1 { display: block; width: auto; max-width: none; margin-top: clamp(20px, 9vh, 110px); font-size: clamp(50px, 5.6vw, 88px); line-height: 0.98; }
+  html.gl body #app .screen.home h1 span:nth-child(n) { display: block; width: max-content; max-width: none; padding-left: 0; font-size: inherit; }
+  html.gl body #app .screen.home h1 i { width: max-content; }
+  html.gl body #app .screen.home > .lead { width: min(330px, 28vw); margin-top: var(--s5); }
+  html.gl body #app .screen.home > .actions { flex-direction: row; flex-wrap: wrap; align-items: center; width: min(420px, 34vw); gap: var(--s3); margin-top: var(--s7); }
+  html.gl body #app .screen.home > .actions .button.secondary { flex: none; min-height: 48px; padding: 0 var(--s5); background: var(--glass); text-decoration: none; }
+}
+
+/* the home's second action is a filled plate everywhere: never an underline inside it */
+html.gl body #app .screen.home > .actions .button.secondary { text-decoration: none; padding-right: var(--s5); padding-left: var(--s5); }
+/* what scrolls under the floating dock fades into the ground instead of peeking round it */
+@media (max-width: 699px), (max-width: 1099px) and (orientation: portrait) {
+  body::after { content: ''; position: fixed; right: 0; bottom: 0; left: 0; z-index: 29; height: var(--tabs); background: linear-gradient(rgba(12, 31, 40, 0), rgba(12, 31, 40, 0.96) 62%); pointer-events: none; }
+}
+@media (min-width: 700px) and (max-width: 1099px) and (orientation: portrait) {
+  html body .screen.home h1 span:nth-child(n), html.gl body .screen.home h1 span:nth-child(n) { font-size: min(76px, 9vw); }
+  html.gl body #app .screen.home > .lead { max-width: 24em; font-size: 18px; line-height: 27px; }
+}
+
+/* an address or a hash breaks into even lines, never leaving one letter on its own */
+.below .path { display: block; max-width: 34ch; overflow-wrap: anywhere; word-break: break-all; }
+@media (max-width: 699px) {
+  html body .below p:not(.say-text):not(.caption):not(.state):not(.entry) { font-size: 16px; line-height: 25px; }
+  html body .below figcaption p, html body .below .caption { font-size: 13px; line-height: 19px; }
+}
+

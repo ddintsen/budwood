@@ -147,8 +147,9 @@ test('reads the orchard from the realm and says where it comes from', async () =
   await page.waitForSelector('.plot');
   assert.equal(await page.locator('.plot').count(), 8);
   const text = await page.locator('body').innerText();
-  assert.match(text, /8 trees, newest first/);
-  assert.match(text, new RegExp(`Read from ${REALM} on Onyx, block 100,000`));
+  assert.match(text, /8 trees\. Open one to take a cutting\./);
+  assert.match(await page.locator('footer').innerText(), /On the Onyx testnet: gno\.land\/r\//);
+  assert.equal(await page.locator('footer p a[title]').getAttribute('title'), REALM, 'the foot links the realm it reads');
   assert.doesNotMatch(text, /Preview/);
   assert.ok(w.queries.includes(`${REALM}.List(0, 24)`), w.queries.join(' | '));
   await page.getByRole('link', { name: /White founder/ }).click();

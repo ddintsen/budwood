@@ -196,7 +196,8 @@ let warm = false; // it has drawn at least once, so a new screen need not stand 
 
 /**
  * The scene of a screen: the three.js scene when the browser has WebGL (loaded after the first paint; the flat
- * drawing stands in until the first frame is ready and then cross-fades), the flat drawing otherwise.
+ * drawing stands in until the first frame is ready and then cross-fades), the flat drawing otherwise. The composed
+ * first screen has a still of its own scene, which stands in the same way and stays where there is no 3D.
  */
 export function Scene(props) {
   const { gl } = useStore(worldStore);
@@ -236,9 +237,9 @@ export function Scene(props) {
   // the composed first screen waits on its own sky: a flat tree standing elsewhere would jump when the scene arrives
   return (
     <>
-      {!(gl && (flatGone || props.stage)) && <FlatScene {...props} pick={gl ? null : props.pick} deep={gl} />}
-      {/* the composed first screen shows a still of its own scene while that scene is built */}
-      {gl && props.stage && !flatGone && <Still tags={Three ? null : props.tags} onShown={arrive} />}
+      {!props.stage && !(gl && flatGone) && <FlatScene {...props} pick={gl ? null : props.pick} deep />}
+      {/* the composed first screen shows a still of its own scene while that scene is built, or for good */}
+      {props.stage && !(gl && flatGone) && <Still tags={Three ? null : props.tags} onShown={arrive} />}
       {Three && (
         <Three
           {...props}
