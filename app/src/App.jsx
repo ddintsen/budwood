@@ -43,9 +43,8 @@ export function App() {
   }, []);
 
   let screen;
-  let sample = false;
   let m;
-  if (path === '/') (screen = <Home />), (sample = true);
+  if (path === '/') screen = <Home />;
   else if (path === '/orchard') screen = <Orchard query={query} />;
   else if (path === '/plant') screen = <PlantPage />;
   else if (path === '/graft') screen = <GraftPage query={query} />;
@@ -55,7 +54,6 @@ export function App() {
   else if (Object.hasOwn(PAGES, path)) {
     const Page = PAGES[path];
     screen = <Page />;
-    sample = path === '/story'; // the story's trees at its start are samples
   } else screen = <NotFound />;
 
   return (
@@ -65,7 +63,8 @@ export function App() {
       </a>
       <Header path={path} />
       {screen}
-      <Footer path={path} sample={sample} />
+      {/* a screen that is a tool ends on the label alone; the story has just said the closing words itself */}
+      <Footer path={path} full={!/^\/(tree|cutting|plant|graft)(\/|$)/.test(path)} words={path !== '/story'} />
       <WalletSheet />
     </>
   );

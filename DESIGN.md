@@ -17,6 +17,12 @@ colors:
   sky-top: "#74AEE0"
   horizon: "#DCEEF8"
   paper: "#FFFFFF"
+  leaf-paper: "#F2E7CB"
+  label: "#FBF3DD"
+  sepia: "#1E1512"
+  sepia-soft: "#5A4536"
+  rose-ink: "#A52348"
+  end-sky: "#0C1A31"
   raffia: "#E9D59C"
   cut-wood: "#F4E7C4"
   muted: "#2E3B46"
@@ -107,7 +113,7 @@ typography:
     fontWeight: 400
     lineHeight: 20px
 rounded:
-  sm: 4px
+  sm: 14px
 spacing:
   s1: 4px
   s2: 8px
@@ -263,7 +269,7 @@ components:
 
 ## Overview
 
-Budwood is an orchard on Gno.land. The world is the page and the tree is the interface. Every page opens on the blue-hour world (the live 3D scene with a computed tree, or a still rendered by that same scene) and continues on the deep blue ground below it. Without WebGL the same pages stand on a flat spring sky with drawn trees. Dials: variance 7, motion 5, density 3 (work screens 4). Reasons and references: `docs/design/DIRECTION.md`, page spec `docs/design/PAGES.md`.
+Budwood is an orchard on Gno.land. The world is the page and the tree is the interface. Every page opens on the blue-hour world (the live 3D scene with a computed tree, or a still rendered by that same scene). Below it the page turns into a nursery's paper, with ink, grafting engravings and hanging labels, and ends in the orchard at night with one paper label that holds every link. Without WebGL the same pages stand on a flat spring sky with drawn trees. Dials: variance 7, motion 5, density 3 (work screens 4). Reasons and references: `docs/design/DIRECTION.md`, page spec `docs/design/PAGES.md`.
 
 ## Colors
 
@@ -277,13 +283,17 @@ Bricolage Grotesque (SIL OFL 1.1, optical size axis) for headlines, section titl
 
 One spacing scale, `s1` to `s9`, held as CSS custom properties `--s1` to `--s9`. Title to text `gap-title`; paragraph to paragraph `gap-paragraph`; text to actions `gap-actions`, never under 24 px inside a card or sheet; between two actions 16 px stacked, 32 px beside a text link; section to section `gap-section`. Page edge `edge`, `edge-phone` on a phone (48 and 32 px at the widths between).
 
+Below the first screen: `leaf-paper` with a fine grain, text in `sepia` and `sepia-soft`, numerals in `rose-ink`, rules of 1.5 px. The home page reads as one sentence with pictures among its words, four engraved plates numbered I to IV, the eight wishes hung on one engraved tree, and the founders in a row to walk along. Lists are ruled, full width, with large names: the orchard shows each tree's picture beside its name, a journey list draws one length of twine per variety with a knot for every tree and limb that carries it.
+
+The end of a reading page is a painting of the keeper tying a label at night (`end-sky` above it), a headline on its sky, one `label` card hanging on twine with every link, and three figures read from the chain once it comes into view. Working screens end with the same label laid flat.
+
 The first screen is the full-bleed world, one window tall, with the words on open sky: left column on wide screens, top of the screen on a phone or an upright tablet. It scrolls away with the page and joins the ground below without an edge. Actions of a work screen sit within thumb reach at the bottom on a phone; the foot of that screen holds the preview line and "Start over".
 
-Header: wordmark left; from 1100 px up the seven page links and the wallet button, the current page underlined; narrower, "Menu" (SVG and the word) and the wallet button. The menu is a full-screen deep blue dialog with the same links in large display type. Every page ends with the same footer.
+Header: wordmark left; from 1100 px up the seven page links and the wallet button, the current page underlined; narrower, "Menu" (SVG and the word) and the wallet button. The menu is a full-screen deep blue dialog with the same links in large display type. Every page ends with the same label.
 
 ## Elevation & Depth
 
-Depth comes from the picture: tags hang in front of wood, wood in front of sky. No blur or glass, and no shadows on interface chrome. The exceptions belong to the lit world: paper hung in the scene (tags, the table card, the cord) and the wallet sheet cast a soft shadow, and words laid over the picture carry a faint dark glow for contrast.
+Depth comes from the picture: tags hang in front of wood, wood in front of sky. No borders around controls: the second action over the scene is smoked glass. Paper hung in the scene or on the page (tags, labels, the table card, the cord) and the wallet sheet cast a soft shadow, and words laid over the picture carry a faint dark glow for contrast.
 
 ## Shapes
 
@@ -293,11 +303,15 @@ Controls, tags, cards and sheets: `rounded.sm` on all four corners, or square. A
 
 Logo: one wordmark, "budwood" in lowercase in the display face (opsz 96, weight 700), its first b grafted with a cutting and a bud. `<Wordmark />` in `app/src/brand.jsx`: letters take the text colour, the cutting takes `lamp` (or `lamp-on-light`). 32 px high in the header, 28 px on a phone; the home link is named "Budwood". Favicon and touch icon: `app/public/`. In running text the name is "Budwood".
 
-Actions: one solid action per view (cream with ink in the blue hour, ink with white in the flat theme), the second outlined at 1.5 px or set as an underlined text link. Targets are at least 44 px.
+Actions: one solid action per view (cream with ink in the blue hour, ink with white in the flat theme), the second a quiet fill without a border, or an underlined text link. No icon beside a button. Targets are at least 44 px.
 
 Tag: appears on a graft union and names its source; tied by a string through a ringed hole on the end nearest the union. A sample tree is labelled as a sample. The wallet sheet holds one title, one line and one action.
 
 Pages: a section is a display title, an optional status line in plain small text ("Works in this preview" or "Arrives with the next contract") and body text. A list is rows or columns of plain text, divided by space. A tree picture is a still rendered by the app's own scene from a real seed and branches (`app/scripts/plates.mjs` makes them again) with a caption that says which tree it is. A journey is a path of stops joined by one `lamp` thread.
+
+## Art
+
+The engravings and the night painting in `app/src/assets/nursery/` were made for this project with AI image tools (Antigravity for the engraved sheets and the old tree, Codex for the painting, with the project's own keeper sheet for the character) and prepared by `app/scripts/engravings.py`. The engraved manner follows nineteenth-century grafting plates; no plate was copied.
 
 ## Do's and Don'ts
 

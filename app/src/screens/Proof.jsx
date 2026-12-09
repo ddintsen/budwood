@@ -21,7 +21,7 @@ const LEDGER = PREVIEW ? [
 export function Proof() {
   useTitle('Proof');
   return (
-    <main id="main" class="page" tabIndex={-1}>
+    <main id="main" class="page proof" tabIndex={-1}>
       <Hero plate="proof" title="What is real today." lead={PREVIEW ? 'Nothing on this site is read from a chain yet.' : 'The orchard on this site is read from the Onyx testnet.'} />
       <div class="below">
         <dl class="ledger">
@@ -37,11 +37,11 @@ export function Proof() {
             <p>Once the contract is uploaded, this page will give its address on gnoweb, where its source is readable and it draws the same trees, and the hash of the first real actions.</p>
           ) : (
             <>
-              <p>
+              <p class="proved">
                 Realm <span class="path">{CONFIG.realm}</span>
               </p>
               {CONFIG.uploadTx && (
-                <p>
+                <p class="proved">
                   Upload transaction <span class="path">{CONFIG.uploadTx}</span>
                 </p>
               )}
