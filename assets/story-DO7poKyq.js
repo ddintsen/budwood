@@ -1,4 +1,4 @@
-import{N as e,X as t,Y as n,a as r,d as i,dt as a,ft as o,jn as s,o as c,un as l,ut as u,vn as d}from"./three.core-BW2KqFU_.js";import{a as f,b as p,i as m,o as h,r as g,t as _,x as v}from"./builder-NvwXSe2U.js";import{a as y,c as b,i as x,n as S,r as C}from"./tree-Dd16ugOp.js";import{A as w,D as ee,k as T}from"./look-C0LCtaXa.js";import{a as te,t as ne}from"./trees-CzGB2JKK.js";var E=40,D=16,O=new i(`#ffb35a`).multiplyScalar(5.5),k=new i(`#ffdca0`).multiplyScalar(4.2),A=`
+import{N as e,X as t,Y as n,a as r,d as i,dt as a,ft as o,jn as s,o as c,un as l,ut as u,vn as d}from"./three.core-BW2KqFU_.js";import{a as f,b as p,i as m,o as h,r as g,t as _,x as v}from"./builder-CjuF6khV.js";import{a as y,c as b,i as x,n as S,r as C}from"./tree-nUge4otD.js";import{A as w,D as ee,k as T}from"./look-C0LCtaXa.js";import{a as te,t as ne}from"./trees-Bb6zy02_.js";var E=40,D=16,O=new i(`#ffb35a`).multiplyScalar(5.5),k=new i(`#ffdca0`).multiplyScalar(4.2),A=`
 attribute float aSize;
 attribute float aAlpha;
 attribute vec3 aColour;

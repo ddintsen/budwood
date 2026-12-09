@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://budwood.click/sitemap.xml
+Sitemap: https://ddintsen.github.io/budwood/sitemap.xml

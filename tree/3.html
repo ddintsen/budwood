@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/assets/bricolage-grotesque-latin-standard-normal-C5Lc8Qmc.woff2">
-<link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/assets/hanken-grotesk-latin-wght-normal-CaVRRdDk.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/budwood/assets/bricolage-grotesque-latin-standard-normal-C5Lc8Qmc.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/budwood/assets/hanken-grotesk-latin-wght-normal-CaVRRdDk.woff2">
 <script>(function(f){var d=document,h=d.head,p=location.pathname;
 function ask(rel,href,as,cors){var l=d.createElement('link');l.rel=rel;if(as)l.as=as;if(cors)l.crossOrigin='anonymous';l.href=href;h.appendChild(l)}
 if(/[?&]flat(=1)?(&|$)/.test(location.search)||!window.WebGL2RenderingContext)return;
-if(p==='/')ask('preload',d.documentElement.clientWidth<700?f.phone:matchMedia('(orientation: portrait)').matches?f.tall:f.wide,'image');
-if(p.indexOf('/story')===0)return;
+if(p==="/budwood/")ask('preload',d.documentElement.clientWidth<700?f.phone:matchMedia('(orientation: portrait)').matches?f.tall:f.wide,'image');
+if(p.indexOf("/budwood/story")===0)return;
 f.code.forEach(function(u){ask('modulepreload',u)});
 var safari=/^((?!chrome|android).)*safari/i.test(navigator.userAgent);
 (d.documentElement.clientWidth<700?f.small:f.full).forEach(function(u){ask('preload',u,safari?'image':'fetch',true)});
-ask('preload',f.probe,'fetch',true)})({"wide":"/assets/poster-wide-CtAlAC-D.webp","tall":"/assets/poster-tall-JA_BabK4.webp","phone":"/assets/poster-phone-BPSuxzLZ.webp","code":["/assets/Scene3D-CglVLyZG.js","/assets/engine-YG-Vu7RM.js","/assets/builder-NvwXSe2U.js","/assets/three.core-BW2KqFU_.js","/assets/tree-Dd16ugOp.js","/assets/art-BrAyjN03.js"],"full":["/assets/clouds-DH0xBYU-.webp","/assets/hills-BmATHclr.webp","/assets/hills-near-CP0HzHAY.webp","/assets/bark-q-0iGAJW.webp","/assets/bark-normal-ftT1ECt1.webp","/assets/petal-DDHrD0Ae.webp","/assets/ground-MrojzOXU.webp"],"small":["/assets/clouds-small-BX9DFB6E.webp","/assets/hills-small-Bc_8RPF3.webp","/assets/hills-near-small-vCsR9XGt.webp","/assets/bark-small-CSzIKURa.webp","/assets/bark-normal-small-kVC_TQOO.webp","/assets/petal-DDHrD0Ae.webp","/assets/ground-small-DMst1EyK.webp"],"probe":"/assets/probe-CQZSKGEe.bin"})</script>
+ask('preload',f.probe,'fetch',true)})({"wide":"/budwood/assets/poster-wide-CtAlAC-D.webp","tall":"/budwood/assets/poster-tall-JA_BabK4.webp","phone":"/budwood/assets/poster-phone-BPSuxzLZ.webp","code":["/budwood/assets/Scene3D-KudFjtAo.js","/budwood/assets/engine-By-TNn1R.js","/budwood/assets/builder-CjuF6khV.js","/budwood/assets/three.core-BW2KqFU_.js","/budwood/assets/tree-nUge4otD.js","/budwood/assets/art-DL4hOB9a.js"],"full":["/budwood/assets/clouds-DH0xBYU-.webp","/budwood/assets/hills-BmATHclr.webp","/budwood/assets/hills-near-CP0HzHAY.webp","/budwood/assets/bark-q-0iGAJW.webp","/budwood/assets/bark-normal-ftT1ECt1.webp","/budwood/assets/petal-DDHrD0Ae.webp","/budwood/assets/ground-MrojzOXU.webp"],"small":["/budwood/assets/clouds-small-BX9DFB6E.webp","/budwood/assets/hills-small-Bc_8RPF3.webp","/budwood/assets/hills-near-small-vCsR9XGt.webp","/budwood/assets/bark-small-CSzIKURa.webp","/budwood/assets/bark-normal-small-kVC_TQOO.webp","/budwood/assets/petal-DDHrD0Ae.webp","/budwood/assets/ground-small-DMst1EyK.webp"],"probe":"/budwood/assets/probe-CQZSKGEe.bin"})</script>
 <title>Budwood: an orchard on Gno.land that keeps growing without you</title>
 <meta name="description" content="An orchard on Gno.land. Take a cutting, or leave one for a stranger with a wish; the realm grows and draws every tree and remembers every hand. No coins, no prices, no admin.">
 <meta property="og:title" content="Budwood: an orchard on Gno.land that keeps growing without you">
@@ -24,9 +24,9 @@ ask('preload',f.probe,'fetch',true)})({"wide":"/assets/poster-wide-CtAlAC-D.webp
   "@graph": [
     {
       "@type": "WebApplication",
-      "@id": "https://budwood.click/#app",
+      "@id": "https://ddintsen.github.io/budwood/#app",
       "name": "Budwood",
-      "url": "https://budwood.click/",
+      "url": "https://ddintsen.github.io/budwood/",
       "description": "An orchard on Gno.land. Take a cutting, or leave one for a stranger with a wish; the realm grows and draws every tree and remembers every hand. No coins, no prices, no admin.",
       "applicationCategory": "BlockchainApplication",
       "operatingSystem": "Web",
@@ -43,32 +43,32 @@ ask('preload',f.probe,'fetch',true)})({"wide":"/assets/poster-wide-CtAlAC-D.webp
       "runtimePlatform": "Gno.land Onyx testnet (onyx-1)",
       "license": "https://opensource.org/license/mit",
       "targetProduct": {
-        "@id": "https://budwood.click/#app"
+        "@id": "https://ddintsen.github.io/budwood/#app"
       }
     }
   ]
 }
 </script>
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://budwood.click/">
+<meta property="og:url" content="https://ddintsen.github.io/budwood/">
 <meta property="og:site_name" content="Budwood">
-<meta property="og:image" content="https://budwood.click/og.jpg">
+<meta property="og:image" content="https://ddintsen.github.io/budwood/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0F2429">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/budwood/favicon.svg">
+<link rel="apple-touch-icon" href="/budwood/apple-touch-icon.png">
+<link rel="manifest" href="/budwood/manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <style>#arrival{z-index:100;cursor:pointer;background:radial-gradient(110% 85% at 50% 42%,#17475f 0,#0d2b3d 52%,#081b27 100%);flex-direction:column;justify-content:center;align-items:center;gap:28px;animation:0s linear 25s forwards bw-aside;display:flex;position:fixed;inset:0}#arrival.go{opacity:0;pointer-events:none;transition:opacity .62s cubic-bezier(.5,0,.3,1) .14s}.sprig{transform-origin:50% 100%;width:160px;height:200px;transition:transform .7s cubic-bezier(.5,0,.2,1),opacity .42s;animation:4.2s ease-in-out 2.4s infinite alternate bw-breathe;position:relative}#arrival.go .sprig{opacity:0;transform:scale(2.1)translateY(-8px)}.sprig>svg{fill:none;stroke-linecap:round;animation:.52s cubic-bezier(.2,.8,.2,1) both bw-grow;position:absolute;top:0;left:0;overflow:visible}.sprig>.trunk{transform-origin:80px 198px;animation-name:bw-rise}.sprig>.top{transform-origin:80px 112px;animation-delay:.22s}.sprig>.left{transform-origin:80px 128px;animation-delay:.33s}.sprig>.graft{transform-origin:82px 112px;animation-delay:.48s}.sprig>.bind{animation:.22s linear .82s both bw-show}.sprig>.flower{transform-origin:13px 13px;width:26px;height:26px;animation:.52s cubic-bezier(.34,1.56,.5,1) both bw-bloom}.arrival-name{color:#f4e7c4;width:168px;height:36px;animation:.6s linear .2s both bw-show}.arrival-name .logo{fill:currentColor;width:100%;height:100%;display:block}.arrival-name .logo-graft{fill:#ffb562}.arrival-line{background:#f4e7c429;border-radius:2px;width:132px;height:2px;position:relative;overflow:hidden}.arrival-line:after{content:"";background:#f4e7c4;border-radius:2px;width:44px;animation:1.3s cubic-bezier(.6,0,.4,1) infinite bw-run;position:absolute;top:0;bottom:0;left:0}.arrival-said{clip-path:inset(50%);width:1px;height:1px;position:absolute;overflow:hidden}@keyframes bw-rise{0%{transform:scaleY(0)}to{transform:none}}@keyframes bw-grow{0%{opacity:0;transform:scale(.08)}25%{opacity:1}to{transform:none}}@keyframes bw-bloom{0%{opacity:0;transform:scale(0)rotate(-70deg)}to{opacity:1;transform:none}}@keyframes bw-show{0%{opacity:0}to{opacity:1}}@keyframes bw-breathe{0%{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}@keyframes bw-run{0%{transform:translate(-44px)}to{transform:translate(132px)}}@keyframes bw-aside{to{visibility:hidden}}@media (prefers-reduced-motion:reduce){#arrival *,#arrival :after{transition:none!important;animation:none!important}#arrival.go{transition:none}.arrival-line{display:none}}</style>
 <noscript><style>#arrival{display:none}</style></noscript>
-  <script type="module" crossorigin src="/assets/index-BpgaO3sv.js"></script>
-  <link rel="modulepreload" crossorigin href="/assets/look-C0LCtaXa.js">
-  <link rel="modulepreload" crossorigin href="/assets/TagCard-B9yfigfA.js">
-  <link rel="modulepreload" crossorigin href="/assets/trees-CzGB2JKK.js">
-  <link rel="modulepreload" crossorigin href="/assets/measure-CHg6MASz.js">
-  <link rel="stylesheet" crossorigin href="/assets/index-Bxy0kctm.css">
+  <script type="module" crossorigin src="/budwood/assets/index-DK98OmFL.js"></script>
+  <link rel="modulepreload" crossorigin href="/budwood/assets/look-C0LCtaXa.js">
+  <link rel="modulepreload" crossorigin href="/budwood/assets/TagCard-B9yfigfA.js">
+  <link rel="modulepreload" crossorigin href="/budwood/assets/trees-Bb6zy02_.js">
+  <link rel="modulepreload" crossorigin href="/budwood/assets/measure-CHg6MASz.js">
+  <link rel="stylesheet" crossorigin href="/budwood/assets/index-CK864J62.css">
 </head>
 <body>
 <div id="arrival">
@@ -94,7 +94,7 @@ ask('preload',f.probe,'fetch',true)})({"wide":"/assets/poster-wide-CtAlAC-D.webp
   <main style="max-width:42rem;margin:0 auto;padding:32px 20px;font:17px/1.6 system-ui,sans-serif;color:#F4EEDD;background:#0F2429">
     <h1>Budwood</h1>
     <p>Budwood is an orchard on Gno.land for anyone who would rather pass something on than own it: take a cutting from a tree, or leave one for a stranger with a wish, and it grows on in other hands. The orchard is the contract: a Gno realm grows each tree with the blocks, draws it and keeps every hand its wood passed through. No coins, no prices, no administrator.</p>
-    <p><a style="color:inherit" href="/entry.html">How to check it</a>. <a style="color:inherit" href="https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard">gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard</a>. <a style="color:inherit" href="https://onyx.testnets.gno.land/p/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/growth$source">gno.land/p/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/growth</a>. <a style="color:inherit" href="https://github.com/ddintsen/budwood">Repository</a>.</p>
+    <p><a style="color:inherit" href="/budwood/entry.html">How to check it</a>. <a style="color:inherit" href="https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard">gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard</a>. <a style="color:inherit" href="https://onyx.testnets.gno.land/p/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/growth$source">gno.land/p/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/growth</a>. <a style="color:inherit" href="https://github.com/ddintsen/budwood">Repository</a>.</p>
     <p>This app needs JavaScript. The page above does not.</p>
   </main>
 </noscript>
