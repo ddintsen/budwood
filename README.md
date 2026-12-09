@@ -99,7 +99,7 @@ To point the app at a realm, build with `VITE_REALM_PATH=gno.land/r/<namespace>/
 
 ## Credits
 
-Typefaces: Bricolage Grotesque and Hanken Grotesk (SIL Open Font License, via Fontsource). 3D: three.js. Interface: Preact. Build: Vite. The painted textures and the keeper figure were made for this project with image generation tools; the trees and everything else in the scene are drawn by the code.
+Typefaces: Bricolage Grotesque and Hanken Grotesk (SIL Open Font License, via Fontsource). 3D: three.js. Interface: Preact. Build: Vite. The painted textures, the keeper figure, the engravings and the night painting were made for this project with image generation tools; the trees are drawn by the code.
 
 ## License
 
