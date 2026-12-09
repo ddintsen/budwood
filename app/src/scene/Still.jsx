@@ -8,6 +8,7 @@ import { TagCard } from './TagCard.jsx';
 import wide from '../assets/stills/poster-wide.webp';
 import tall from '../assets/stills/poster-tall.webp';
 import phone from '../assets/stills/poster-phone.webp';
+import { here } from '../base.js';
 
 const URLS = { wide, tall, phone };
 
@@ -61,7 +62,7 @@ export function Still({ tags, onShown }) {
       document.fonts?.removeEventListener?.('loadingdone', again);
       window.removeEventListener('resize', again);
       // gone to another page before the 3D came: its numbers must not stay behind
-      if (location.pathname !== '/') for (const name of ['--stage-x', '--stage-y', '--stage-s']) document.documentElement.style.removeProperty(name);
+      if (here() !== '/') for (const name of ['--stage-x', '--stage-y', '--stage-s']) document.documentElement.style.removeProperty(name);
     };
   }, []);
   return (

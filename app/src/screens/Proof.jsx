@@ -2,6 +2,7 @@
 import { CONFIG, PREVIEW, realmURL } from '../config.js';
 import { useTitle } from './common.jsx';
 import { Band, External, Hero } from './parts.jsx';
+import { toHost } from '../base.js';
 
 const LEDGER = PREVIEW ? [
   ['The orchard you see', 'Computed in this browser by a copy of the contract’s rules. The wallet is a stand-in and sends no transaction.'],
@@ -47,7 +48,7 @@ export function Proof() {
             </>
           )}
           <div class="actions">
-            {!PREVIEW && <a class="textlink" href="/entry.html">How to check it</a>}
+            {!PREVIEW && <a class="textlink" href={toHost('/entry.html')}>How to check it</a>}
             {!PREVIEW && <External href={realmURL()}>Open the orchard on gnoweb</External>}
             {!PREVIEW && <External href={`${realmURL()}$source`}>Read its source</External>}
             <External href={CONFIG.hackathon}>The hackathon page on DoraHacks</External>

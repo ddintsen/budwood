@@ -1,6 +1,7 @@
 // Addresses are real paths (/tree/12), so a tree can be shared; the host serves index.html for every path.
 import { useEffect, useReducer } from 'preact/hooks';
 import { driven } from './arrival.js';
+import { here, toHost } from './base.js';
 import { leaveOverlays } from './overlay.js';
 
 const listeners = new Set();
@@ -10,7 +11,7 @@ if (typeof window !== 'undefined') window.addEventListener('popstate', notify);
 export function navigate(url, { replace = false } = {}) {
   const from = location.pathname;
   // from an open sheet or menu the new page takes that step's place, so Back leads to the page before
-  history[replace || history.state?.over ? 'replaceState' : 'pushState'](null, '', url);
+  history[replace || history.state?.over ? 'replaceState' : 'pushState'](null, '', toHost(url));
   leaveOverlays();
   const show = () => {
     notify();
@@ -31,7 +32,7 @@ export function useLocation() {
     listeners.add(tick);
     return () => listeners.delete(tick);
   }, []);
-  return { path: location.pathname.replace(/\/+$/, '') || '/', query: new URLSearchParams(location.search) };
+  return { path: here().replace(/\/+$/, '') || '/', query: new URLSearchParams(location.search) };
 }
 
 export function Link({ href, children, onClick, ...rest }) {
@@ -43,7 +44,7 @@ export function Link({ href, children, onClick, ...rest }) {
     navigate(href);
   };
   return (
-    <a href={href} onClick={go} {...rest}>
+    <a href={toHost(href)} onClick={go} {...rest}>
       {children}
     </a>
   );

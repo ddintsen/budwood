@@ -56,7 +56,9 @@ async function load(phone) {
       const url = (phone && urlOf(`${name}-small`)) || urlOf(name);
       if (!url) return [name, null];
       try {
-        return [name, apply(await picture(url))];
+        // asked once more if it does not come: now and then a first request is lost on the way
+        const texture = await picture(url).catch(() => new Promise((ok) => setTimeout(ok, 400)).then(() => picture(url)));
+        return [name, apply(texture)];
       } catch (error) {
         console.warn(`painted texture ${name} did not arrive`, error);
         return [name, null];
