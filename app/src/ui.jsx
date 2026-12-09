@@ -9,6 +9,7 @@ import { useStore } from './store.js';
 import { approvals, previewName } from './wallet/preview-wallet.js';
 import { walletStore, txStore, sheetStore, connect, switchNetwork, switchPreviewAccount, canSwitchAccount, closeSheet, retry, getIntent } from './wallet/wallet.js';
 import { shortAddress } from './trees.js';
+import { toHost } from './base.js';
 
 export function Icon({ name }) {
   const paths = {
@@ -361,7 +362,7 @@ export function WalletSheet() {
       ) : (
         <a
           class={`button ${cls}`}
-          href={a.href}
+          href={toHost(a.href)}
           ref={ref}
           onClick={(e) => {
             e.preventDefault();

@@ -6,7 +6,7 @@
 
 | At a glance | |
 | --- | --- |
-| Live app | https://budwood.click ([how to check it](https://budwood.click/entry.html)) |
+| Live app | https://ddintsen.github.io/budwood ([how to check it](https://ddintsen.github.io/budwood/entry.html)) |
 | Realm | [`gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard`](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard), [a tree the realm draws](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/1) |
 | Tests | 81 Gno tests pass (12 growth, 69 orchard); `gno test -v .` in each package |
 | On chain, 8 December 2026 | 8 founder trees; no visitor transaction yet |
@@ -21,7 +21,7 @@ Built for the [Gnome Tavern hackathon](https://dorahacks.io/hackathon/gnome-tave
 | Realm | `realm/r/orchard`, written in Gno with tests, on the Onyx testnet at [`gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard`](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard) since 8 December 2026. It takes no coins, keeps no balance and has no administrator. |
 | Web app | Reads that realm through the Onyx RPC and signs with [Adena](https://www.adena.app/). Built without `VITE_REALM_PATH` it runs as a **preview**: the orchard is computed in your browser by a JavaScript copy of the realm's rules, and nothing is sent. |
 
-Live app: https://budwood.click
+Live app: https://ddintsen.github.io/budwood
 
 ## On Onyx
 

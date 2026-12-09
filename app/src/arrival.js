@@ -5,6 +5,7 @@
 // lets it go at once, and it never holds the page longer than MAX.
 import { render, h } from 'preact';
 import { Wordmark } from './brand.jsx';
+import { here } from './base.js';
 
 // a driven browser (the tests, the capture scripts) gets neither the wait nor the passing, unless its address asks
 export const driven = typeof navigator !== 'undefined' && navigator.webdriver === true && !location.search.includes('arrival');
@@ -47,5 +48,5 @@ export function waiting() {
 
 /** Called once the first screen is in the page: only a screen that builds a 3D orchard is worth waiting for. */
 export function rendered(gl) {
-  if (!gl || location.pathname.startsWith('/story') || !document.querySelector('.scene, .poster')) arrive();
+  if (!gl || here().startsWith('/story') || !document.querySelector('.scene, .poster')) arrive();
 }
