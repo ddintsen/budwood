@@ -4,6 +4,7 @@ import { PREVIEW } from '../config.js';
 import { Link } from '../router.jsx';
 import { useTitle } from './common.jsx';
 import { Band, Figure, Hero, LATER, More } from './parts.jsx';
+import { Steps } from './nursery.jsx';
 
 const NEXT = [
   ['take', 'Take a new tree', '', 'Cut any grown branch into a tree of your own. The same branch always grows the same tree, and it starts at the third generation.'],
@@ -23,9 +24,10 @@ export function How() {
     requestAnimationFrame(() => at.scrollIntoView());
   }, []);
   return (
-    <main id="main" class="page" tabIndex={-1}>
+    <main id="main" class="page how" tabIndex={-1}>
       <Hero plate="how" title="How a tree grows and travels." lead="A tree is computed from its seed and the blocks since planting." />
       <div class="below">
+        <Steps title="Four things a hand can do" local />
         <Band id="grows" title="It grows with the chain" wide>
           <p>Seven generations: it can take a graft after about half a minute and begins the seventh after about four hours.</p>
           <div class="figures three">

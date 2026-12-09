@@ -10,6 +10,7 @@ import { growTree, number, shortAddress } from '../trees.js';
 import { useTitle } from './common.jsx';
 import { namesOf, treesOf } from './data.js';
 import { Band, Drawing, Hero } from './parts.jsx';
+import { Steps } from './nursery.jsx';
 import { CONFIG } from '../config.js';
 import { wishName } from '../wishes.js';
 import { Origin } from './cuttings.jsx';
@@ -103,7 +104,7 @@ export function Garden() {
   const none = current && trees.length === 0;
 
   return (
-    <main id="main" class="page" tabIndex={-1}>
+    <main id="main" class="page garden" tabIndex={-1}>
       <Hero
         plate="garden"
         title="Your garden."
@@ -143,6 +144,7 @@ export function Garden() {
         )}
       </Hero>
       <div class="below">
+        {(!ready || none) && <Steps title="What you can do here" />}
         {ready && trees.length > 0 && (
           <ul class="mine" aria-label="Your trees">
             {trees.map((entry) => (

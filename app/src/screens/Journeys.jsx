@@ -15,12 +15,28 @@ const RECENT = 3; // pages of the newest trees searched for seedlings
 /** Said only of wood that has travelled. */
 const spread = (v) => (v.trees === 1 && v.limbs === 0 ? '' : `On ${woodWords(v)}.`);
 
+const KNOTS = 12; // as many as one length of twine shows
+
+/** How far this wood has got: a knot for the tree it started on and one for every tree and limb that carries it since. */
+function Twine({ stats }) {
+  const knots = Math.min(stats.trees + stats.limbs, KNOTS);
+  const at = (i) => i / (KNOTS - 1);
+  return (
+    <span class="twine" aria-hidden="true" style={{ '--reach': at(knots - 1) }}>
+      {Array.from({ length: knots }, (_, i) => (
+        <i key={i} style={{ '--at': at(i) }} />
+      ))}
+    </span>
+  );
+}
+
 function Variety({ tree, stats, height }) {
   return (
     <li>
       <Link href={`/variety/${tree.id}`}>
         {tree.founder ? <Plate id={`founder-${tree.id}`} /> : <Drawing class="tile flat" grown={growTree(tree, height).grown} />}
         <h2>{tree.name}</h2>
+        <Twine stats={stats} />
         {spread(stats) && <span class="spread">{spread(stats)}</span>}
       </Link>
     </li>
@@ -45,7 +61,7 @@ export function Journeys() {
   }, []);
 
   return (
-    <main id="main" class="page" tabIndex={-1}>
+    <main id="main" class="page journeys" tabIndex={-1}>
       <Hero plate="journeys" title="Where each variety went." lead="A variety keeps its name wherever its wood grows." list />
       <div class="below">
         {read.status === 'loading' && <p class="note">Reading the varieties.</p>}

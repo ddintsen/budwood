@@ -6,6 +6,7 @@ import { useAsync } from '../store.js';
 import { useBlock } from '../clock.js';
 import { PREVIEW } from '../config.js';
 import { growTree, blossomName, shortAddress, number } from '../trees.js';
+import { HABITS } from '../rules.js';
 import { ReadFailed, useTitle } from './common.jsx';
 import { Drawing, Hero, Plate, stillOf } from './parts.jsx';
 import { wishName } from '../wishes.js';
@@ -22,12 +23,9 @@ function Plot({ tree, height, href }) {
       <Link href={href} aria-label={`${tree.name}, ${blossomName(tree.blossom)} blossom${cuttings ? `, ${cuttings} ${cuttings === 1 ? 'cutting' : 'cuttings'}` : ''}`}>
         {still ? <Plate id={still} /> : <Drawing class="tile flat" grown={grown} />}
         <span class="name">{tree.name}</span>
-        {/* a founder's name already says what it is */}
-        {(!tree.founder || cuttings > 0) && (
-          <span class="meta">
-            {[tree.founder ? '' : `by ${shortAddress(tree.owner)}`, cuttings ? `${cuttings} ${cuttings === 1 ? 'cutting' : 'cuttings'}` : ''].filter(Boolean).join(', ')}
-          </span>
-        )}
+        <span class="meta">
+          {[tree.founder ? `${HABITS[tree.habit].name}, generation ${age}` : `by ${shortAddress(tree.owner)}`, cuttings ? `${cuttings} ${cuttings === 1 ? 'cutting' : 'cuttings'}` : ''].filter(Boolean).join(', ')}
+        </span>
       </Link>
     </li>
   );

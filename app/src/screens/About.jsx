@@ -2,11 +2,12 @@ import { PREVIEW } from '../config.js';
 import { Link } from '../router.jsx';
 import { useTitle } from './common.jsx';
 import { Band, Hero, TextLink } from './parts.jsx';
+import bloom from '../assets/nursery/bloom.webp';
 
 export function About() {
   useTitle('About');
   return (
-    <main id="main" class="page" tabIndex={-1}>
+    <main id="main" class="page about" tabIndex={-1}>
       <Hero plate="about" title="An orchard where wood travels." lead="Budwood is the wood a grower cuts buds from." note="An example graft, not a tree in the orchard." />
       <div class="below">
         <div class="trio">
@@ -23,6 +24,7 @@ export function About() {
             <p>The contract’s source is readable on the chain, it draws every tree itself, and other contracts can import its growth rules.</p>
           </section>
         </div>
+        <img class="about-plate" src={bloom} width="363" height="389" alt="" loading="lazy" decoding="async" />
         <Band id="not" title="What it is not">
           <p class="lead">No token, price or market. Nothing to win and no ranking. No random numbers and no database of our own.</p>
           <div class="actions">

@@ -99,6 +99,15 @@ export function VarietyPage({ id }) {
           );
         })}
       </ol>
+      {others === 0 && v.limbs === 0 && !mine && (
+        <div class="next-stop">
+          <span class="next-plate" aria-hidden="true" />
+          <div>
+            <p class="next-title">The next stop is open.</p>
+            <TextLink href={`/tree/${t.id}?pick=1`}>Cut from tree {t.id}</TextLink>
+          </div>
+        </div>
+      )}
       {steps.length < v.total && (
         <div class="actions">
           <button class="button secondary" type="button" onClick={loadMore} disabled={more.loading}>

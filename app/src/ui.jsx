@@ -5,11 +5,15 @@ import { Link, navigate } from './router.jsx';
 import { useBack } from './overlay.js';
 import { Wordmark } from './brand.jsx';
 import { CONFIG, PREVIEW, gnot, realmURL, shortRealm } from './config.js';
-import { useStore } from './store.js';
+import { useAsync, useStore } from './store.js';
 import { approvals, previewName } from './wallet/preview-wallet.js';
 import { walletStore, txStore, sheetStore, connect, switchNetwork, switchPreviewAccount, canSwitchAccount, closeSheet, retry, getIntent } from './wallet/wallet.js';
-import { shortAddress } from './trees.js';
+import { number, shortAddress } from './trees.js';
 import { toHost } from './base.js';
+import { chain } from './boot.js';
+import { clockReady, useBlock } from './clock.js';
+import nightWide from './assets/nursery/night-wide.webp';
+import nightTall from './assets/nursery/night-tall.webp';
 
 export function Icon({ name }) {
   const paths = {
@@ -214,23 +218,98 @@ export function Strip({ sample = false }) {
   );
 }
 
-/** The footer at the end of every page. Under a first screen that already has these lines, it keeps to the pages. */
-export function Footer({ path, sample = false }) {
+/** True once the element has come near the screen: what it reads from the chain is not asked for before. */
+function useSeen(ref) {
+  const [seen, set] = useState(false);
+  useEffect(() => {
+    if (seen || !ref.current) return undefined;
+    if (typeof IntersectionObserver !== 'function') return set(true), undefined;
+    const io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && set(true), { rootMargin: '300px' });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, [seen]);
+  return seen;
+}
+
+/** The orchard as it stands now, in the figures the contract itself gives. */
+function Readout() {
+  const block = useBlock();
+  const list = useAsync(() => chain.list(0, 1), []);
+  const table = useAsync(() => chain.table(0, 1), []);
+  if (list.status !== 'ok' || table.status !== 'ok') return null;
+  const trees = list.data.total;
+  const waiting = table.data.total;
   return (
-    <footer class="foot">
-      <nav aria-label="Footer">{pageLinks(path)}</nav>
-      {PREVIEW ? (
-        <p class="state">
-          Preview build: the orchard is computed in this browser, not read from a chain.{sample ? ' This tree is a sample.' : ''} <StartOver />
-        </p>
-      ) : (
-        <p class="state">
-          On the Onyx testnet: {realmLink(shortRealm())}.{sample ? ' This tree is a sample.' : ''}
-        </p>
+    <ul class="readout" aria-label="The orchard now">
+      {!PREVIEW && clockReady() && (
+        <li>
+          <b>{number(block)}</b> Onyx block
+        </li>
       )}
-      <Entry />
-      <div class="foot-mark" aria-hidden="true">
-        <Wordmark />
+      <li>
+        <b>{number(trees)}</b> {trees === 1 ? 'tree' : 'trees'}
+        {PREVIEW ? ' in this preview' : ' in the orchard'}
+      </li>
+      <li>
+        <b>{number(waiting)}</b> {waiting === 1 ? 'cutting' : 'cuttings'} waiting for a stranger
+      </li>
+    </ul>
+  );
+}
+
+/**
+ * The end of every page: the orchard at night, with one paper label that holds the ways out. Screens that are a tool
+ * (a tree, a cutting, the planting bench) keep the label alone; `words` is off where the page has just said them.
+ */
+export function Footer({ path, full = true, words = true }) {
+  const ref = useRef(null);
+  const seen = useSeen(ref);
+  return (
+    <footer class={`foot${full ? ' end' : ''}`} ref={ref}>
+      {full && (
+        <div class="end-scene">
+          <picture>
+            <source media="(max-width: 699px)" srcSet={nightTall} width="758" height="1024" />
+            <img src={nightWide} width="1536" height="1024" loading="lazy" decoding="async" alt="At night the keeper kneels by his lantern, tying a label to a young cutting among the orchard’s trees." />
+          </picture>
+          {words && (
+            <div class="end-words">
+              <h2>
+                Leave one <span>for the next.</span>
+              </h2>
+              <div class="actions">
+                <Link class="button primary" href="/tree/4?pick=1">
+                  Cut a branch
+                </Link>
+                <Link class="textlink" href="/plant">
+                  Raise a seedling
+                </Link>
+              </div>
+            </div>
+          )}
+          {seen && <Readout />}
+        </div>
+      )}
+      <div class="label">
+        <div class="label-mark" aria-hidden="true">
+          <Wordmark />
+        </div>
+        <nav aria-label="Footer">{pageLinks(path)}</nav>
+        <div class="label-out">
+          {PREVIEW ? (
+            <p class="state">
+              Preview build: the orchard is computed in this browser, not read from a chain. <StartOver />
+            </p>
+          ) : (
+            <p class="state">On the Onyx testnet: {realmLink(shortRealm())}.</p>
+          )}
+          <Entry />
+          <div class="source">
+            <a href={CONFIG.source} target="_blank" rel="noreferrer">
+              Source on GitHub
+            </a>
+          </div>
+        </div>
       </div>
     </footer>
   );

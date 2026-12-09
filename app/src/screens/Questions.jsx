@@ -28,7 +28,7 @@ const QUESTIONS = [
 export function Questions() {
   useTitle('Questions');
   return (
-    <main id="main" class="page" tabIndex={-1}>
+    <main id="main" class="page questions" tabIndex={-1}>
       <Hero plate="questions" title="Questions." />
       <div class="below">
         <div class="asked">
