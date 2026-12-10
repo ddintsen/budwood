@@ -112,6 +112,11 @@ export function About() {
             ))}
           </ul>
           <p class="band-note">{NEXT_NOTE}</p>
+          <p class="band-note">
+            The same plans by quarter:{' '}
+            <a href="https://github.com/ddintsen/budwood/blob/main/ROADMAP.md" target="_blank" rel="noopener noreferrer">the roadmap</a>. Updates:{' '}
+            <a href="https://dorahacks.io/buidl/53997/milestones" target="_blank" rel="noopener noreferrer">milestones on DoraHacks</a>.
+          </p>
         </section>
       </main>
     </>

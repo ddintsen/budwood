@@ -51,6 +51,7 @@ Plans, in the order we mean to build them. None of this is on chain yet.
 - New varieties: A tree that carries two blossoms can set seed: a new variety the contract works out from both lines and names after both growers. Still no token and no price.
 - The orchard reads the chain: The same world becomes a living picture of Gno.land: a block is a day, a busy hour is wind in the crowns, a new contract is a seedling at the orchard’s edge, and the packages it builds on are limbs grafted onto its tree. You walk through what the chain is doing instead of reading a table.
 - Groves for others: A project, a community or an event plants a grove of its own: its members’ trees and the cuttings they passed to each other, drawn by the contract.
+- By quarter, with the evidence each step will leave: [the roadmap](https://github.com/ddintsen/budwood/blob/main/ROADMAP.md). Updates: [milestones on DoraHacks](https://dorahacks.io/buidl/53997/milestones)
 
 ## By the same builder, in the same hackathon
 
