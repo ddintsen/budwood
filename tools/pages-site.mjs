@@ -24,9 +24,12 @@ const url = new URL(address.includes('://') ? address : `https://${address}`);
 const base = url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`;
 const own = `${url.origin}${base.slice(0, -1)}`;
 
-const FOUNDERS = 8; // the trees the orchard was planted with
-const ids = Array.from({ length: FOUNDERS }, (_, i) => i + 1);
-const ROUTES = ['story', 'about', 'how', 'journeys', 'garden', 'proof', 'questions', 'orchard', 'plant', 'graft', ...ids.map((i) => `tree/${i}`), ...ids.map((i) => `variety/${i}`)];
+// GitHub Pages answers an address that has no file of its own through 404.html: the app opens, but with the
+// status 404, which a link preview or a robot reads as a dead page. The orchard grows after the site is packed,
+// so the trees, varieties and cuttings to come get their pages ahead of time (past this number the status is 404 again).
+const AHEAD = 120;
+const ids = Array.from({ length: AHEAD }, (_, i) => i + 1);
+const ROUTES = ['story', 'about', 'how', 'journeys', 'garden', 'proof', 'questions', 'orchard', 'plant', 'graft', ...ids.map((i) => `tree/${i}`), ...ids.map((i) => `variety/${i}`), ...ids.map((i) => `cutting/${i}`)];
 
 mkdirSync(to, { recursive: true });
 cpSync(resolve(from), resolve(to), { recursive: true, filter: (src) => !src.endsWith('vercel.json') });

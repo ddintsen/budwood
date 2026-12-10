@@ -36,7 +36,7 @@ Gnome Tavern hackathon entry, built on Gno.land (Onyx testnet, chain id onyx-1).
 
 ## Honest limits
 
-- On Onyx since 8 December 2026: 8 founder trees, and no visitor transaction had been signed when this was written.
+- On Onyx since 8 December 2026: 8 founder trees. The first signed transaction through this site planted [tree 9](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/9) at block 1,760,652 on 10 December 2026, from the author's own wallet. No stranger had planted, grafted or left a cutting when this was written.
 - Testnet only. A testnet can be reset.
 - No administrator also means no patches: a fix would be a new realm.
 - 6 trees per address, 2,000 trees in the orchard.
