@@ -16,7 +16,7 @@ const { grown } = growTree(SAMPLE, 0);
 /** The chapters, in screens of scrolling: read from `from` to `to`; the rail brings the page to `at`. */
 const CHAPTERS = [
   { id: 'graft', n: '01', name: 'Graft', from: 1.3, to: 2.66, at: 2 },
-  { id: 'away', n: '02', name: 'While you were away', from: 3.34, to: 5.8, at: 4.5 },
+  { id: 'away', n: '02', name: 'While you were away', from: 3.34, to: 5.56, at: 4.5 },
   { id: 'orchard', n: '03', name: 'The orchard', from: 6.02, to: 7.36, at: 6.7 },
   { id: 'pass', n: '04', name: 'Pass it on', from: 7.66, to: 8.86, at: 8.3 },
   { id: 'wishes', n: '05', name: 'The eight wishes', from: 9.6, to: 99, at: 10.4 },

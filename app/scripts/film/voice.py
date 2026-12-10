@@ -18,9 +18,16 @@ plan = json.loads((here / "narration.json").read_text(encoding="utf-8"))
 
 async def speak(scene):
     file = out / f"{scene['id']}.mp3"
-    await edge_tts.Communicate(scene["say"], plan["voice"], rate=plan["rate"]).save(str(file))
+    cues = []
+    with open(file, "wb") as sound:
+        # the service says where each sentence starts and how long it lasts (in units of 100 ns): the captions use that
+        async for chunk in edge_tts.Communicate(scene["say"], plan["voice"], rate=plan["rate"], boundary="SentenceBoundary").stream():
+            if chunk["type"] == "audio":
+                sound.write(chunk["data"])
+            elif chunk["type"] == "SentenceBoundary":
+                cues.append({"start": round(chunk["offset"] / 1e7, 3), "end": round((chunk["offset"] + chunk["duration"]) / 1e7, 3), "text": chunk["text"]})
     probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(file)], capture_output=True, text=True)
-    return {"id": scene["id"], "say": scene["say"], "seconds": round(float(probe.stdout.strip()), 3)}
+    return {"id": scene["id"], "say": scene["say"], "seconds": round(float(probe.stdout.strip()), 3), "cues": cues}
 
 
 async def main():

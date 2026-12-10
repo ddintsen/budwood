@@ -269,6 +269,12 @@ const SCENES = {
   keeper: [{ who: 'keeper', pose: 'stand', by: [-1.55, 0.55], face: 0.42 }],
   away: [
     { who: 'keeper', pose: 'sleep', by: [-1.5, 0.7], face: 0.3 },
+    { who: 'walker', pose: 'walk', at: [3.6, -27], turn: 0.75, far: true },
+    { who: 'second', pose: 'walk', at: [12.4, -50], turn: -0.5, far: true },
+  ],
+  // the giver and the taker rise only for their own chapter: in the wide view of the grown tree they stood in the way
+  pass: [
+    { who: 'keeper', pose: 'sleep', by: [-1.5, 0.7], face: 0.3 },
     { who: 'giver', pose: 'give', at: [11, 18.95], turn: Math.PI - 0.08 },
     { who: 'taker', pose: 'take', at: [11.15, 17.05], turn: 0.1 },
     { who: 'walker', pose: 'walk', at: [3.6, -27], turn: 0.75, far: true },
