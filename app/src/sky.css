@@ -304,3 +304,7 @@ html body #app #main.qa .qa-frame:not(#_) { top: 150px; }
   html body #app #main.qa:not(#_) { padding-top: 112px; }
   html body #app #main.qa .qa-frame:not(#_) { top: 100px; }
 }
+
+/* ---- while a tree's 3D is still on its way, its drawing already stands under the same sky, on the same meadow:
+   a slow line never shows another, night-time page ---- */
+html.gl body #app .scene:not(.scene3d) { background: linear-gradient(180deg, #1f63b4 0%, #3f8bd8 22%, #7fb8ec 42%, #cfe3ee 55%, #e6eadb 58.5%, #74a55c 60.5%, #4f8749 70%, #2f5f3b 84%, #1a3d33 100%); }
