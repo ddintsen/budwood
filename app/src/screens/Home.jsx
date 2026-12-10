@@ -20,8 +20,16 @@ import night from '../assets/nursery/night-wide.webp';
 
 const { grown } = growTree(SAMPLE, 0);
 
-/** The stops of the flight, in screens of scrolling: where each begins and ends. */
-const STOPS = { hero: [-1, 0.7], sky: [0.55, 2.3], gate: [2.15, 3.9], away: [3.75, 6.25], say: [6.1, 9] };
+/** The stops of the flight, in screens of scrolling: the stretch over which each one lives. */
+const STOPS = { hero: [0, 1.15], sky: [0.55, 2.65], gate: [1.75, 4.05], away: [3.65, 6.25], say: [5.7, 7.2] };
+/** The four moves from stop to stop. Each is the lens travelling, never one picture fading into another:
+ * into the cloud, down out of it to the gate, through the gate, and the head tilting up to the sky. */
+const MOVES = [
+  [0.25, 1.15],
+  [1.75, 2.65],
+  [3.1, 4.05],
+  [5.7, 6.55],
+];
 /** Where the rail takes you, in screens. */
 const MARKS = [
   ['The first screen', 0],
@@ -32,6 +40,7 @@ const MARKS = [
 ];
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const soft = (t) => t * t * (3 - 2 * t);
 const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* Atmos: banks of cloud that come at the lens. [picture, across, down, where in depth it starts] */
@@ -97,54 +106,81 @@ function Flight() {
     canvas.setAttribute('aria-hidden', 'true');
     motes.current.append(canvas);
     const air = dust(canvas);
+    const pin = el.querySelector('.fly-pin');
     const stops = [...el.querySelectorAll('.fx')];
-    const clouds = [...el.querySelectorAll('.cloud')];
+    const clouds = [...el.querySelectorAll('.clouds .cloud')];
     const frames = [...el.querySelectorAll('.frame')];
+    const gate = el.querySelector('.gate-set');
+    const airs = [...el.querySelectorAll('.gate-air')];
     const run = () => {
       const vh = window.innerHeight;
       const p = -el.getBoundingClientRect().top / vh;
+      const [u1, u2, u3, u4] = MOVES.map(([a, b]) => soft(clamp((p - a) / (b - a))));
+      const open = clamp(u3 * 1.9); // the leaves of the gate are wide open before the lens is half way
+      const put = (name, v) => el.style.setProperty(name, v.toFixed(4));
+      put('--u1', u1);
+      put('--u2', u2);
+      put('--u3', u3);
+      put('--u4', u4);
+      put('--open', open);
+      put('--in', clamp((u1 - 0.55) / 0.45));
+      put('--veil', soft(clamp(1.15 - Math.abs(u1 - 0.55) / 0.34))); // thickest as the sky takes the first screen's place
+      // a stop is either there or it is not: what changes is where the lens is
+      const shown = { hero: u1 < 0.66, sky: u1 >= 0.55 && u2 < 1, gate: u2 > 0 && u3 < 1, away: u3 > 0 && u4 < 1, say: u4 > 0 };
+      const here = u1 < 0.55 ? 'hero' : u2 < 0.5 ? 'sky' : u3 < 0.5 ? 'gate' : u4 < 0.5 ? 'away' : 'say';
       const at = {};
       for (const s of stops) {
         const name = s.dataset.stop;
         const [a, b] = STOPS[name];
-        const o = clamp(Math.min((p - a) / 0.32, (b - p) / 0.32));
-        const t = clamp((p - Math.max(a, 0)) / (Math.min(b, 7.4) - Math.max(a, 0)));
-        at[name] = { o, t };
-        s.style.setProperty('--o', o.toFixed(3));
-        s.style.setProperty('--t', t.toFixed(3));
-        s.classList.toggle('on', o > 0.5);
-        s.classList.toggle('off', o < 0.002);
+        at[name] = clamp((p - a) / (b - a));
+        // the place beyond the gate is not seen through the closed iron: it comes up as the leaves part
+        s.style.setProperty('--o', !shown[name] ? '0' : name === 'away' ? clamp((u3 - 0.22) / 0.3).toFixed(3) : '1');
+        s.style.setProperty('--t', at[name].toFixed(3));
+        s.classList.toggle('on', name === here);
+        s.classList.toggle('off', !shown[name]);
       }
-      if (at.sky.o > 0) {
+      if (shown.sky || (u1 > 0 && u1 < 1)) {
         clouds.forEach((c, i) => {
           const [, x, y, from] = CLOUDS[i];
-          const z = (from + at.sky.t * 1.35) % 1; // 0 far, 1 past the lens
+          const z = (from + at.sky * 1.5) % 1; // 0 far, 1 past the lens
           const size = 0.28 + z * z * 3.1;
           c.style.transform = `translate(-50%, -50%) translate(${(x * size).toFixed(2)}vw, ${(y * size).toFixed(2)}vh) scale(${size.toFixed(3)})`;
           c.style.opacity = (0.84 * Math.min(1, z / 0.2) * Math.min(1, (1 - z) / 0.22)).toFixed(3);
         });
       }
-      if (at.away.o > 0) {
+      if (shown.away) {
         frames.forEach((f, i) => {
-          const z = FRAMES[i].z + at.away.t * 3200;
+          const z = FRAMES[i].z + at.away * 3200;
           f.style.setProperty('--z', `${z.toFixed(0)}px`);
           f.style.setProperty('--k', ((1000 - Math.min(z, 600)) / 1000).toFixed(3)); // undoes the depth for the label
           f.style.opacity = (clamp((z + 3000) / 700) * clamp((460 - z) / 260)).toFixed(3);
           f.style.pointerEvents = z > -900 && z < 300 ? 'auto' : 'none';
         });
       }
-      // the world behind turns to the old brown light of the gate, and back
-      const g = at.gate.o;
+      // as the leaves open, the light of the gate parts too: a soft glow of the next place widens in the doorway
+      let doorway = '';
+      if (shown.gate && open > 0) {
+        const r = gate.getBoundingClientRect();
+        const o = pin.getBoundingClientRect();
+        const x = (r.left - o.left + r.width * 0.64).toFixed(1);
+        const y = (r.top - o.top + r.height * 0.56).toFixed(1);
+        const rx = (r.width * (0.04 + 0.62 * open * open)).toFixed(1);
+        const ry = (r.height * (0.3 + 0.75 * open)).toFixed(1);
+        doorway = `radial-gradient(${rx}px ${ry}px at ${x}px ${y}px, rgba(0,0,0,${(1 - Math.min(1, open * 2.5)).toFixed(3)}) 35%, #000 100%)`;
+      }
+      for (const layer of airs) {
+        layer.style.maskImage = doorway;
+        layer.style.webkitMaskImage = doorway;
+      }
+      // the world behind turns to the old brown light of the gate, then to the dusk beyond it
+      const g = u2 * (1 - clamp(u3 * 1.4));
+      const dusk = u3 * (1 - u4);
+      const tone = [];
+      if (g > 0.01) tone.push(`sepia(${(0.96 * g).toFixed(2)}) hue-rotate(${(-9 * g).toFixed(1)}deg) saturate(${(1 + 0.12 * g).toFixed(2)}) brightness(${(1 - 0.38 * g).toFixed(2)}) contrast(${(1 + 0.1 * g).toFixed(2)})`);
+      if (dusk > 0.01) tone.push(`saturate(${(1 - 0.62 * dusk).toFixed(2)}) brightness(${(1 - 0.14 * dusk).toFixed(2)})`);
       const world = document.querySelector('.scene');
-      const dusk = at.away.o;
-      if (world)
-        world.style.filter =
-          g > 0.01
-            ? `sepia(${(0.96 * g).toFixed(2)}) hue-rotate(${(-9 * g).toFixed(1)}deg) saturate(${(1 + 0.12 * g).toFixed(2)}) brightness(${(1 - 0.38 * g).toFixed(2)}) contrast(${(1 + 0.1 * g).toFixed(2)})`
-            : dusk > 0.01
-              ? `saturate(${(1 - 0.62 * dusk).toFixed(2)}) brightness(${(1 - 0.14 * dusk).toFixed(2)})`
-              : '';
-      if (g > 0) air.run();
+      if (world) world.style.filter = tone.join(' ');
+      if (shown.gate) air.run();
       else air.stop();
     };
     run();
@@ -209,12 +245,21 @@ function Flight() {
         </section>
 
         {/* 3. The Symphony of Vines: dusk the colour of an old print, a garden gate in silhouette, dust in the beam; the lens goes through the iron */}
-        <section class="fx fx-gate" data-stop="gate" aria-labelledby="gate-title" onFocusIn={bring(2.75)}>
-          <div class="gate-light" />
-          <img class="gate-iron" src={gate} alt="" width="1536" height="1024" loading="lazy" decoding="async" />
-          <div class="gate-rays" />
-          <div class="motes" ref={motes} />
-          <div class="gate-grain" />
+        <section class="fx fx-gate" data-stop="gate" aria-labelledby="gate-title" onFocusIn={bring(2.85)}>
+          <div class="gate-air">
+            <div class="gate-light" />
+          </div>
+          {/* one drawing, cut in three: the wall with its post, and the two leaves that swing open */}
+          <div class="gate-set" aria-hidden="true">
+            {['wall', 'left', 'right'].map((part) => (
+              <img key={part} class={`gate-iron gate-${part}`} src={gate} alt="" width="1536" height="1024" loading="lazy" decoding="async" />
+            ))}
+          </div>
+          <div class="gate-air">
+            <div class="gate-rays" />
+            <div class="motes" ref={motes} />
+            <div class="gate-grain" />
+          </div>
           <div class="gate-words">
             <h2 id="gate-title">
               <small>The </small>orchard of grafts
@@ -282,6 +327,13 @@ function Flight() {
             </dl>
           </div>
         </section>
+
+        {/* flying into the cloud: for a moment there is nothing but cloud, and behind it the sky */}
+        <div class="veil" aria-hidden="true">
+          {[cloud2, cloud1, cloud3].map((src) => (
+            <img key={src} src={src} alt="" width="1100" height="620" loading="lazy" decoding="async" />
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -300,7 +352,7 @@ function Rail() {
       let k = 0;
       if (p > 0.7) k = 1;
       if (p > 2.25) k = 2;
-      if (p > 3.85) k = 3;
+      if (p > 3.6) k = 3;
       if (wishes && wishes.top < vh * 0.5) k = 4;
       setOn(k);
       setTone(foot && foot.top < vh * 0.5 ? 'gone' : wishes && wishes.top < vh * 0.5 && wishes.bottom > vh * 0.5 ? 'ink' : 'light');

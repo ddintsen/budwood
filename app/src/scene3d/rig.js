@@ -9,18 +9,20 @@ const PAUSE = 12000;
 const ease = (k) => 1 - (1 - k) ** 3;
 
 /** Where the lens stands as the page scrolls, by screens: [screens, dolly (of the first screen's distance), lift, turn in
- * degrees, shift]. The home page's flight: in toward the tree, up into the cloud, down to the gate, through it, out
- * wide to glide past the hung pictures, then low and looking up at the sky for the one sentence. */
+ * degrees, shift, tilt]. The home page's flight stands somewhere else at every stop: face to the tree; up into the
+ * cloud; low at the gate, round to the right; high and wide from the left over the dusk; then down in the grass on the
+ * right again, looking up at the sky for the one sentence. */
 export const PATH = [
   [0, 1, 0, 0, 0],
-  [0.8, 0.84, 0.55, 0, 0],
-  [1.6, 0.74, 1.5, -12, 0],
-  [2.5, 0.94, 0.3, 14, 0],
-  [3.8, 0.52, 0.35, -10, 0],
-  [4.5, 1.55, 0.75, -14, 0, -2.6],
-  [6.0, 1.7, 0.95, 14, 0, -2.6],
-  [6.9, 1.9, 0.1, 5, 0, 3.9],
-  [8.2, 1.9, 0.1, -5, 0, 3.9],
+  [0.7, 0.6, 1.5, 6, 0, 2.2],
+  [1.45, 0.9, 6, -30, 0, 4],
+  [2.4, 0.66, 0.1, 32, 0, 0.2],
+  [3.1, 0.6, 0.15, 27, 0, 0.2],
+  [3.9, 0.5, 0.9, 2, 0, -0.4],
+  [4.7, 1.55, 2.7, -37, 0, -3.5],
+  [5.7, 1.75, 1.4, -12, 0, -2.6],
+  [6.6, 1.9, 0.1, 34, 0, 3.9],
+  [8.2, 1.9, 0.1, 22, 0, 3.9],
 ];
 export const JOURNEY_END = 8.2;
 const mix = (a, b, t) => a + (b - a) * t;

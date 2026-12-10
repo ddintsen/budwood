@@ -356,11 +356,13 @@ export function createPipeline(renderer, quality, look) {
   // replaced, a page left): asked about one, the browser warns in the console, and three's own wait never ends.
   function compiled(...what) {
     const waiting = renderer.compile(...what);
+    const gl = renderer.getContext();
     return new Promise((resolve) => {
       const check = () => {
         for (const material of waiting) {
           const program = renderer.properties.get(material).currentProgram;
-          if (!program?.program || program.isReady()) waiting.delete(material);
+          // isProgram asks quietly whether it still exists; asking such a program how far it has got would warn
+          if (!program?.program || !gl.isProgram(program.program) || program.isReady()) waiting.delete(material);
         }
         if (waiting.size) setTimeout(check, 10);
         else resolve();
