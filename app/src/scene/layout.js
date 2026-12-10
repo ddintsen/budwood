@@ -83,7 +83,8 @@ export function fitTree(grown, env) {
 
 /** Hangs a tag near each union, over no tree and no words; returns what to draw for each. */
 export function placeTags(grown, tags, fit, env, sizes) {
-  const { W, phone, keep } = env;
+  const { W, phone } = env;
+  const keep = [...env.keep, ...(env.clear ?? [])];
   const { x, scale: s, groundLine } = fit;
   const placed = [];
   const base = drawn(grown, x, groundLine, s);

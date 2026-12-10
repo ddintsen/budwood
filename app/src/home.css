@@ -255,10 +255,6 @@ body:has(.fx-hero) .bw-line { visibility: hidden; }
 .fg-base a, .fg-base button { display: inline; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
 .fg-base a:hover, .fg-base button { text-decoration: underline; text-underline-offset: 3px; }
 .fg-base .narrow { display: none; }
-.fg-short { min-height: 0; padding: 56px 0 24px; }
-.fg-short .fg-card { margin: 0 0 80px; }
-.fg-short .fg-up { bottom: 90px; }
-.fg-short .fg-base { position: static; align-self: stretch; margin: 0 var(--edge-x); }
 @media (max-width: 699px) {
   body:has(.fg) { padding-bottom: 0; }
   .fg { min-height: max(780px, 100svh); }
@@ -276,10 +272,6 @@ body:has(.fx-hero) .bw-line { visibility: hidden; }
   .fg-base .state { max-width: 100%; text-align: center; }
   .fg-base .wide { display: none; }
   .fg-base .narrow { display: inline; }
-  .fg-short { padding-bottom: calc(var(--tabs, 0px) + 16px); }
-  .fg-short .fg-card { margin-bottom: 72px; }
-  .fg-short .fg-up { bottom: calc(var(--tabs, 0px) + 82px); }
-  .fg-short .fg-base { margin: 0 16px; }
 }
 
 /* ======== Menu: Brandon Yasin's portfolio, the pages as covers on an olive ground ======== */
@@ -412,3 +404,16 @@ html[data-down] body:not(:has(.fly)) .bw-line { opacity: 0; }
 /* the last place's name leaves before the next place's count comes down over it */
 .fly:not([data-still]) .fx h2.away-title { opacity: calc(1 - var(--u4) * 5); }
 .fly[data-still] .veil { display: none; }
+
+/* ---- the flight's words never sit on each other ---- */
+/* the line under the name and "Scroll to start" are gone before the name grows into them */
+.fly:not([data-still]) .fx-hero h1, .fly:not([data-still]) .start { opacity: calc(1 - var(--u1) * 9); }
+/* the gate's words stand on a shade of their own, clear of the ironwork */
+.gate-words::before { content: ''; position: absolute; z-index: -1; top: 0; right: 0; left: 0; height: 30vh; background: linear-gradient(rgba(14, 8, 3, 0.78), rgba(14, 8, 3, 0)); }
+.gate-words h2 { color: #fff4df; font-size: 17px; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85); }
+@media (max-width: 699px) {
+  .gate-words::before { top: -90px; right: -10px; bottom: -80px; left: -10px; height: auto; background: radial-gradient(56% 50% at 50% 50%, rgba(14, 8, 3, 0.9) 40%, rgba(14, 8, 3, 0) 100%); }
+  .gate-words h2 { font-size: 46px; }
+}
+/* "While you were away" has left before the orchard's gauge comes in */
+.fly:not([data-still]) .gauge { opacity: clamp(0, calc((var(--u4) - 0.6) * 3), 1); }

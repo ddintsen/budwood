@@ -52,5 +52,5 @@ export function grownOf(id) {
 export function altOf(id) {
   const t = PLATES[id].tree;
   const limb = t.grafts.length ? `, with a grafted limb in ${BLOSSOMS[t.grafts[0].blossom]} blossom` : '';
-  return `A ${HABITS[t.habit].name} tree in ${BLOSSOMS[t.blossom]} blossom${limb}`;
+  return `${HABITS[t.habit].name === 'upright' ? 'An' : 'A'} ${HABITS[t.habit].name} tree in ${BLOSSOMS[t.blossom]} blossom${limb}`;
 }

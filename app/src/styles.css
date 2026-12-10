@@ -126,7 +126,7 @@ ul, ol { padding: 0; list-style: none; }
 .icon { flex: none; }
 
 /* ---- a screen that is a scene: words on the first screen, the foot of the picture, then the ground ---- */
-.scene-page:focus, .page:focus { outline: none; }
+.scene-page:focus { outline: none; }
 .screen {
   --lift: clamp(24px, 9vh, 104px);
   position: relative;
@@ -180,7 +180,7 @@ ul, ol { padding: 0; list-style: none; }
 
 .band { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--s8); align-items: start; margin-top: var(--gap-section); }
 .band:first-child, .note:first-child { margin-top: var(--s8); }
-.band h2, .stack h2, .journey h2, .trio h2, .later h2 { max-width: 14em; }
+.band h2, .stack h2, .trio h2, .later h2 { max-width: 14em; }
 .band-head .status { margin-top: var(--s2); }
 .band-body > p { max-width: var(--measure); }
 .band-body > p + p { margin-top: var(--gap-para); }
@@ -201,10 +201,8 @@ svg.tile.flat { padding: var(--s3) var(--s3) 0; background: linear-gradient(var(
 .later .status { margin-top: var(--s2); }
 .later .status + p { margin-top: var(--gap-title); max-width: var(--measure); }
 
-.ledger { margin-top: var(--s8); }
-.ledger div, .answers section { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--s8); align-items: baseline; }
-.ledger div + div { margin-top: var(--s7); }
-.ledger dd { max-width: var(--measure); }
+.answers section { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--s8); align-items: baseline; }
+
 .answers { padding-top: var(--s8); }
 .answers section + section { margin-top: var(--s8); }
 .answers h2 { font-size: var(--fs-name); font-weight: 600; line-height: var(--lh-name); }
@@ -216,14 +214,10 @@ svg.tile.flat { padding: var(--s3) var(--s3) 0; background: linear-gradient(var(
 
 .rows { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s7) var(--s5); margin-top: var(--s7); }
 
-.journey { padding-top: var(--s8); }
 .path { margin-top: var(--s7); }
 .path li { display: grid; grid-template-columns: 48px minmax(0, 240px) minmax(0, 1fr); column-gap: var(--s5); }
 .path li > .tile { margin-bottom: var(--s7); }
-.path .thread { display: block; width: 48px; height: 100%; min-height: 100%; color: var(--warm); }
-.path .stop { padding-top: var(--s5); }
-.path .stop h3 + p { margin-top: var(--s3); }
-.path .stop .status { margin-top: var(--s2); }
+
 .path + .note { margin-top: var(--s2); }
 
 /* ---- the tag hangs from a union; a new one drops and swings once about its hole ---- */
@@ -253,21 +247,8 @@ svg.tile.flat { padding: var(--s3) var(--s3) 0; background: linear-gradient(var(
 .twine circle { fill: var(--ink); }
 
 /* ---- the wallet sheet: one title, one line, one action ---- */
-.sheet {
-  position: fixed; right: var(--edge); bottom: var(--s8); z-index: 8;
-  width: min(400px, calc(100vw - 32px)); max-height: calc(100vh - 96px); overflow-y: auto; padding: var(--s6);
-  border: 0; border-radius: var(--r); background: var(--paper); color: var(--ink); --soft: var(--muted);
-  animation: sheet-in 160ms ease-out both;
-}
+
 @keyframes sheet-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.sheet h2 { font-size: var(--fs-name); font-weight: 600; line-height: var(--lh-name); }
-.sheet h2:focus { outline: none; }
-.sheet .line { margin-top: var(--gap-para); font-size: var(--fs-action); line-height: 24px; }
-.sheet .detail { margin-top: var(--s3); font-size: var(--fs-small); line-height: var(--lh-small); color: var(--soft); word-break: break-all; }
-.sheet[data-fail='true'] h2, .sheet[data-fail='true'] .line { color: var(--failure); }
-.sheet-actions { display: flex; flex-wrap: wrap; gap: var(--s4); margin-top: var(--gap-actions); }
-.sheet .primary { color: var(--paper); background: var(--ink); }
-.sheet .secondary { color: var(--ink); border-color: var(--ink); }
 
 /* ---- cuttings: the table, the hands a wood came through, what happened while you were away ---- */
 
@@ -322,8 +303,8 @@ legend { margin-bottom: var(--s2); padding: 0; }
   .pages { display: none; }
   .menu-open { display: inline-flex; }
   .bar { gap: var(--s3); }
-  .band, .ledger div, .answers section { grid-template-columns: minmax(0, 1fr); row-gap: var(--gap-title); }
-  .ledger div, .answers section { row-gap: var(--s3); }
+  .band, .answers section { grid-template-columns: minmax(0, 1fr); row-gap: var(--gap-title); }
+  .answers section { row-gap: var(--s3); }
   .trio { grid-template-columns: minmax(0, 1fr); gap: var(--gap-section); }
   .trio p { max-width: var(--measure); }
 
@@ -408,18 +389,13 @@ legend { margin-bottom: var(--s2); padding: 0; }
   .band:first-child, .note:first-child { margin-top: var(--s7); }
 
   .later { grid-template-columns: minmax(0, 1fr); }
-  .ledger { margin-top: var(--s7); }
-  .ledger div + div { margin-top: var(--s6); }
+
   .answers { padding-top: var(--s7); }
   .answers section + section { margin-top: var(--s7); }
   .rows { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s6) var(--s4); margin-top: var(--s6); }
 
-  .journey { padding-top: var(--s7); }
   .path { margin-top: var(--s6); }
   .path li { grid-template-columns: 24px 112px minmax(0, 1fr); column-gap: var(--s3); }
-  .path .thread { width: 24px; }
-  .path .stop { padding-top: var(--s1); }
-  .path .stop h3 { font-size: 18px; line-height: 22px; }
 
   .tag { max-width: 150px; padding: 6px 10px 7px 27px; font-size: 12px; line-height: 16px; transform-origin: 13px 50%; }
   .tag::before { top: 50%; left: 7px; width: 11px; height: 11px; margin-top: -5.5px; }
@@ -427,7 +403,7 @@ legend { margin-bottom: var(--s2); padding: 0; }
   .tag p { margin-top: 0; }
   .tag.hole-right { padding-right: 27px; padding-left: 10px; transform-origin: calc(100% - 13px) 50%; }
   .tag.hole-right::before { right: 7px; left: auto; }
-  .sheet { right: 16px; left: 16px; bottom: 16px; width: auto; padding: var(--s5); }
+
 }
 @media (max-width: 699px) and (max-height: 700px) {
   .screen { --lift: calc(var(--s3) + var(--sink, 0px)); }
@@ -441,7 +417,7 @@ legend { margin-bottom: var(--s2); padding: 0; }
   * { transition: none !important; }
   .reveal, .pop, .fade, .tag.swing, .twine g.fresh { animation: none !important; }
   .reveal { stroke-dashoffset: 0; }
-  .arrive, .sheet { animation: fade 120ms linear both !important; }
+  .arrive { animation: fade 120ms linear both !important; }
   @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 }
 
@@ -485,7 +461,7 @@ html.gl .below { background: linear-gradient(var(--deep) 0, #0f2429 min(320px, 3
 html.gl svg.tile.flat { background: linear-gradient(#3b7c93 0, #8fb9bf 58%, #e8cdb0 100%); }
 
 /* paper that hangs on the wood and lies on the table */
-html.gl .tag, html.gl .sheet { color: var(--on-cream); background: var(--cream); border: 0; text-shadow: none; --fg: var(--on-cream); --soft: #4a3a31; }
+html.gl .tag { color: var(--on-cream); background: var(--cream); border: 0; text-shadow: none; --fg: var(--on-cream); --soft: #4a3a31; }
 html.gl .tag { border-radius: var(--r); box-shadow: inset 0 0 22px rgba(176, 126, 82, 0.2); transition: opacity 320ms ease-out; }
 html.gl .tag p { color: #4a3a31; }
 html.gl .tag::before { border: 2px solid #8a6a3a; background: #1a3a46; box-shadow: 0 0 0 3px rgba(233, 213, 156, 0.75); }
@@ -494,15 +470,9 @@ html.gl .tag.hung::before { top: 50%; margin-top: -6.5px; }
 html.gl .twine { z-index: 1; transition: opacity 320ms ease-out; } /* the string runs behind its tag */
 html.gl .twine path { stroke: var(--twine); stroke-width: 1.6; }
 html.gl .twine circle { display: none; }
-html.gl .sheet .primary { color: var(--cream); background: var(--on-cream); }
-html.gl .sheet .secondary { color: var(--on-cream); background: rgba(30, 21, 18, 0.1); border: 0; }
-html.gl .sheet .button:focus-visible, html.gl .sheet a:focus-visible, html.gl .sheet .textbutton:focus-visible { outline-color: var(--on-cream); }
+
 /* a sheet that opens among a screen's buttons (grafting on a phone) keeps the sheet's own colours: the screen rules above
    would paint cream on cream */
-html.gl .screen > .actions .sheet .primary { color: var(--cream); background: var(--on-cream); }
-html.gl .screen > .actions .sheet .primary:hover:not(:disabled) { background: #33241f; }
-html.gl .screen > .actions .sheet .secondary { color: var(--on-cream); background: transparent; border-color: var(--on-cream); }
-html.gl .screen > .actions .sheet :focus-visible { outline-color: var(--on-cream); }
 
 /* forms on the night field */
 html.gl input[type='text'], html.gl select { color: var(--on-cream); background: var(--cream); border-color: transparent; text-shadow: none; }
@@ -725,9 +695,7 @@ html.gl .chapter .primary { color: var(--on-cream); background: var(--cream); te
   html.gl .button.secondary { --fill: #f4e7c4; }
   html.gl .button.secondary:hover:not(:disabled) { color: var(--on-cream); }
   html.gl .screen > .actions .button.secondary:hover:not(:disabled) { color: var(--on-cream); text-shadow: none; }
-  html.gl .sheet .button.primary { --fill: rgba(255, 255, 255, 0.16); }
-  html.gl .sheet .button.secondary { --fill: rgba(127, 127, 127, 0.2); }
-  html.gl .sheet .button.secondary:hover:not(:disabled) { color: var(--on-cream); }
+
 }
 .textlink { transition: text-underline-offset 240ms cubic-bezier(0.16, 1, 0.3, 1), text-decoration-thickness 240ms; }
 .textlink:hover { text-underline-offset: 10px; }
@@ -746,7 +714,7 @@ html.gl .chapter .primary { color: var(--on-cream); background: var(--cream); te
 /* ---- the other pages in the home's voice (R23): larger words, pictures that open, a name that closes the page ---- */
 .hero-words { max-width: 640px; }
 .hero h1 { font-size: clamp(44px, 6.4vw, 96px); line-height: 0.96; letter-spacing: -0.042em; }
-.below .band h2, .below .stack > h2, .below .trio h2, .below .journey h2, .below .later h2 { font-size: clamp(30px, 3.8vw, 56px); line-height: 1.02; letter-spacing: -0.032em; }
+.below .band h2, .below .stack > h2, .below .trio h2, .below .later h2 { font-size: clamp(30px, 3.8vw, 56px); line-height: 1.02; letter-spacing: -0.032em; }
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
@@ -925,52 +893,17 @@ html .more-list .navlink:focus-visible { outline: 3px solid #1e1512; outline-off
 }
 
 /* ---- the tree workshop (R27): categories with large pictures, a die, the years; the tree answers every choice ---- */
-.screen.studio { width: 560px; }
-.studio form { max-width: 470px; }
-.studio .named { display: flex; gap: var(--s2); }
-.studio .named input { flex: 1; min-width: 0; }
-.studio .named .suggest { flex: none; min-height: 48px; padding: 0 var(--s4); }
-.studio .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); margin-top: var(--s4); }
-.studio .tab { display: flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 56px; padding: 0; border: 0; border-radius: var(--r); background: rgba(6, 28, 44, 0.5); color: #f4e7c4; font: 600 16px var(--text); cursor: pointer; transition: translate 300ms cubic-bezier(0.16, 1, 0.3, 1), background-color 200ms; }
-.studio .tab:hover { translate: 0 -3px; }
-.studio .tab[aria-selected='true'] { background: #f4e7c4; color: #1e1512; text-shadow: none; }
-.studio .tab:focus-visible { outline: 3px solid #ffbe6e; outline-offset: 3px; }
-.studio .panel { margin-top: var(--s3); animation: panel-in 420ms cubic-bezier(0.16, 1, 0.3, 1); }
-.studio .panel[hidden] { display: none; }
-.studio .cards { display: grid; gap: var(--s2); }
-.studio .cards.three { grid-template-columns: repeat(3, 1fr); }
-.studio .cards.four { grid-template-columns: repeat(4, 1fr); }
-html .studio label.card { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; width: auto; height: auto; min-height: 88px; margin: 0; padding: var(--s2) 4px; border: 0; border-radius: var(--r); outline: 0; background: rgba(6, 28, 44, 0.5); color: #f4e7c4; font: 600 14px var(--text); text-align: center; cursor: pointer; transition: translate 300ms cubic-bezier(0.16, 1, 0.3, 1), background-color 200ms; }
-html .studio label.card:hover { translate: 0 -5px; }
-html .studio label.card.on { background: #f4e7c4; color: #1e1512; text-shadow: none; }
-html .studio label.card:has(input:focus-visible) { outline: 3px solid #ffbe6e; outline-offset: 3px; }
-html .studio label.card > span.card-name { display: block; width: auto; height: auto; border: 0; border-radius: 0; line-height: 18px; }
-.studio label.card input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.studio label.card .bud { width: 40px; height: 40px; transition: rotate 600ms cubic-bezier(0.16, 1, 0.3, 1), scale 300ms cubic-bezier(0.16, 1, 0.3, 1); }
-.studio label.card:hover .bud, .studio label.card.on .bud { rotate: 72deg; scale: 1.14; }
-.studio label.card .thumb { width: 100%; height: 104px; }
-.studio form .actions { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s5); }
-.studio .stages { display: flex; align-items: center; gap: var(--s4); margin-top: var(--s5); }
-.studio .stages .play { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-width: 176px; }
-.studio .years { flex: 1; min-width: 0; }
-.studio .years p { margin: 0; font: 600 15px / 20px var(--text); }
-.studio .years input { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; }
-.studio .years input::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #ffbe6e var(--done), rgba(244, 231, 196, 0.34) var(--done)); }
-.studio .years input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -10px; border: 0; border-radius: 50%; background: #f4e7c4; }
-.studio .years input::-moz-range-track { height: 8px; border-radius: 4px; background: rgba(244, 231, 196, 0.34); }
-.studio .years input::-moz-range-progress { height: 8px; border-radius: 4px; background: #ffbe6e; }
-.studio .years input::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #f4e7c4; }
-.studio .years input:focus-visible { outline: 3px solid #ffbe6e; outline-offset: 2px; border-radius: var(--r); }
+
 .burst { display: none; }
 @media (min-width: 1000px) {
   /* the years hang over the tree like the age bar of a character creator; the tree keeps clear of them */
-  .studio .stages { position: absolute; top: var(--s4); left: calc(100vw - var(--edge) - min(520px, 100vw - 620px)); width: min(520px, 100vw - 620px); margin: 0; }
+
   .burst { position: absolute; top: 32svh; left: 68vw; z-index: 5; display: block; width: 0; height: 0; pointer-events: none; }
   .burst i { position: absolute; width: 13px; height: 13px; border-radius: 50% 0 50% 50%; animation: fly 1200ms cubic-bezier(0.15, 0.7, 0.3, 1) var(--late) both; }
 }
 @keyframes fly { from { transform: rotate(var(--a)) translateX(14px) rotate(0deg); opacity: 1; } to { transform: rotate(var(--a)) translateX(var(--far)) rotate(320deg); opacity: 0; } }
 @keyframes panel-in { from { opacity: 0; translate: 0 14px; } }
-@media (prefers-reduced-motion: reduce) { .burst { display: none; } .studio .panel { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .burst { display: none; } }
 
 /* ---- the orchard's own words on a half ring rising from the foot of the screen, blended into the dusk ---- */
 .bow { display: none; }
@@ -989,12 +922,8 @@ html .studio label.card > span.card-name { display: block; width: auto; height: 
 @keyframes bow-rise { from { translate: -50% 100%; } to { translate: -50% 0; } }
 @keyframes bow-turn { to { rotate: 360deg; } }
 
-.studio form .actions .primary { flex: 1 1 200px; min-height: 60px; font-size: 20px; }
-.studio form .actions .surprise { min-height: 60px; }
-html .studio label.choice.card:not(.on) { background: linear-gradient(#7aa6ae 0, #6a97a4 58%, #1f4a5e 82%); text-shadow: 0 1px 6px rgba(6, 28, 44, 0.7); }
-
 /* buttons stand a full 48 px under the words above them */
-.studio form .actions { margin-top: 48px; }
+
 @media (min-width: 700px) { .hero .hero-words > .actions { margin-top: 48px; } }
 
 /* ---- phone and upright screens: the same poster as the wide page, in lines that each take the whole width (R28) ---- */
@@ -1032,30 +961,15 @@ html .studio label.choice.card:not(.on) { background: linear-gradient(#7aa6ae 0,
 /* ---- the workshop on a phone or an upright tablet: the living tree stays at the top while its pieces are chosen below ---- */
 .tree-room { display: contents; }
 @media (max-width: 699px), (max-width: 1099px) and (orientation: portrait) {
-  html .screen.studio { width: auto; padding-top: 0; background: var(--deep); }
+
   .tree-room { position: sticky; top: 0; z-index: 5; display: block; height: max(300px, 50svh); margin: calc(-1 * var(--head)) calc(-1 * var(--edge)) 0; overflow: hidden; touch-action: pan-y; }
   .tree-room .scene { height: 100%; }
   html.gl .tree-room .scene3d::after, html.gl .tree-room .scene:not(.scene3d)::after { height: 56px; background: linear-gradient(rgba(12, 31, 40, 0), var(--deep)); }
   .tree-room .turn, .tree-room .twine { display: none; }
-  .screen.studio h1 { margin-top: var(--s3); }
-  html .screen.form.studio .actions { display: flex; flex-wrap: nowrap; }
-  html .screen.form.studio .actions .button { width: auto; }
-  html .screen.form.studio .actions .primary { flex: 1 1 auto; }
-  html .screen.form.studio .actions .surprise { flex: none; }
-  .studio .stages { flex-wrap: wrap; }
-  .studio .stages .play { width: 100%; }
-  .studio .years { flex: 1 0 100%; }
-}
-@media (max-width: 699px) and (prefers-reduced-motion: no-preference) {
-  .studio .burst { position: fixed; top: 26svh; left: 50vw; z-index: 6; display: block; width: 0; height: 0; pointer-events: none; }
-  .studio .burst i { position: absolute; width: 11px; height: 11px; border-radius: 50% 0 50% 50%; animation: fly 1100ms cubic-bezier(0.15, 0.7, 0.3, 1) var(--late) both; }
+
 }
 
 /* on the dark panel of a phone the choices that are not chosen still read as things to press */
-@media (max-width: 699px) {
-  html .studio .tab:not([aria-selected='true']), html .studio label.swatch.card:not(.on) { background: rgba(244, 231, 196, 0.12); }
-
-}
 
 /* three actions on a phone (picking a branch) take two rows, the main one across; the ground band grows with them */
 @media (max-width: 699px) {
@@ -1070,10 +984,6 @@ span.path { overflow-wrap: anywhere; }
 
 /* ======== say each thing once: one title and one line to a screen, the longer words opened on tap ======== */
 
-.sheet { z-index: 45; }
-
-.asked { max-width: 760px; padding-top: var(--s8); }
-.band + .asked, .wide-band + .asked { padding-top: var(--gap-section); }
 .more-of { border-bottom: 1px solid color-mix(in srgb, currentColor 24%, transparent); }
 .more-of summary { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); min-height: 64px; padding: var(--s3) 0; border-radius: var(--r); list-style: none; cursor: pointer; }
 .more-of summary::-webkit-details-marker { display: none; }
@@ -1094,7 +1004,6 @@ span.path { overflow-wrap: anywhere; }
   }
   body { padding-bottom: var(--tabs); }
 
-  .sheet { bottom: calc(var(--tabs) + var(--s3)); max-height: calc(100vh - var(--tabs) - var(--s8)); }
  /* the tabs do that here */
 
   .chapter { min-height: max(calc(100svh - var(--tabs)), 640px); }
@@ -1127,22 +1036,16 @@ span.path { overflow-wrap: anywhere; }
   .tree-room { height: max(264px, 42svh); background: var(--deep); }
   /* a flat drawing has dark wood: it stands against the evening glow, as on the pictures of the trees */
   html.flat .tree-room { background: linear-gradient(#3b7c93 0, #8fb9bf 60%, #e8cdb0 86%, var(--deep) 100%); }
-  html .screen.form.studio .actions { position: sticky; bottom: var(--tabs); z-index: 6; margin-right: calc(-1 * var(--edge)); margin-left: calc(-1 * var(--edge)); padding: var(--s4) var(--edge) var(--s3); background: linear-gradient(rgba(12, 31, 40, 0), var(--deep) 18px); }
+
 }
 /* the upright tablet: a scene's actions stand at the foot of its first screen, as on a phone */
-@media (min-width: 700px) and (max-width: 1099px) and (orientation: portrait) {
-  .screen:not(.form):not(.studio):not(.home) > .actions { position: absolute; bottom: var(--s5); left: var(--edge); margin: 0; }
-  html .screen.studio { width: auto; max-width: none; padding-right: var(--edge); padding-left: var(--edge); }
-  html .screen.studio form, html .screen.studio h1, html .screen.studio .stages { width: min(560px, 100%); max-width: none; margin-right: auto; margin-left: auto; }
-}
+
 /* a short phone: smaller words, so the tree and the choices keep their room */
 @media (max-width: 699px) and (max-height: 740px) {
 
   .turn .word { display: none; }
   .tree-room { height: 208px; }
-  .screen.studio h1 { margin-top: var(--s2); }
-  html .screen.studio:not(.home) h1 { font-size: 34px; }
-  .studio label.card .thumb { height: 72px; }
+
 }
 
 /* ---- a phone's own sizes, as in an app: the headline leaves the screen to the trees, controls stand 44-48 px ---- */
@@ -1154,16 +1057,8 @@ span.path { overflow-wrap: anywhere; }
   html .hero.list .hero-words > h1 { font-size: 30px; }
   html .screen:not(.home) h1 { font-size: 32px; line-height: 1.04; }
   html .hero .hero-under .lead { font-size: 15px; line-height: 22px; }
-  .below .band h2, .below .stack > h2, .below .trio h2, .below .journey h2, .below .later h2 { font-size: 24px; line-height: 1.12; }
+  .below .band h2, .below .stack > h2, .below .trio h2, .below .later h2 { font-size: 24px; line-height: 1.12; }
 
-  .studio .tab { min-height: 44px; font-size: 15px; }
-  .studio form .actions .primary, .studio form .actions .surprise { min-height: 48px; font-size: 16px; }
-  .studio label.card .thumb { height: 76px; }
-}
-@media (max-width: 699px) and (max-height: 740px) {
-
-  html .screen.studio:not(.home) h1 { font-size: 26px; }
-  .studio label.card .thumb { height: 60px; }
 }
 
 /* ======== the interface, second pass (owner, 8 Dec: the scene is beautiful, the interface is not) ========
@@ -1185,24 +1080,13 @@ html.gl body .hero h1 span:nth-child(n), html body .hero h1 span:nth-child(n) i 
 .pages .navlink[aria-current], .pages .navlink:hover { text-decoration-thickness: 1px; text-underline-offset: 9px; }
 
 /* the planting panel: one capsule of three, pictures that are chosen by a ring, a field that belongs to the dusk */
-html .studio .named input { color: #f4e7c4; background: var(--glass-lift); border: 0; caret-color: #ffbe6e; }
-html .studio .named input:focus-visible { outline: 2px solid #f4e7c4; outline-offset: 2px; }
-html .studio .tabs { gap: 4px; padding: 4px; border-radius: var(--r); background: var(--glass-lift); }
-html .studio .tabs .tab { min-height: 44px; background: transparent; color: rgba(244, 231, 196, 0.78); }
-html .studio .tabs .tab:hover { translate: 0 0; color: #f4e7c4; }
-html .studio .tabs .tab[aria-selected='true'] { background: #f4e7c4; color: #1e1512; }
-html .studio label.choice.card, html .studio label.choice.card.on { color: #f4e7c4; background: linear-gradient(#7aa6ae 0, #6a97a4 58%, #1f4a5e 82%); text-shadow: 0 1px 6px rgba(6, 28, 44, 0.7); }
-html .studio label.swatch.card, html .studio label.swatch.card.on { color: #f4e7c4; background: var(--glass-lift); text-shadow: none; }
+
 /* the chosen picture is named on cream; no ring around it */
-html .studio label.card.on > span.card-name { padding: 2px 10px; border-radius: var(--r); background: #f4e7c4; color: #1e1512; text-shadow: none; }
 
 /* trees as pictures with their names on them, like a wall of plates */
 
 @media (max-width: 699px) {
   .logo { height: 24px; }
-  html body .hero:has(+ .below > .asked) { padding-bottom: 0; }
-  html body .hero:has(+ .below > .asked) .hero-under { display: none; }
-  html body .below > .asked:first-child { padding-top: var(--s5); }
 
   .rows { gap: 10px; }
 
@@ -1239,8 +1123,6 @@ html body .hero h1 span { margin-right: -0.12em; }
 /* the home's second action is a filled plate everywhere: never an underline inside it */
 
 /* what scrolls under the floating dock fades into the ground instead of peeking round it */
-@media (max-width: 699px), (max-width: 1099px) and (orientation: portrait) {
-}
 
 /* an address or a hash breaks into even lines, never leaving one letter on its own */
 .below span.path { display: block; max-width: 34ch; overflow-wrap: anywhere; word-break: break-all; }
@@ -1294,50 +1176,17 @@ html body .below .steps p { margin-top: var(--s2); max-width: 20em; color: var(-
 /* about: three reasons said large, an engraving, then what it is not as one big sentence (after Rejouice) */
 
 /* proof: a nursery ledger, ruled */
-html.gl #app .proof .below .ledger { border-top: 2px solid var(--sepia); }
-html.gl #app .proof .below .ledger div { margin: 0; padding: var(--s6) 0; border-bottom: 1.5px solid rgba(30, 21, 18, 0.24); }
-html.gl #app .proof .below .ledger dt { font: 700 clamp(24px, 3vw, 44px) / 1.06 var(--display); font-stretch: 80%; letter-spacing: -0.015em; }
-html.gl #app .proof .below .ledger dd { font-size: clamp(16px, 1.5vw, 21px); line-height: 1.5; }
-html.gl #app .proof .below .band { display: block; margin-top: var(--s9); }
-html.gl #app .proof .below .band h2 { max-width: none; }
-html.gl #app .proof .below .proved { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--s8); max-width: none; margin: 0; padding: var(--s5) 0; border-bottom: 1.5px solid rgba(30, 21, 18, 0.24); font-weight: 700; }
-html.gl #app .proof .below .proved span.path { max-width: none; font-weight: 400; word-break: break-all; }
-html.gl #app .proof .below .band .actions { flex-wrap: wrap; margin-top: var(--s7); }
-@media (max-width: 699px) {
-  html.gl #app .proof .below .proved { grid-template-columns: minmax(0, 1fr); row-gap: var(--s2); }
-}
 
 /* section titles on paper share one weight */
-html.gl #app .below .band h2, html.gl #app .below .trio h2, html.gl #app .below .journey h2, html.gl #app .below .later h2 { font-weight: 700; }
+html.gl #app .below .band h2, html.gl #app .below .trio h2, html.gl #app .below .later h2 { font-weight: 700; }
 
 /* how it works: the rest of the rules, the width of the page */
 
 /* a variety's path: the stops read large */
-html.gl #app .below .journey .path .stop h3 { font: 700 clamp(22px, 2.8vw, 40px) / 1.08 var(--display); font-stretch: 80%; }
-html.gl #app .below .journey .path .stop p { max-width: 36em; }
-
-.next-stop { display: grid; grid-template-columns: 48px minmax(0, 240px) minmax(0, 1fr); column-gap: var(--s5); align-items: center; margin-top: calc(-1 * var(--s5)); }
-.next-plate { grid-column: 2; display: block; aspect-ratio: 4 / 5; border: 2px dashed rgba(90, 69, 54, 0.45); border-radius: var(--r); }
-html.gl #app .below .next-title { font: 700 clamp(22px, 2.8vw, 40px) / 1.08 var(--display); font-stretch: 80%; }
-html.gl #app .below .next-stop .textlink { display: inline-block; margin-top: var(--s4); }
-@media (max-width: 699px) {
-  .next-stop { grid-template-columns: 24px 112px minmax(0, 1fr); column-gap: var(--s3); margin-top: 0; }
-}
 
 /* the garden before it has trees */
 
 /* questions: numbered, large, one under another */
-html.gl #app .questions .below .asked { max-width: none; }
-html.gl #app .questions .below { counter-reset: q; }
-html.gl #app .questions .below .more-of { counter-increment: q; border-bottom: 1.5px solid rgba(30, 21, 18, 0.24); max-width: none; }
-html.gl #app .questions .below .more-of summary { min-height: 96px; justify-content: flex-start; }
-html.gl #app .questions .below .more-of summary::before { content: counter(q, upper-roman); flex: none; width: clamp(52px, 8vw, 128px); color: var(--rose); font: 300 clamp(26px, 3vw, 46px) / 1 var(--display); }
-html.gl #app .questions .below .more-of summary::after { margin-left: auto; }
-html.gl #app .questions .below .more-of h2 { max-width: none; font: 700 clamp(22px, 3vw, 44px) / 1.1 var(--display); font-stretch: 80%; letter-spacing: -0.015em; }
-html.gl #app .questions .below .more-of > div { padding-left: clamp(52px, 8vw, 128px); font-size: clamp(16px, 1.4vw, 20px); }
-@media (max-width: 699px) {
-  html.gl #app .questions .below .more-of summary { min-height: 76px; }
-}
 
 /* the end of a page */
 

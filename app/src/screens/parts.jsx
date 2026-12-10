@@ -23,7 +23,7 @@ export function Drawing({ grown, label, frame = grown, class: cls = 'drawing' })
   );
 }
 
-export function Plate({ id }) {
+export function Plate({ id, eager = false }) {
   const p = PLATES[id];
   if (p.size === 'hero') {
     const wide = urlOf(`${id}-wide`);
@@ -37,7 +37,7 @@ export function Plate({ id }) {
   }
   const url = urlOf(`${id}-tile`);
   if (!url) return <Drawing class="tile flat" grown={grownOf(id)} frame={grownOf(p.frame ?? id)} label={altOf(id)} />;
-  return <img class="tile" src={url} alt={altOf(id)} width="720" height="900" loading="lazy" decoding="async" />;
+  return <img class="tile" src={url} alt={altOf(id)} width="720" height="900" loading={eager ? 'eager' : 'lazy'} decoding="async" />;
 }
 
 /** The name of the still of this very tree, where it is a founder as the stills show it: same seed and traits, fully grown. */

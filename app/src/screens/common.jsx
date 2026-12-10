@@ -1,10 +1,8 @@
 // What every screen does while it reads, and when the read fails.
 import { useEffect } from 'preact/hooks';
-import { Scene } from '../scene/Scene.jsx';
 import { Link } from '../router.jsx';
 import { Strip } from '../ui.jsx';
 import { PREVIEW } from '../config.js';
-import { growTree, SAMPLE } from '../trees.js';
 
 export function useTitle(title) {
   useEffect(() => {
@@ -20,11 +18,6 @@ export function useInk() {
   }, []);
 }
 
-const silhouette = growTree(SAMPLE, 0).grown;
-
-/** A bare ink tree where a real one is not yet known. */
-export const Bare = ({ label = 'A bare tree' }) => <Scene grown={silhouette} silhouette label={label} />;
-
 /**
  * A screen that is a scene: its words stand on the first screen beside the tree, the true line about the tree is at the
  * foot of that screen, and anything more follows below on the ground.
@@ -39,37 +32,81 @@ export function Screen({ children, below = null, sample = false, class: cls = ''
   );
 }
 
-/** Draws a bare ink tree and one line while the orchard is read. */
+/** The header is set in ink only while the pale part of a page lies under it. */
+export function useInkOver(selector) {
+  useEffect(() => {
+    let mine = false;
+    const run = () => {
+      const r = document.querySelector(selector)?.getBoundingClientRect();
+      if (!r && !mine) return;
+      mine = !!r && r.top < 70 && r.bottom > 70;
+      document.documentElement.toggleAttribute('data-ink', mine);
+    };
+    run();
+    window.addEventListener('scroll', run, { passive: true });
+    window.addEventListener('resize', run);
+    return () => {
+      window.removeEventListener('scroll', run);
+      window.removeEventListener('resize', run);
+      if (mine) document.documentElement.removeAttribute('data-ink');
+    };
+  }, [selector]);
+}
+
+/**
+ * A screen with nothing to show: the fact of it runs huge across the orchard, then the plain words and the way on.
+ */
+export function Empty({ word, title, line, children }) {
+  useInk();
+  const run = `${word} // `.repeat(4);
+  return (
+    <main id="main" class="em" tabIndex={-1}>
+      <div class="em-stage" aria-hidden="true">
+        <p class="em-word">
+          <span>{run}</span>
+          <span>{run}</span>
+        </p>
+      </div>
+      <h1>{title}</h1>
+      <p class="em-line">{line}</p>
+      <div class="actions">{children}</div>
+    </main>
+  );
+}
+
+/* the lace of the first load's ring (index.html), drawn again: three circles of small overlapping arcs */
+const circle = (r, n, k) =>
+  Array.from({ length: n }, (_, i) => {
+    const at = (j) => `${(100 + r * Math.cos((j / n) * 2 * Math.PI)).toFixed(1)} ${(100 + r * Math.sin((j / n) * 2 * Math.PI)).toFixed(1)}`;
+    return `M${at(i)}A${k} ${k} 0 0 1 ${at(i + 1)}`;
+  }).join('');
+const LACE = circle(87, 38, 8.4) + circle(78.4, 38, 7.8) + circle(69.5, 38, 7);
+
+/** The ring and one line while the orchard is read. */
 export function Reading({ what }) {
   useTitle('Reading the orchard');
   return (
-    <>
-      <Bare label="A bare tree while the orchard is read" />
-      <Screen aria-busy="true">
-        <h1 data-keep="text">{what}</h1>
-        <p data-keep="text">{PREVIEW ? 'Reading the preview orchard.' : 'Reading the orchard from Onyx.'}</p>
-      </Screen>
-    </>
+    <main id="main" class="wait" tabIndex={-1} aria-busy="true">
+      <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+        <path class="wait-lace" d={LACE} />
+        <circle class="wait-arc" cx="100" cy="100" r="56" />
+      </svg>
+      <h1>{what}</h1>
+      <p>{PREVIEW ? 'Reading the preview orchard.' : 'Reading the orchard from Onyx.'}</p>
+    </main>
   );
 }
 
 export function ReadFailed({ error, retry, title = 'The orchard did not load' }) {
   useTitle(title);
   return (
-    <>
-      <Bare label="A bare tree: the orchard could not be read" />
-      <Screen>
-        <h1 data-keep="text">{title}</h1>
-        <p data-keep="text">{error?.message || 'The node did not answer.'}</p>
-        <div class="actions" data-ground>
-          <button class="button primary" type="button" onClick={retry} data-keep="box">
-            Try again
-          </button>
-          <Link class="button secondary" href="/orchard" data-keep="box">
-            See the orchard
-          </Link>
-        </div>
-      </Screen>
-    </>
+    <Empty word="NO ANSWER" title={title} line={error?.message || 'The node did not answer.'}>
+      <button class="button primary" type="button" onClick={retry}>
+        Try again
+      </button>
+      <Link class="button secondary" href="/orchard">
+        See the orchard
+      </Link>
+    </Empty>
   );
 }

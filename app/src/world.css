@@ -29,10 +29,6 @@ html body .logo-name { font: inherit; }
 }
 @keyframes backdrop-veil { to { opacity: 1; } }
 /* the scene of an inner page is fixed and fills the window while the page scrolls over it */
-html.gl body:has(.page.world) .scene3d { position: fixed; inset: 0; width: 100%; height: 100svh; }
-html.gl body:has(.page.world) .scene3d::after { display: none; }
-.page.world { position: relative; color: #fff; }
-body:has(.page.world) { background: #0c2f66; }
 
 /* ---- the cover: one huge thin title low on the picture, a hairline, one line, a cue (Riotters "Capabilities", mesh3d) ---- */
 .cover { position: relative; z-index: 2; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; min-height: 100svh; margin-top: calc(-1 * var(--head, 72px)); padding: calc(var(--head, 72px) + 24px) var(--edge) clamp(22px, 4.4vh, 48px); }
@@ -81,36 +77,10 @@ body:has(.page.world) { background: #0c2f66; }
 @media (max-width: 899px) { .card { width: min(74vw, 320px); } }
 
 /* ---- the foot of a page that is not a scene ---- */
-.world-below { position: relative; z-index: 2; padding: clamp(40px, 8vh, 96px) var(--edge) clamp(60px, 10vh, 120px); background: none !important; color: #fff; }
-.world-below::before { content: none !important; }
-.world-below .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 0; }
-.world-below .note { font: 400 17px / 1.5 var(--text); }
 
 /* the ledger and the questions: hairline rows with a number (Alef, Dogstudio, Obys) */
-.ledger { margin: 0 0 clamp(48px, 8vh, 96px); border-top: 1px solid rgba(255, 255, 255, 0.55); }
-.ledger div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px clamp(24px, 6vw, 120px); align-items: baseline; margin: 0 !important; padding: clamp(20px, 3.4vh, 34px) 0; border-bottom: 1px solid rgba(255, 255, 255, 0.55); }
-html body .ledger dt { display: flex; align-items: baseline; gap: 18px; font: 200 clamp(26px, 3.6vw, 60px) / 1 var(--text); letter-spacing: -0.05em; }
-.ledger dt b { font: 500 11px / 1 var(--mono); letter-spacing: 0.1em; }
-.ledger dd { max-width: 34em; margin: 0; font: 400 clamp(15px, 1.2vw, 18px) / 1.5 var(--text); }
-.ledger a { color: #fff; }
-@media (max-width: 899px) { .ledger div { grid-template-columns: 1fr; } }
-.check { padding: clamp(24px, 3vw, 48px); border: 1px solid var(--glass-edge); border-radius: 28px; background: var(--glass-fill); -webkit-backdrop-filter: blur(34px) saturate(1.6); backdrop-filter: blur(34px) saturate(1.6); }
-html body .check h2 { margin: 0 0 18px; font: 200 clamp(32px, 4.4vw, 72px) / 1 var(--text); letter-spacing: -0.055em; }
-.check .proved { margin: 0 0 8px; font: 400 16px / 1.5 var(--text); }
-.check .path { display: block; overflow-wrap: anywhere; font: 500 13px / 1.5 var(--mono); }
-.check .actions { margin-top: 22px; }
 
-.world .asked { max-width: none; padding: 0; border-top: 1px solid rgba(255, 255, 255, 0.55); }
-.world .more-of { border-bottom: 1px solid rgba(255, 255, 255, 0.55); }
-.world .more-of summary { gap: 18px; min-height: 0; padding: clamp(18px, 2.6vh, 28px) 0; }
 .more-n { flex: none; width: 3ch; font: 500 11px / 1 var(--mono); letter-spacing: 0.1em; }
-html body .world .more-of summary h2 { flex: 1; margin: 0; color: #fff; font: 200 clamp(24px, 3.2vw, 52px) / 1.05 var(--text); letter-spacing: -0.045em; }
-.world .more-of summary::after { content: '+'; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #fff; border-radius: 50%; color: #fff; font: 300 22px / 1 var(--text); transition: rotate 400ms cubic-bezier(0.16, 1, 0.3, 1), background 300ms, color 300ms; }
-.world .more-of[open] summary::after { content: '+'; rotate: 45deg; background: #fff; color: #0f3a78; }
-.world .more-of summary:hover h2 { color: #fff; }
-.world .more-of > div { max-width: 40em; margin-left: calc(3ch + 18px); padding: 0 0 clamp(20px, 3vh, 34px); font: 400 clamp(16px, 1.3vw, 20px) / 1.55 var(--text); }
-.world .more-of a { color: #fff; }
-@media (max-width: 699px) { .world .more-of > div { margin-left: 0; } }
 
 /* ---- buttons: one white pill, one pill of glass ---- */
 html body .primary, html.gl body .primary { color: #0f3a78; background: #fff; border: 0; text-shadow: none; }
@@ -126,10 +96,8 @@ html body .textlink { color: #fff; }
 /* ---- the foot of the site: the links as hairline rows with an arrow at the right (Alef, Akaru), the name as wide as the page ---- */
 
 /* the older skin's numerals and bands on the questions page */
-html.gl #app .questions .more-of summary::before, html.gl #app .world .more-of summary::before { content: none !important; }
 
 /* the cord that turns the tree belongs to the first screen of the home page */
-body:has(.page.world) .turn { display: none; }
 
 /* the foot: the line in thin type like every title, the name in heavy lowercase as wide as the page and cut by the edge (rejouice, Akaru) */
 

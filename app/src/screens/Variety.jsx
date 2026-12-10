@@ -1,25 +1,18 @@
-// A variety as its journey: the tree it started on in the live scene, then every tree carrying its wood in the order it
-// was bound there, joined by one warm thread drawn down the page.
+// A variety as its journey, copied from Lusion's "Porsche: Dream Machine" page: a large name on a flat blush ground, the
+// words and two short lists under it, a big rounded picture cut by the right edge; then every tree carrying the wood, in
+// the order it was bound there.
 import { useState } from 'preact/hooks';
 import { chain } from '../boot.js';
 import { Link } from '../router.jsx';
 import { useAsync, useStore } from '../store.js';
 import { useBlock } from '../clock.js';
 import { walletStore } from '../wallet/wallet.js';
-import { Scene } from '../scene/Scene.jsx';
 import { blossomName, growTree, isMine, number, shortAddress } from '../trees.js';
 import { wishName } from '../wishes.js';
-import { ReadFailed, Reading, Screen, useTitle } from './common.jsx';
-import { NoTree, label } from './Tree.jsx';
-import { Drawing, Plate, TextLink } from './parts.jsx';
+import { ReadFailed, Reading, useInk, useTitle } from './common.jsx';
+import { NoTree } from './Tree.jsx';
+import { Drawing, Plate, stillOf } from './parts.jsx';
 import { woodWords } from './cuttings.jsx';
-
-/** One warm thread through the stops; each piece starts and ends where the next one picks it up. */
-const Thread = ({ last }) => (
-  <svg class="thread" viewBox="0 0 48 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-    <path d={last ? 'M24 0C24 12 34 22 30 34' : 'M24 0C24 12 34 22 30 38S14 62 18 76S24 92 24 100'} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke" />
-  </svg>
-);
 
 const PAGE = 24;
 
@@ -56,6 +49,7 @@ export function VarietyPage({ id }) {
     return { v, root, trees };
   }, [id]);
   useTitle(read.status === 'ok' ? `${read.data.root.name}, its journey` : 'A journey');
+  useInk();
   if (read.status === 'loading') return <Reading what="Reading the variety" />;
   if (read.status === 'error') {
     return /no tree/i.test(read.error?.message ?? '') ? <NoTree id={id} /> : <ReadFailed error={read.error} retry={read.retry} title="The variety did not load" />;
@@ -74,70 +68,91 @@ export function VarietyPage({ id }) {
     }
   };
   const { grown, age } = growTree(t, height);
+  const still = stillOf(t, age);
   const mine = isMine(t, wallet.address);
   const others = v.trees - 1;
 
-  const path = (
-    <section class="journey" aria-labelledby="path">
-      <h2 id="path">The path</h2>
-      <ol class="path">
-        {steps.map((s, i) => {
-          const tree = trees[s.tree];
-          const [line, status] = stepWords(s);
-          return (
-            <li key={`${s.tree}-${s.how}-${s.block}-${i}`}>
-              <Thread last={i === steps.length - 1 && steps.length >= v.total} />
-              {tree.founder && s.how === 'founder' ? <Plate id={`founder-${tree.id}`} /> : <Drawing class="tile flat" grown={growTree(tree, height).grown} />}
-              <div class="stop">
-                <h3>
-                  <Link href={`/tree/${tree.id}`}>{tree.name}</Link>
-                </h3>
-                <p>{line}</p>
-                {status && <p class="status">{status}</p>}
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-      {others === 0 && v.limbs === 0 && !mine && (
-        <div class="next-stop">
-          <span class="next-plate" aria-hidden="true" />
-          <div>
-            <p class="next-title">The next stop is open.</p>
-            <TextLink href={`/tree/${t.id}?pick=1`}>Cut from tree {t.id}</TextLink>
-          </div>
-        </div>
-      )}
-      {steps.length < v.total && (
-        <div class="actions">
-          <button class="button secondary" type="button" onClick={loadMore} disabled={more.loading}>
-            {more.loading ? 'Reading more of the path' : 'Show the rest of the path'}
-          </button>
-          {more.error && <p role="alert">{more.error.message}</p>}
-        </div>
-      )}
-    </section>
-  );
+  const lead =
+    others === 0 && v.limbs === 0
+      ? `No one has taken this wood yet.${mine ? '' : ' Be the second to keep it.'}`
+      : `Its ${blossomName(t.blossom)} blossom grows on ${woodWords(v)}${v.deepest ? `, as far as ${v.deepest} ${v.deepest === 1 ? 'hand' : 'hands'} down` : ''}.`;
 
   return (
-    <>
-      <Scene grown={grown} label={label(t, { age })} animKey={`v${t.id}`} />
-      <Screen below={path}>
-        <h1 data-keep="text">{t.name}</h1>
-        <p class="lead" data-keep="text">
-          {others === 0 && v.limbs === 0
-            ? `No one has taken this wood yet.${mine ? '' : ' Be the second to keep it.'}`
-            : `Its ${blossomName(t.blossom)} blossom grows on ${woodWords(v)}${v.deepest ? `, as far as ${v.deepest} ${v.deepest === 1 ? 'hand' : 'hands'} down` : ''}.`}
-        </p>
-        <div class="actions" data-ground>
-          <Link class="button primary" href={mine ? `/tree/${t.id}` : `/tree/${t.id}?pick=1`} data-keep="box">
+    <main id="main" class="vr" tabIndex={-1}>
+      <div class="vr-first">
+        <div class="vr-words">
+          <h1>{t.name}</h1>
+          <div class="vr-two">
+            <div>
+              <p>{lead}</p>
+              <p>A variety keeps its name wherever its wood grows. Each cutting carries it on to a new tree, and the realm writes down every step.</p>
+            </div>
+            <dl>
+              <dt>The wood</dt>
+              <dd>
+                {v.trees} {v.trees === 1 ? 'tree' : 'trees'}
+              </dd>
+              <dd>
+                {v.limbs} grafted {v.limbs === 1 ? 'limb' : 'limbs'}
+              </dd>
+              <dd>
+                {v.deepest} {v.deepest === 1 ? 'hand' : 'hands'} down
+              </dd>
+              <dt>Links</dt>
+              <dd>
+                <Link href={`/tree/${t.id}`}>The first tree</Link>
+              </dd>
+              <dd>
+                <Link href="/journeys">All journeys</Link>
+              </dd>
+            </dl>
+          </div>
+          <Link class="vr-go" href={mine ? `/tree/${t.id}` : `/tree/${t.id}?pick=1`}>
             {mine ? 'Open your tree' : 'Cut a branch'}
           </Link>
-          <TextLink href="/journeys" data-keep="box">
-            All journeys
-          </TextLink>
         </div>
-      </Screen>
-    </>
+        <div class="vr-shot">{still ? <Plate id={still} /> : <Drawing class="vr-drawing" grown={grown} label={`${t.name}, the tree this variety started on`} />}</div>
+      </div>
+
+      <section class="vr-path" aria-labelledby="path">
+        <h2 id="path">The path</h2>
+        <ol class="path">
+          {steps.map((s, i) => {
+            const tree = trees[s.tree];
+            const [line, status] = stepWords(s);
+            return (
+              <li key={`${s.tree}-${s.how}-${s.block}-${i}`}>
+                <span class="vr-n" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <div>
+                  <h3>
+                    <Link href={`/tree/${tree.id}`}>{tree.name}</Link>
+                  </h3>
+                  <p>{line}</p>
+                  {status && <p>{status}</p>}
+                </div>
+                <span class="vr-thumb" aria-hidden="true">
+                  {tree.founder && s.how === 'founder' ? <Plate id={`founder-${tree.id}`} /> : <Drawing class="vr-drawing" grown={growTree(tree, height).grown} />}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+        {others === 0 && v.limbs === 0 && !mine && (
+          <p class="vr-open">
+            The next stop is open. <Link href={`/tree/${t.id}?pick=1`}>Cut from tree {t.id}</Link>
+          </p>
+        )}
+        {steps.length < v.total && (
+          <div class="vr-more">
+            <button type="button" onClick={loadMore} disabled={more.loading}>
+              {more.loading ? 'Reading more of the path' : 'Show the rest of the path'}
+            </button>
+            {more.error && <p role="alert">{more.error.message}</p>}
+          </div>
+        )}
+      </section>
+    </main>
   );
 }

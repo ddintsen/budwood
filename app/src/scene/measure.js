@@ -6,12 +6,14 @@ import { keepRects } from './layout.js';
 export const heroHeight = () => [...document.querySelectorAll('.scene, .poster')].map((e) => e.offsetHeight).find(Boolean) || window.innerHeight;
 
 export function measure(groundPx) {
-  const W = document.documentElement.clientWidth;
+  // a tree in a framed room (the planting bench, the graft card) is laid out for the frame, not for the page
+  const frame = document.querySelector('.tree-room .scene');
+  const W = frame?.clientWidth || document.documentElement.clientWidth;
   const style = getComputedStyle(document.documentElement);
   const H = heroHeight();
   const down = window.scrollY; // everything is measured from the top of the page, where the first screen starts
-  const phone = W < 700;
-  const room = !!document.querySelector('.tree-room .scene');
+  const phone = document.documentElement.clientWidth < 700;
+  const room = !!frame;
   const ground = groundPx ?? (room ? groundBand() : parseInt(style.getPropertyValue('--ground'), 10) || 56);
   const all = [...document.querySelectorAll('[data-keep]')];
   const onGround = (e) => !!e.closest('[data-ground]');
@@ -20,7 +22,7 @@ export function measure(groundPx) {
   const below = (e) => phone && e.getBoundingClientRect().top + down >= H - ground;
   // actions that stand at the foot of the screen (a phone's, an upright tablet's) are on the ground, under the tree
   const footed = (e) => phone || getComputedStyle(e.closest('[data-ground]')).position === 'absolute';
-  const kept = all.filter((e) => !(onGround(e) && footed(e)) && !below(e));
+  const kept = all.filter((e) => !(onGround(e) && footed(e)) && !below(e) && (!frame || frame.contains(e)));
   const range = document.createRange();
   let bottom = 0;
   for (const e of kept) {
@@ -32,7 +34,11 @@ export function measure(groundPx) {
     } else bottom = Math.max(bottom, e.getBoundingClientRect().bottom + down);
   }
   const sink = parseFloat(style.getPropertyValue('--sink')) || 0;
-  return { W, H, phone, room, ground, keep, sink, stackTop: bottom + (phone ? 24 : 40) };
+  // the words labels must not cover, as they are set (the tree itself may stand behind them)
+  const clear = [...document.querySelectorAll('[data-clear]')]
+    .flatMap((e) => (range.selectNodeContents(e), [...range.getClientRects()]))
+    .map((r) => ({ left: r.left, right: r.right, top: r.top + down, bottom: r.bottom + down }));
+  return { W, H, phone, room, ground, keep, clear, sink, stackTop: bottom + (phone ? 24 : 40) };
 }
 
 /** The height of the turf under the tree in the 3D layout: a fifth of the screen, a quarter on a phone. */

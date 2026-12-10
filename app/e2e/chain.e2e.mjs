@@ -257,7 +257,8 @@ test('wallet states against the stand-in wallet: wrong network, rejected, failed
   // an address raises one seedling, so the next states are shown with a cutting taken from a founder
   const takeFromFounder = async () => {
     await page.goto(`${base}/tree/1?pick=1`);
-    await page.locator('.ring .hit').first().click();
+    // on a dense crown rings overlap: the last one is painted on top, so nothing lies over it
+    await page.locator('.ring .hit').last().click();
     await page.getByRole('button', { name: 'Take it as a new tree' }).click();
   };
   w.rejectNext = true;

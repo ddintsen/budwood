@@ -1,44 +1,22 @@
 // One tree in the scene: its label, its grafts as tags, and the actions that belong to whoever stands here.
 // Someone else's tree: choose a branch, then take it as a new tree or graft it onto your own.
 // Your own tree: choose a branch, then leave it on the table or for one address, with a wish.
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { chain } from '../boot.js';
 import { Link, navigate } from '../router.jsx';
 import { motionStore, useAsync, useStore } from '../store.js';
 import { useBlock } from '../clock.js';
 import { PREVIEW } from '../config.js';
-import { MAX_AGE } from '../rules.js';
+import { HABITS, MAX_AGE } from '../rules.js';
 import { Scene } from '../scene/Scene.jsx';
 import { isAddress } from '../chain/sim.js';
 import { useBack } from '../overlay.js';
 import { wishName } from '../wishes.js';
 import { walletStore, submit } from '../wallet/wallet.js';
 import { growTree, blossomName, cap, shortAddress, number, blocksToNext, wait, isMine } from '../trees.js';
-import { Bare, ReadFailed, Reading, Screen, useTitle } from './common.jsx';
-import { Band, TextLink } from './parts.jsx';
+import { Empty, ReadFailed, Reading, useInkOver, useTitle } from './common.jsx';
+import { TextLink } from './parts.jsx';
 import { CopyLink, Origin, WishChoice, forWhom } from './cuttings.jsx';
-
-/** On a phone the form of a cutting starts below the tree, so the tree and its rings stay clear to pick from; it peeks in under the cord. */
-function useFormDrop() {
-  const ref = useRef(null);
-  const fit = () => {
-    const form = ref.current;
-    if (!form) return;
-    form.style.marginTop = '';
-    if (!matchMedia('(max-width: 699px)').matches) return;
-    const scene = document.querySelector('.scene3d, .scene');
-    const before = form.previousElementSibling;
-    if (!scene || !before) return;
-    const top = before.getBoundingClientRect().bottom + scrollY;
-    form.style.marginTop = `${Math.max(24, scene.offsetHeight - 150 - top)}px`;
-  };
-  useLayoutEffect(fit);
-  useEffect(() => {
-    addEventListener('resize', fit);
-    return () => removeEventListener('resize', fit);
-  }, []);
-  return ref;
-}
 
 export const label = (t, grown) =>
   `${t.name}: a ${blossomName(t.blossom)}-blossom tree, generation ${grown.age ?? ''}${t.grafts.length ? `, with ${t.grafts.length} grafted ${t.grafts.length === 1 ? 'limb' : 'limbs'} bound with raffia` : ''}.`;
@@ -68,7 +46,8 @@ function Wood({ t, hands, line }) {
   const grown = line?.trees?.length ?? 0;
   if (!came.length && !grown) return null;
   return (
-    <Band id="wood" title="The wood and its hands">
+    <section class="tr-wood" aria-labelledby="wood">
+      <h3 id="wood">The wood and its hands</h3>
       {came.length > 0 && (
         <>
           <p>
@@ -90,10 +69,10 @@ function Wood({ t, hands, line }) {
           {line.cutShort ? ', and more are not counted here' : ''}.
         </p>
       )}
-      <div class="actions">
+      <p>
         <TextLink href={`/variety/${t.id}`}>The whole journey of this wood</TextLink>
-      </div>
-    </Band>
+      </p>
+    </section>
   );
 }
 
@@ -113,10 +92,10 @@ export function TreePage({ id, query }) {
   const [addr, setAddr] = useState('');
   const [touched, setTouched] = useState(false);
   const [wish, setWish] = useState(0);
-  const formRef = useFormDrop();
   useBack(picking && tapped, () => (setPicking(false), setTapped(false), setSelected(null)));
 
   useTitle(read.status === 'ok' ? read.data.t.name : 'A tree');
+  useInkOver('.tr-story');
   if (read.status === 'loading') return <Reading what="Reading the tree" />;
   if (read.status === 'error') {
     const missing = /no tree/i.test(read.error?.message ?? '');
@@ -199,6 +178,19 @@ export function TreePage({ id, query }) {
   const grafted = t.grafts.length;
   const leaving = picking && mine && !offer;
   const taking = picking && !mine;
+  const blossom = blossomName(t.blossom);
+  const asking = leaving && selected;
+
+  // what to do next, while a branch is being chosen
+  const say = !(leaving || taking)
+    ? ''
+    : !ready
+      ? 'This tree has not grown enough to give a cutting yet.'
+      : selected
+        ? leaving
+          ? `Branch ${selected} chosen. Choose who it is for and a wish.`
+          : `Branch ${selected} chosen.`
+        : 'Choose a ring on a branch.';
 
   return (
     <>
@@ -210,31 +202,84 @@ export function TreePage({ id, query }) {
         motion={motion.kind && motion.tree === t.id ? { kind: motion.kind, graft: grafted - 1 } : null}
         pick={leaving || taking ? { ids, selected, onPick: setSelected, label: `Branches of ${t.name} that can give a cutting` } : null}
       />
-      <Screen class={leaving && selected ? 'form' : ''} below={<Wood t={t} hands={hands} line={line} />}>
-        <h1 data-keep="text">{t.name}</h1>
-        {/* one line: who holds it and how far it has grown; while a branch is chosen, what to do next */}
-        <p data-keep="text">
-          {leaving || taking ? (
-            ready ? (
-              selected ? (
-                leaving ? `Branch ${selected} chosen. Choose who it is for and a wish.` : `Branch ${selected} chosen.`
-              ) : (
-                'Choose a ring on a branch.'
-              )
-            ) : (
-              'This tree has not grown enough to give a cutting yet.'
-            )
-          ) : (
-            <>
-              {t.founder ? 'A founder, owned by nobody.' : mine ? 'Your tree.' : `Held by ${shortAddress(t.owner)}.`} <Origin t={t} parent={parent} />{' '}
-              {age >= MAX_AGE && next <= 0 ? 'Fully grown.' : `Generation ${age} of ${MAX_AGE}${next > 0 ? `, the next in ${wait(next)}` : ''}.`}
-              {grafted > 0 ? ` It carries ${grafted} ${grafted === 1 ? 'cutting' : 'cuttings'}.` : ''}
-              {offer ? ` A cutting of branch ${offer.branch} is ${offer.to === '' ? 'on the table' : `set aside for ${forWhom(offer.to, wallet.address)}`}, with the wish “${wishName(offer.wish)}”.` : ''}
-            </>
+      {/* Heirloom House: the picture fills the screen, a huge pale word lies across it, the name stands in the middle
+          with a small line over it; the story follows on a soft ground */}
+      <main id="main" class="tr" data-picking={leaving || taking ? '' : undefined} data-asking={asking ? '' : undefined} data-blossom={t.blossom} tabIndex={-1}>
+        <div class="tr-hero">
+          <p class="tr-script" aria-hidden="true">
+            {cap(blossom)}
+          </p>
+          <div class="tr-title">
+            <p class="tr-data" data-clear>
+              Generation {age} of {MAX_AGE}
+              {age >= MAX_AGE && next <= 0 ? ', fully grown' : next > 0 ? `, the next in ${wait(next)}` : ''}
+            </p>
+            <h1 data-clear>{t.name}</h1>
+          </div>
+          {say && (
+            <p class="tr-say" role="status">
+              {say}
+            </p>
           )}
-        </p>
-        {leaving && selected && (
-          <form ref={formRef} onSubmit={leave} noValidate aria-label="Leave a cutting" data-keep="box">
+          {!asking && (
+            <div class="tr-acts actions">
+            {mine ? (
+              leaving ? (
+                <button class="button secondary" type="button" onClick={stop}>
+                  Not now
+                </button>
+              ) : (
+                <>
+                  {offer ? (
+                    <>
+                      <CopyLink id={offer.id} secondary={false} />
+                      <button class="button secondary" type="button" onClick={withdraw}>
+                        Withdraw the cutting
+                      </button>
+                    </>
+                  ) : (
+                    <button class="button primary" type="button" onClick={start} disabled={!ready}>
+                      Leave a cutting
+                    </button>
+                  )}
+                  <Link class="button secondary" href={`/orchard?for=${t.id}`}>
+                    Find a cutting to graft
+                  </Link>
+                  {grafted > 0 && (
+                    <button class="button secondary" type="button" onClick={prune}>
+                      Prune the newest cutting
+                    </button>
+                  )}
+                </>
+              )
+            ) : taking ? (
+              <>
+                <button class="button primary" type="button" onClick={takeIt} disabled={!selected}>
+                  Take it as a new tree
+                </button>
+                <button class="button secondary" type="button" onClick={graftIt} disabled={!selected}>
+                  Graft it onto my tree
+                </button>
+                <button class="button secondary" type="button" onClick={stop}>
+                  Not now
+                </button>
+              </>
+            ) : (
+              <>
+                <button class="button primary" type="button" onClick={start} disabled={!ready}>
+                  Take a cutting
+                </button>
+                <Link class="button secondary" href={`/variety/${t.id}`}>
+                  Its journey
+                </Link>
+              </>
+            )}
+            </div>
+          )}
+        </div>
+        {asking && (
+          <div class="tr-form">
+          <form onSubmit={leave} noValidate aria-label="Leave a cutting">
             <fieldset>
               <legend>For</legend>
               <div class="choices" role="radiogroup" aria-label="Who the cutting is for">
@@ -268,72 +313,43 @@ export function TreePage({ id, query }) {
               </div>
             )}
             <WishChoice value={wish} onChange={setWish} />
-            <div class="actions" data-ground>
-              <button class="button primary" type="submit" disabled={!wish} data-keep="box">
+            <div class="actions">
+              <button class="button primary" type="submit" disabled={!wish}>
                 Leave the cutting
               </button>
-              <button class="button secondary" type="button" onClick={stop} data-keep="box">
+              <button class="button secondary" type="button" onClick={stop}>
                 Not now
               </button>
             </div>
           </form>
-        )}
-        {!(leaving && selected) && (
-          <div class="actions" data-ground>
-            {mine ? (
-              leaving ? (
-                <button class="button secondary" type="button" onClick={stop} data-keep="box">
-                  Not now
-                </button>
-              ) : (
-                <>
-                  {offer ? (
-                    <>
-                      <CopyLink id={offer.id} secondary={false} />
-                      <button class="button secondary" type="button" onClick={withdraw} data-keep="box">
-                        Withdraw the cutting
-                      </button>
-                    </>
-                  ) : (
-                    <button class="button primary" type="button" onClick={start} disabled={!ready} data-keep="box">
-                      Leave a cutting
-                    </button>
-                  )}
-                  <Link class="button secondary" href={`/orchard?for=${t.id}`} data-keep="box">
-                    Find a cutting to graft
-                  </Link>
-                  {grafted > 0 && (
-                    <button class="button secondary" type="button" onClick={prune} data-keep="box">
-                      Prune the newest cutting
-                    </button>
-                  )}
-                </>
-              )
-            ) : taking ? (
-              <>
-                <button class="button primary" type="button" onClick={takeIt} disabled={!selected} data-keep="box">
-                  Take it as a new tree
-                </button>
-                <button class="button secondary" type="button" onClick={graftIt} disabled={!selected} data-keep="box">
-                  Graft it onto my tree
-                </button>
-                <button class="button secondary" type="button" onClick={stop} data-keep="box">
-                  Not now
-                </button>
-              </>
-            ) : (
-              <>
-                <button class="button primary" type="button" onClick={start} disabled={!ready} data-keep="box">
-                  Take a cutting
-                </button>
-                <Link class="button secondary" href={`/variety/${t.id}`} data-keep="box">
-                  Its journey
-                </Link>
-              </>
-            )}
           </div>
         )}
-      </Screen>
+        <div class="tr-story">
+          <div class="tr-side">
+            <p>{t.name}</p>
+          </div>
+          <div class="tr-body">
+            <h2>
+              {HABITS[t.habit].name === 'upright' ? 'An' : 'A'} {HABITS[t.habit].name} tree in {blossom} blossom
+            </h2>
+            <p>
+              {t.founder ? 'A founder, owned by nobody.' : mine ? 'Your tree.' : `Held by ${shortAddress(t.owner)}.`} <Origin t={t} parent={parent} />
+              {grafted > 0 ? ` It carries ${grafted} ${grafted === 1 ? 'cutting' : 'cuttings'}.` : ''}
+              {offer ? ` A cutting of branch ${offer.branch} is ${offer.to === '' ? 'on the table' : `set aside for ${forWhom(offer.to, wallet.address)}`}, with the wish “${wishName(offer.wish)}”.` : ''}
+            </p>
+            {tags.length > 0 && (
+              <ul class="tr-grafts" aria-label="Grafted limbs">
+                {tags.map((g) => (
+                  <li key={g.union}>
+                    <b>{g.name}</b> {g.origin}.
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Wood t={t} hands={hands} line={line} />
+          </div>
+        </div>
+      </main>
     </>
   );
 }
@@ -341,17 +357,10 @@ export function TreePage({ id, query }) {
 export function NoTree({ id }) {
   useTitle('No such tree');
   return (
-    <>
-      <Bare label="A bare tree: there is no tree with that number" />
-      <Screen>
-        <h1 data-keep="text">There is no tree {id}</h1>
-        <p data-keep="text">The orchard has no tree with that number.</p>
-        <div class="actions" data-ground>
-          <Link class="button primary" href="/orchard" data-keep="box">
-            See the orchard
-          </Link>
-        </div>
-      </Screen>
-    </>
+    <Empty word="NO TREE" title={`There is no tree ${id}`} line="The orchard has no tree with that number.">
+      <Link class="button primary" href="/orchard">
+        See the orchard
+      </Link>
+    </Empty>
   );
 }
