@@ -54,9 +54,7 @@ html.gl .secondary, html.gl .below .secondary, html.gl .screen > .actions .secon
 html.gl .secondary:hover:not(:disabled), html.gl .below .secondary:hover:not(:disabled) { background: rgba(255, 255, 255, 0.34); }
 
 /* the phone's dock and foot line in the same glass */
-html.gl body .tabbar { background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.42); }
-html.gl body .tabbar > * { color: #fff; text-shadow: 0 1px 8px rgba(0, 40, 90, 0.4); }
-html.gl body .tabbar > [aria-current], html.gl body .tabbar > .here { color: #0f3a78; background: #fff; text-shadow: none; }
+
 @media (max-width: 699px), (orientation: portrait) {
   html.gl body::after { background: linear-gradient(rgba(10, 52, 110, 0), rgba(10, 52, 110, 0.5) 70%); }
   html.gl .hero::after { background: linear-gradient(rgba(8, 40, 86, 0.5), rgba(8, 40, 86, 0.18) 38%, rgba(8, 40, 86, 0) 56%), linear-gradient(rgba(8, 40, 86, 0) 60%, rgba(8, 40, 86, 0.5)); }

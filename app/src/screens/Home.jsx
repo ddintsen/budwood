@@ -47,10 +47,10 @@ const CLOUDS = [
 
 /* Seasats: pictures hung in the world at different depths. x and y from the middle, z how far off */
 const FRAMES = [
-  { src: young, label: 'Someone takes a cutting', to: '/how#take', x: '-25vw', y: '-3vh', z: -150, w: '21vw' },
-  { src: grafted, label: 'It is bound onto their tree', to: '/how#graft', x: '27vw', y: '-9vh', z: -820, w: '27vw' },
-  { src: sapling, label: 'They leave one for a stranger', to: '/how#leave', x: '-31vw', y: '5vh', z: -1500, w: '26vw' },
-  { src: night, label: 'It grows on while you sleep', to: '/how#grows', x: '22vw', y: '2vh', z: -2150, w: '34vw', wide: true },
+  { src: young, label: 'Someone takes a cutting', to: '/how#take', x: '36vw', y: '-1vh', z: -1280, w: '34vw' },
+  { src: grafted, label: 'It is bound onto their tree', to: '/how#graft', x: '-30vw', y: '-2vh', z: -1947, w: '30vw' },
+  { src: sapling, label: 'They leave one for a stranger', to: '/how#leave', x: '29vw', y: '-6vh', z: -2780, w: '30vw' },
+  { src: night, label: 'It grows on while you sleep', to: '/how#grows', x: '-27vw', y: '1vh', z: -4300, w: '36vw', wide: true },
 ];
 
 /** Dust in the beam of the gate. Runs only while the gate is on the screen. */
@@ -126,16 +126,24 @@ function Flight() {
       }
       if (at.away.o > 0) {
         frames.forEach((f, i) => {
-          const z = FRAMES[i].z + at.away.t * 2300;
+          const z = FRAMES[i].z + at.away.t * 3200;
           f.style.setProperty('--z', `${z.toFixed(0)}px`);
-          f.style.opacity = (clamp((z + 2500) / 700) * clamp((460 - z) / 260)).toFixed(3);
+          f.style.setProperty('--k', ((1000 - Math.min(z, 600)) / 1000).toFixed(3)); // undoes the depth for the label
+          f.style.opacity = (clamp((z + 3000) / 700) * clamp((460 - z) / 260)).toFixed(3);
           f.style.pointerEvents = z > -900 && z < 300 ? 'auto' : 'none';
         });
       }
       // the world behind turns to the old brown light of the gate, and back
       const g = at.gate.o;
       const world = document.querySelector('.scene');
-      if (world) world.style.filter = g > 0.01 ? `sepia(${(0.96 * g).toFixed(2)}) hue-rotate(${(-9 * g).toFixed(1)}deg) saturate(${(1 + 0.12 * g).toFixed(2)}) brightness(${(1 - 0.38 * g).toFixed(2)}) contrast(${(1 + 0.1 * g).toFixed(2)})` : '';
+      const dusk = at.away.o;
+      if (world)
+        world.style.filter =
+          g > 0.01
+            ? `sepia(${(0.96 * g).toFixed(2)}) hue-rotate(${(-9 * g).toFixed(1)}deg) saturate(${(1 + 0.12 * g).toFixed(2)}) brightness(${(1 - 0.38 * g).toFixed(2)}) contrast(${(1 + 0.1 * g).toFixed(2)})`
+            : dusk > 0.01
+              ? `saturate(${(1 - 0.62 * dusk).toFixed(2)}) brightness(${(1 - 0.14 * dusk).toFixed(2)})`
+              : '';
       if (g > 0) air.run();
       else air.stop();
     };
@@ -221,6 +229,19 @@ function Flight() {
         {/* 4. Seasats: pictures with small labels hung at different depths; the lens glides past them. No plates. */}
         <section class="fx fx-away" data-stop="away" aria-labelledby="away-title" onFocusIn={bring(4.8)}>
           <div class="away-grade" />
+          <svg class="away-path" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="away-earth" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#e8d9c4" stop-opacity="0.1" />
+                <stop offset="0.3" stop-color="#bfae98" stop-opacity="0.5" />
+                <stop offset="1" stop-color="#2a2622" stop-opacity="0.92" />
+              </linearGradient>
+            </defs>
+            <path d="M495 0 C 488 90, 468 150, 436 215 C 392 300, 340 355, 292 400 L 708 400 C 660 355, 608 300, 564 215 C 532 150, 512 90, 505 0 Z" fill="url(#away-earth)" />
+            {[18, 40, 68, 104, 150, 208, 282].map((y, i) => (
+              <ellipse key={y} cx={500 + (i % 2 ? 1 : -1) * i * 3} cy={y} rx={4 + i * i * 2.1 + i * 4} ry={2 + i * 2.1} fill="#e9dcc6" opacity={0.08 + i * 0.018} />
+            ))}
+          </svg>
           <h2 id="away-title" class="away-title">
             While you were away
           </h2>

@@ -85,7 +85,6 @@ body:has(.page.world) { background: #0c2f66; }
 .world-below::before { content: none !important; }
 .world-below .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 0; }
 .world-below .note { font: 400 17px / 1.5 var(--text); }
-html body .world-below .on-table h2 { margin: 0 0 8px; font: 200 clamp(34px, 5vw, 84px) / 1 var(--text); letter-spacing: -0.055em; }
 
 /* the ledger and the questions: hairline rows with a number (Alef, Dogstudio, Obys) */
 .ledger { margin: 0 0 clamp(48px, 8vh, 96px); border-top: 1px solid rgba(255, 255, 255, 0.55); }

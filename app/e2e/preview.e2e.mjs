@@ -111,8 +111,10 @@ test('plant, wait for a cutting, graft from a founder, prune: every state on the
   // the journeys count it, and the garden says where your wood came from
   await page.goto(`${base}/journeys`);
   await page.locator('.varieties li').nth(8).waitFor();
-  assert.match(await page.locator('.varieties li').nth(7).innerText(), /Coral founder[\s\S]*On 1 tree and 1 grafted limb\./);
-  assert.equal((await page.locator('.varieties li').nth(8).innerText()).trim(), 'Test tree', 'wood that has not travelled says nothing');
+  assert.match(await page.locator('.varieties li').nth(7).innerText(), /Coral founder[\s\S]*On 1 tree and 1 grafted limb\./i);
+  const untravelled = await page.locator('.varieties li').nth(8).innerText();
+  assert.match(untravelled, /^Test tree/);
+  assert.doesNotMatch(untravelled, /\bon \d/i, 'wood that has not travelled says nothing about where it went');
   await page.goto(`${base}/garden`);
   await page.locator('.mine li').waitFor();
   assert.match(await page.locator('.mine li').innerText(), /Test tree[\s\S]*Generation \d of 7\.[\s\S]*Carries wood from Coral founder\./);
@@ -204,7 +206,7 @@ test('a gift between two growers: leave with a wish, accept by link, the table r
   await page.waitForURL(/\/cutting\/2$/);
   await page.goto(`${base}/garden?blockms=100`);
   await page.locator('#away').waitFor();
-  assert.match(await page.locator('.band').filter({ has: page.locator('#away') }).innerText(), /While you were away[\s\S]*accepted your cutting of Giver, with the wish “courage”/);
+  assert.match(await page.locator('.gd-away').innerText(), /While you were away[\s\S]*accepted your cutting of Giver, with the wish “courage”/);
   assert.match(await page.locator('.mine li').first().innerText(), /One tree has grown from it as cuttings/);
 
   // the table rule: B has taken its one, so the second cutting stays closed to B until one of B's is accepted
@@ -353,13 +355,13 @@ test('wide: the header opens the menu of covers, which marks the page you are on
   await page.close();
 });
 
-test('phone: "More" opens the menu as a modal, holds the focus; Escape, the close button and Back give it back', async () => {
+test('phone: "Menu" opens the menu as a modal, holds the focus; Escape, the close button and Back give it back', async () => {
   const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
   const page = await ctx.newPage();
   const log = watch(page);
   await page.goto(`${base}/about`);
   await page.waitForSelector('html[data-ready]');
-  const opener = page.getByRole('button', { name: 'More', exact: true });
+  const opener = page.getByRole('button', { name: 'Menu', exact: true });
   const focused = () => page.evaluate(() => ({ inside: !!document.activeElement.closest('dialog.mn'), body: document.activeElement === document.body, opener: document.activeElement.classList.contains('menu-open') }));
 
   await opener.focus();
@@ -488,20 +490,19 @@ test('the story keeps its record: a planting shows as an act, and the tree is th
   await page.close();
 });
 
-test('phone: the tabs lead to the working screens, a tree can be picked at once, and Back ends the picking', async () => {
+test('phone: the menu leads to the orchard, a tree can be picked at once, and Back ends the picking', async () => {
   const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
   const page = await ctx.newPage();
   const log = watch(page);
   await page.goto(`${base}/about?flat=1`);
   await page.waitForSelector('html[data-ready]');
-  const tabs = page.getByRole('navigation', { name: 'Sections' });
-  assert.deepEqual(await tabs.locator('a, button').allInnerTexts(), ['Orchard', 'Plant', 'Garden', 'Story', 'More']);
-  await tabs.getByRole('link', { name: 'Orchard' }).click();
+  // no bar is fixed to the foot of a phone: the header's menu is the way round
+  assert.equal(await page.getByRole('navigation', { name: 'Sections' }).count(), 0);
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Menu' }).getByRole('link', { name: 'Orchard', exact: true }).click();
   await page.locator('.plot').first().waitFor();
-  assert.equal(await tabs.locator('[aria-current="page"]').innerText(), 'Orchard');
   const first = await page.locator('.plot').first().boundingBox();
-  const bar = await tabs.boundingBox();
-  assert.ok(first.y + first.height <= bar.y, `the first tree is wholly in sight: it ends at ${first.y + first.height}, the tabs start at ${bar.y}`);
+  assert.ok(first.y + first.height <= 812, `the first tree is wholly in sight: it ends at ${first.y + first.height}`);
 
   await page.locator('.plot a').first().click();
   await page.waitForURL(/\/tree\/8$/);

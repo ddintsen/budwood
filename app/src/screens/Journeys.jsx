@@ -1,13 +1,16 @@
-// Every variety in the orchard that a person can follow: the founders first, then the visitor's own trees.
+// Journeys, copied from Fluid Glass's project index (Exo Ape): a small label top left, one large sentence top right with
+// a square dark button, then hairline rows: the name, its facts in small rounded boxes, an arrow at the end.
 import { chain } from '../boot.js';
 import { useAsync } from '../store.js';
 import { useBlock } from '../clock.js';
 import { LIMITS } from '../chain/sim.js';
+import { BLOSSOMS, HABITS } from '../rules.js';
 import { growTree } from '../trees.js';
-import { useTitle } from './common.jsx';
+import { Link } from '../router.jsx';
+import { useInk, useTitle } from './common.jsx';
 import { Drawing, Plate } from './parts.jsx';
-import { Card, Cards, Cover } from './world.jsx';
 import { woodWords } from './cuttings.jsx';
+import { Icon } from '../ui.jsx';
 
 const FOUNDERS = 8;
 const RECENT = 3; // pages of the newest trees searched for seedlings
@@ -15,41 +18,31 @@ const RECENT = 3; // pages of the newest trees searched for seedlings
 /** Said only of wood that has travelled. */
 const spread = (v) => (v.trees === 1 && v.limbs === 0 ? '' : `On ${woodWords(v)}.`);
 
-const KNOTS = 12; // as many as one length of twine shows
-
-/** How far this wood has got: a knot for the tree it started on and one for every tree and limb that carries it since. */
-function Twine({ stats }) {
-  const knots = Math.min(stats.trees + stats.limbs, KNOTS);
-  const at = (i) => i / (KNOTS - 1);
+function Row({ tree, stats, height }) {
+  const travelled = spread(stats);
   return (
-    <span class="twine" aria-hidden="true" style={{ '--reach': at(knots - 1) }}>
-      {Array.from({ length: knots }, (_, i) => (
-        <i key={i} style={{ '--at': at(i) }} />
-      ))}
-    </span>
-  );
-}
-
-function Variety({ tree, stats, height }) {
-  return (
-    <Card
-      to={`/variety/${tree.id}`}
-      label={tree.name}
-      name={tree.name}
-      meta={
-        <>
-          <Twine stats={stats} />
-          {spread(stats)}
-        </>
-      }
-    >
-      {tree.founder ? <Plate id={`founder-${tree.id}`} /> : <Drawing class="tile flat" grown={growTree(tree, height).grown} />}
-    </Card>
+    <li>
+      <Link href={`/variety/${tree.id}`} aria-label={tree.name}>
+        <span class="jn-name">{tree.name}</span>
+        <span class="jn-tags">
+          <span>{BLOSSOMS[tree.blossom]} blossom</span>
+          <span>{HABITS[tree.habit].name}</span>
+          {travelled && <span class="jn-far">{travelled}</span>}
+        </span>
+        <span class="jn-arrow" aria-hidden="true">
+          <Icon name="turn" />
+        </span>
+        <span class="jn-peek" aria-hidden="true">
+          {tree.founder ? <Plate id={`founder-${tree.id}`} /> : <Drawing class="jn-drawing" grown={growTree(tree, height).grown} />}
+        </span>
+      </Link>
+    </li>
   );
 }
 
 export function Journeys() {
   useTitle('Journeys');
+  useInk();
   const height = useBlock();
   // every variety starts on a tree that was not cut from another: the founders, then the newest seedlings
   const read = useAsync(async () => {
@@ -66,28 +59,32 @@ export function Journeys() {
   }, []);
 
   return (
-    <main id="main" class="page world journeys" tabIndex={-1}>
-      <Cover plate="journeys" title="Where each variety went." lead="A variety keeps its name wherever its wood grows." />
-      {read.status === 'ok' && (
-        <Cards label="Varieties" kind="varieties">
-          {read.data.map(({ tree, stats }) => (
-            <Variety key={tree.id} tree={tree} stats={stats} height={height} />
-          ))}
-        </Cards>
-      )}
-      <div class="world-below">
-        {read.status === 'loading' && <p class="note">Reading the varieties.</p>}
-        {read.status === 'error' && (
-          <div class="note" role="alert">
-            <p>{read.error?.message || 'The node did not answer.'}</p>
-            <div class="actions">
-              <button class="button primary" type="button" onClick={read.retry}>
-                Try again
-              </button>
-            </div>
-          </div>
-        )}
+    <main id="main" class="jn" tabIndex={-1}>
+      <div class="jn-head">
+        <p class="jn-label">Varieties</p>
+        <div>
+          <h1>Each variety keeps its name wherever its wood goes.</h1>
+          <Link class="jn-go" href="/orchard">
+            See the orchard
+          </Link>
+        </div>
       </div>
+      {read.status === 'ok' && (
+        <ul class="jn-rows varieties" aria-label="Varieties">
+          {read.data.map(({ tree, stats }) => (
+            <Row key={tree.id} tree={tree} stats={stats} height={height} />
+          ))}
+        </ul>
+      )}
+      {read.status === 'loading' && <p class="jn-note">Reading the varieties.</p>}
+      {read.status === 'error' && (
+        <div class="jn-note" role="alert">
+          <p>{read.error?.message || 'The node did not answer.'}</p>
+          <button class="jn-go" type="button" onClick={read.retry}>
+            Try again
+          </button>
+        </div>
+      )}
     </main>
   );
 }
