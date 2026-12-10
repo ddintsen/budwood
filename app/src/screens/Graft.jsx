@@ -41,7 +41,7 @@ export function GraftPage({ query }) {
 
   if (!donorId || !branch) {
     return (
-      <Empty word="NO CUTTING" title="Choose a cutting first" line="A graft starts from a branch on another tree. Open a tree and take a cutting from it.">
+      <Empty title="Choose a cutting first" line="A graft starts from a branch on another tree. Open a tree and take a cutting from it.">
         <Link class="button primary" href="/orchard">
           See the orchard
         </Link>
@@ -60,7 +60,7 @@ export function GraftPage({ query }) {
       ? { word: 'CONNECT', title: 'Connect to choose your tree', line: `${cutting} is waiting for your tree.`, action: <button class="button primary" type="button" onClick={connect}>Connect to continue</button> }
       : { word: 'NO TREE', title: 'You have no tree yet', line: `${cutting} needs a tree of yours. A new one takes a graft after about half a minute.`, action: <Link class="button primary" href="/plant">Plant your tree</Link> };
     return (
-      <Empty word={why.word} title={why.title} line={why.line}>
+      <Empty title={why.title} line={why.line}>
         {why.action}
       </Empty>
     );

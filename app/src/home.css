@@ -65,8 +65,8 @@ body:has(.fx-hero) .bw-line { visibility: hidden; }
 .start { position: absolute; top: 61%; left: 50%; width: max-content; translate: -50% 0; font: 400 clamp(18px, 1.4vw, 21px) / 1 var(--serif); text-shadow: 0 1px 2px #02141c, 0 0 6px #02141c, 0 0 18px rgba(2, 20, 28, 0.9); animation: start-breathe 2.8s ease-in-out infinite; }
 @keyframes start-breathe { 50% { transform: translateY(6px); } }
 @media (max-width: 699px) {
-  .fx-hero h1 { top: calc(47% - 15.5vw - 30px); font-size: 20px; }
-  .hero-name { font-size: 31.5vw; }
+  .fx-hero h1 { top: calc(47% - 13.5vw - 30px); font-size: 20px; }
+  .hero-name { font-size: 27vw; }
   .start { top: calc(47% + 15.5vw + 14px); }
 }
 

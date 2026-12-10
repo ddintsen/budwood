@@ -206,9 +206,6 @@ export function TreePage({ id, query }) {
           with a small line over it; the story follows on a soft ground */}
       <main id="main" class="tr" data-picking={leaving || taking ? '' : undefined} data-asking={asking ? '' : undefined} data-blossom={t.blossom} tabIndex={-1}>
         <div class="tr-hero">
-          <p class="tr-script" aria-hidden="true">
-            {cap(blossom)}
-          </p>
           <div class="tr-title">
             <p class="tr-data" data-clear>
               Generation {age} of {MAX_AGE}
@@ -357,7 +354,7 @@ export function TreePage({ id, query }) {
 export function NoTree({ id }) {
   useTitle('No such tree');
   return (
-    <Empty word="NO TREE" title={`There is no tree ${id}`} line="The orchard has no tree with that number.">
+    <Empty title={`There is no tree ${id}`} line="The orchard has no tree with that number.">
       <Link class="button primary" href="/orchard">
         See the orchard
       </Link>

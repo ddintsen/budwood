@@ -54,19 +54,13 @@ export function useInkOver(selector) {
 }
 
 /**
- * A screen with nothing to show: the fact of it runs huge across the orchard, then the plain words and the way on.
+ * A screen with nothing to show: the orchard, then the plain words and the way on.
  */
-export function Empty({ word, title, line, children }) {
+export function Empty({ title, line, children }) {
   useInk();
-  const run = `${word} // `.repeat(4);
   return (
     <main id="main" class="em" tabIndex={-1}>
-      <div class="em-stage" aria-hidden="true">
-        <p class="em-word">
-          <span>{run}</span>
-          <span>{run}</span>
-        </p>
-      </div>
+      <div class="em-stage" aria-hidden="true" />
       <h1>{title}</h1>
       <p class="em-line">{line}</p>
       <div class="actions">{children}</div>
@@ -100,7 +94,7 @@ export function Reading({ what }) {
 export function ReadFailed({ error, retry, title = 'The orchard did not load' }) {
   useTitle(title);
   return (
-    <Empty word="NO ANSWER" title={title} line={error?.message || 'The node did not answer.'}>
+    <Empty title={title} line={error?.message || 'The node did not answer.'}>
       <button class="button primary" type="button" onClick={retry}>
         Try again
       </button>
