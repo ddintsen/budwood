@@ -12,7 +12,7 @@
 | Tests | 81 Gno tests pass (12 growth, 69 orchard); `gno test -v .` in each package |
 | On chain, 10 December 2026 | 8 founder trees, and [tree 9](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/9), planted through the live site from the author's own wallet at block 1,760,652; nothing from a stranger yet |
 
-Built for the [Gnome Tavern hackathon](https://dorahacks.io/hackathon/gnome-tavern/detail) on DoraHacks.
+Built for the [Gnome Tavern hackathon](https://dorahacks.io/hackathon/gnome-tavern/detail) on DoraHacks. The entry: [dorahacks.io/build/53997](https://dorahacks.io/build/53997).
 
 ## Where it stands
 
