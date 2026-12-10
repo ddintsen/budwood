@@ -277,7 +277,7 @@ In the blue hour, words are `cream`, supporting text is `mist`, the ground runs 
 
 ## Typography
 
-Bricolage Grotesque (SIL OFL 1.1, optical size axis) for headlines, section titles, tree and variety names. Hanken Grotesk (SIL OFL 1.1) for reading and controls, with tabular figures for block heights. Licences: `docs/design/assets/fonts.md`. Sentence case everywhere. Tracking -0.025em from 48 px up, -0.01em below. Under 700 px wide the `-phone` sizes apply. The first screen of home scales `hero` with the window. Reading measure 60 to 68 characters.
+Instrument Serif (SIL OFL 1.1, regular and italic only, so nothing is ever bolded) for the big words, headlines and section titles, set light and tight; Hanken Grotesk (SIL OFL 1.1) for reading and controls, with tabular figures for block heights; Geist Mono (SIL OFL 1.1) for the chain's numbers. Bricolage Grotesque remains only in the wordmark outlines. Licences: `docs/design/assets/fonts.md`. Sentence case everywhere. Tracking -0.025em from 48 px up, -0.01em below. Under 700 px wide the `-phone` sizes apply. The first screen of home scales `hero` with the window. Reading measure 60 to 68 characters.
 
 ## Layout
 

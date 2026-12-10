@@ -1,7 +1,8 @@
 // Pictures rendered from the story's own scene, keeper and trees and all:
 //   node scripts/pictures.mjs stills   the screens a browser without 3D shows: src/assets/stills/
+//   node scripts/pictures.mjs night    the footer's night orchard, wide and tall: src/assets/nursery/
 //   node scripts/pictures.mjs launch   the two launch pictures: docs/launch/
-//   node scripts/pictures.mjs          both
+//   node scripts/pictures.mjs          stills and launch (not night, which is made from a settled page)
 // It builds the app first (into BUDWOOD_PICTURES_OUT, or the system's temporary folder) and asks for reduced motion,
 // so each picture is the same every time. Needs the installed Chrome with a GPU. After new stills, build again.
 import { mkdirSync, writeFileSync, statSync } from 'node:fs';
@@ -16,6 +17,7 @@ const out = process.env.BUDWOOD_PICTURES_OUT ?? join(tmpdir(), 'budwood-pictures
 const PORT = 4618;
 const STILLS = fileURLToPath(new URL('../src/assets/stills/', import.meta.url));
 const LAUNCH = fileURLToPath(new URL('../../docs/launch/', import.meta.url));
+const NURSERY = fileURLToPath(new URL('../src/assets/nursery/', import.meta.url));
 const BARE = 'header, .skip, .foot, .story > :not(.story-stage), .story-twine { visibility: hidden !important; }';
 
 if (!process.env.SKIP_BUILD) build(out);
@@ -83,6 +85,42 @@ async function stills() {
   await press.close();
 }
 
+// ---- the footer's night orchard: the live scene of the page's end, still (reduced motion), without the words on it
+async function night() {
+  const press = await browser.newPage();
+  for (const [kind, viewport, scale, size] of [['tall', { width: 375, height: 812 }, 1.5, null], ['wide', { width: 1600, height: 900 }, 1, null]]) {
+    const context = await browser.newContext({ viewport, deviceScaleFactor: scale, reducedMotion: 'reduce', isMobile: viewport.width < 700, hasTouch: viewport.width < 700 });
+    const page = await context.newPage();
+    page.on('pageerror', (e) => problems.push(e.message));
+    page.on('console', (m) => m.type() === 'error' && problems.push(m.text()));
+    await page.goto(`http://127.0.0.1:${PORT}/garden`, { waitUntil: 'networkidle' });
+    await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    await page.waitForSelector('.night.live', { timeout: 60000 });
+    await page.waitForTimeout(9000);
+    await page.addStyleTag({ content: '.fg > :not(.night), .bw-head, .tabbar, .night::after { visibility: hidden !important; } .night-still { display: none !important; }' });
+    await page.waitForTimeout(300);
+    const box = await page.locator('.night').boundingBox();
+    const whole = await page.screenshot();
+    if (process.env.DEBUG_NIGHT) writeFileSync(join(out, `night-${kind}-whole.png`), whole);
+    const png = await page.screenshot({ clip: { x: Math.round(box.x), y: Math.round(box.y), width: Math.round(box.width), height: Math.round(box.height) } });
+    if (process.env.DEBUG_NIGHT) console.log(kind, JSON.stringify(box), png.length);
+    const url = await press.evaluate(async (data) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${data}`;
+      await img.decode();
+      const c = document.createElement('canvas');
+      c.width = img.width;
+      c.height = img.height;
+      c.getContext('2d').drawImage(img, 0, 0);
+      return c.toDataURL('image/webp', 0.8);
+    }, png.toString('base64'));
+    writeFileSync(`${NURSERY}night-${kind}.webp`, Buffer.from(url.split(',')[1], 'base64'));
+    console.log(`night-${kind}.webp ${(statSync(`${NURSERY}night-${kind}.webp`).size / 1024).toFixed(0)} KB`);
+    await context.close();
+  }
+  await press.close();
+}
+
 // ---- the launch pictures: the keeper tying a tag beside the young tree, the wordmark and two lines
 const SHOOT = [19, -1];
 const LAUNCHES = [
@@ -140,8 +178,11 @@ async function launch() {
 }
 
 try {
-  if (what !== 'launch') await stills();
-  if (what !== 'stills') await launch();
+  if (what === 'night') await night();
+  else {
+    if (what !== 'launch') await stills();
+    if (what !== 'stills') await launch();
+  }
 } finally {
   await browser.close();
   server.close();

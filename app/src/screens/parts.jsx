@@ -47,16 +47,6 @@ export function stillOf(tree, age) {
   return String(tree.seed) === String(t.seed) && tree.habit === t.habit && tree.blossom === t.blossom && tree.leaf === t.leaf ? `founder-${tree.id}` : null;
 }
 
-/** A picture of a tree with the line that says which tree it is. */
-export function Figure({ id, caption }) {
-  return (
-    <figure>
-      <Plate id={id} />
-      {caption !== false && <figcaption>{caption ?? PLATES[id].caption}</figcaption>}
-    </figure>
-  );
-}
-
 /** The headline in three steps: the opening words, the middle two, and the last word on its own. */
 const steps = (title) => {
   const w = title.split(' ');
@@ -137,10 +127,11 @@ export function Hero({ plate, title, lead, list = false, note, children }) {
 }
 
 /** A title that opens its words on tap. */
-export function More({ id, title, children }) {
+export function More({ id, title, n, children }) {
   return (
     <details class="more-of">
       <summary>
+        {n != null && <b class="more-n" aria-hidden="true">{String(n).padStart(2, '0')}</b>}
         <h2 id={id}>{title}</h2>
       </summary>
       <div>{children}</div>

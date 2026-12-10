@@ -41,7 +41,7 @@ export function early() {
           }),
         ];
         const probe = asset('assets/r7/probe.bin');
-        const fonts = files.filter((f) => f.type === 'asset' && /(bricolage-grotesque-latin-standard|hanken-grotesk-latin-wght)-normal-[\w-]+\.woff2$/.test(f.fileName)).map(url);
+        const fonts = files.filter((f) => f.type === 'asset' && /(instrument-serif-latin-400|hanken-grotesk-latin-wght|geist-mono-latin-wght)-(normal|italic)(-[\w-]+)?\.woff2$/.test(f.fileName)).map(url);
         const still = (kind) => asset(`assets/stills/poster-${kind}.webp`);
         const data = { wide: still('wide'), tall: still('tall'), phone: still('phone'), code, full: art(false), small: art(true), probe };
 

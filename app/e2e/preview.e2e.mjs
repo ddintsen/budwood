@@ -31,15 +31,28 @@ async function fresh(path) {
   return { page, log };
 }
 
-test('the home page tells the truth about itself and has the strip', async () => {
+test('the home page tells the truth about itself in its footer', async () => {
   const { page, log } = await fresh('/');
   assert.match(await page.locator('h1').innerText(), /Leave something\s+that keeps\s+growing\./);
-  const foot = (await page.locator('.strip').innerText()).replace(/\s+/g, ' ');
+  const foot = (await page.locator('footer').innerText()).replace(/\s+/g, ' ');
   assert.match(foot, /Gnome Tavern hackathon entry on DoraHacks/);
-  assert.match(foot, /Preview: computed in this browser, not on a chain\. This tree is a sample\./);
-  assert.equal(await page.locator('footer p:visible').count(), 0, 'said once: the footer does not repeat the foot of the first screen');
+  assert.match(foot, /Preview build: computed in this browser, not on a chain\./);
   assert.doesNotMatch(await page.locator('body').innerText(), /on chain/i);
-  assert.equal(await page.locator('.tag').count(), 1);
+  assert.deepEqual(log, []);
+  await page.close();
+});
+
+test('the home page is one flight: five stops, five marks on the rail, the eight wishes as focusable dots', async () => {
+  const { page, log } = await fresh('/');
+  assert.equal(await page.locator('.fly .fx').count(), 5);
+  assert.equal(await page.locator('.fly h2').count(), 4, 'the clouds, the gate, the pictures, the sentence');
+  assert.equal(await page.locator('nav.rail a').count(), 5);
+  assert.equal(await page.locator('.whyte-dots li').count(), 8);
+  assert.equal(await page.locator('.whyte-dots li[tabindex="0"]').count(), 8, 'each wish can be reached by keyboard and by tap');
+  assert.equal(await page.locator('a.frame[href^="/how"]').count(), 4, 'every picture leads to its words');
+  // a keyboard that reaches a link further along the flight is carried there
+  await page.locator('.say-go').focus();
+  await page.waitForFunction(() => Number(getComputedStyle(document.querySelector('.fx-say')).opacity) > 0.9, null, { timeout: 5000 });
   assert.deepEqual(log, []);
   await page.close();
 });
@@ -215,7 +228,7 @@ test('the header connects the wallet and shows what is connected', async () => {
   assert.match(await sheet(page).innerText(), /Preview grower A\. A stand-in, not a real address/);
   await page.keyboard.press('Escape');
   assert.equal(await sheet(page).count(), 0);
-  assert.match(await page.locator('header .button').innerText(), /Preview grower A/);
+  assert.match(await page.locator('header [data-wallet]').innerText(), /Preview grower A/);
   await page.close();
 });
 
@@ -324,20 +337,19 @@ for (const world of ['3d', 'flat']) {
   }
 }
 
-test('wide: the header names the pages and marks the one you are on', async () => {
-  const { page } = await fresh('/how');
-  assert.deepEqual(await page.locator('header .pages > a').allInnerTexts(), ['Story', 'Orchard', 'Garden']);
-  const more = page.locator('header .more-open');
-  await more.click();
-  await page.locator('header .more-list').getByRole('link', { name: 'Questions' }).waitFor();
-  assert.deepEqual(await page.locator('header .more-list a').allInnerTexts(), ['Journeys', 'How it works', 'About', 'Proof', 'Questions']);
-  assert.equal(await page.locator('header .pages a[aria-current="page"]').innerText(), 'How it works');
-  assert.equal(await page.locator('.menu-open:visible').count(), 0, 'neither the menu button nor the tab bar on a wide screen');
-  await page.locator('header .pages').getByRole('link', { name: 'Proof' }).click();
+test('wide: the header opens the menu of covers, which marks the page you are on and leads to the others', async () => {
+  const { page, log } = await fresh('/how');
+  await page.locator('header .menu-open').click();
+  const menu = page.getByRole('dialog', { name: 'Menu' });
+  await menu.waitFor();
+  assert.deepEqual(await menu.locator('nav a').evaluateAll((list) => list.map((a) => a.getAttribute('aria-label'))), ['Orchard', 'Plant', 'My garden', 'Story', 'Journeys', 'How it works', 'About', 'Proof', 'Questions']);
+  assert.equal(await menu.locator('nav a[aria-current="page"]').getAttribute('aria-label'), 'How it works');
+  await menu.getByRole('link', { name: 'Proof', exact: true }).click();
   await page.waitForURL(/\/proof$/);
-  await more.click();
-  await page.locator('header .more-list').getByRole('link', { name: 'Proof' }).waitFor();
-  assert.equal(await page.locator('header .pages a[aria-current="page"]').innerText(), 'Proof');
+  await menu.waitFor({ state: 'hidden' });
+  await page.locator('header .menu-open').click();
+  assert.equal(await menu.locator('nav a[aria-current="page"]').getAttribute('aria-label'), 'Proof');
+  assert.deepEqual(log, []);
   await page.close();
 });
 
@@ -347,22 +359,21 @@ test('phone: "More" opens the menu as a modal, holds the focus; Escape, the clos
   const log = watch(page);
   await page.goto(`${base}/about`);
   await page.waitForSelector('html[data-ready]');
-  assert.equal(await page.locator('header .pages').isVisible(), false);
   const opener = page.getByRole('button', { name: 'More', exact: true });
-  const focused = () => page.evaluate(() => ({ inside: !!document.activeElement.closest('dialog.menu'), body: document.activeElement === document.body, opener: document.activeElement.classList.contains('menu-open') }));
+  const focused = () => page.evaluate(() => ({ inside: !!document.activeElement.closest('dialog.mn'), body: document.activeElement === document.body, opener: document.activeElement.classList.contains('menu-open') }));
 
   await opener.focus();
   await page.keyboard.press('Enter');
   const menu = page.getByRole('dialog', { name: 'Menu' });
   await menu.waitFor();
-  assert.equal(await page.evaluate(() => document.querySelector('dialog.menu').matches(':modal')), true, 'the page behind is inert');
+  assert.equal(await page.evaluate(() => document.querySelector('dialog.mn').matches(':modal')), true, 'the page behind is inert');
   assert.equal((await focused()).inside, true, 'focus goes in');
   for (let i = 0; i < 14; i++) {
     await page.keyboard.press('Tab');
     const f = await focused();
     assert.ok(f.inside || f.body, 'focus never reaches the page behind');
   }
-  assert.equal(await menu.locator('nav a[aria-current="page"]').innerText(), 'About');
+  assert.equal(await menu.locator('nav a[aria-current="page"]').getAttribute('aria-label'), 'About');
   const small = await menu.locator('a:visible, button:visible').evaluateAll((list) => list.filter((e) => e.getBoundingClientRect().height < 44).map((e) => e.textContent));
   assert.deepEqual(small, []);
   await page.keyboard.press('Escape');
@@ -376,6 +387,7 @@ test('phone: "More" opens the menu as a modal, holds the focus; Escape, the clos
 
   // the phone's Back closes the menu and stays on the page
   await opener.click();
+  await page.waitForFunction(() => history.state?.over === true);
   await page.goBack();
   await menu.waitFor({ state: 'hidden' });
   assert.match(page.url(), /\/about$/);
@@ -466,6 +478,7 @@ test('the story keeps its record: a planting shows as an act, and the tree is th
   await sheet(page).getByRole('button', { name: 'Approve' }).click();
   await sheet(page).getByText('Done', { exact: true }).waitFor();
   await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !history.state?.over); // the sheet's own step back has arrived
   await page.goto(`${base}/story?blockms=120&flat=1`);
   await page.waitForSelector('html[data-ready]');
   await page.locator('.ch-night .acts li').first().waitFor();
@@ -479,7 +492,7 @@ test('phone: the tabs lead to the working screens, a tree can be picked at once,
   const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
   const page = await ctx.newPage();
   const log = watch(page);
-  await page.goto(`${base}/?flat=1`);
+  await page.goto(`${base}/about?flat=1`);
   await page.waitForSelector('html[data-ready]');
   const tabs = page.getByRole('navigation', { name: 'Sections' });
   assert.deepEqual(await tabs.locator('a, button').allInnerTexts(), ['Orchard', 'Plant', 'Garden', 'Story', 'More']);

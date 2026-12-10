@@ -34,6 +34,41 @@ export const LOOK = {
   lens: { farBlur: 0.42, nearBlur: 1.5 }, // blur radius in pixels of the layer, per pass, at 900 px of height
 };
 
+/**
+ * The first screen by day: a clear bright sky, saturated greens, a warm high sun (after the
+ * bright look of the EverSwap reference). Every other page and the night keep the blue hour above.
+ */
+export const LOOK_DAY = {
+  ...LOOK,
+  rim: { az: 134, el: 26, colour: '#fff0cf', intensity: 3.4, shadowRadius: 4 },
+  key: { ...LOOK.key, intensity: 90 },
+  lamp: { colour: '#ffc27a', range: 5, intensity: 1.2 },
+  fill: { sky: '#a6d2f6', ground: '#5f8f3c', intensity: 1.7 },
+  probe: 1,
+  sky: {
+    type: ['#cfeaf8', '#9ed0f4', '#62adf0', '#2f88e2', '#1d68cf'],
+    tree: ['#fff3d2', '#d6ecf9', '#9ed0f4', '#5aa6ee', '#2a7bd8'],
+    zenith: '#1759bd',
+    below: '#8cc0e0',
+    glow: '#ffe3ae',
+    glowAz: 11,
+    lift: 1.1,
+    cloudLit: '#ffffff',
+    cloudShade: '#a9cdee',
+    cloud: 1,
+  },
+  air: { colour: '#b5d8f4', sun: '#ffe9bd', start: 1.06, rate: 0.0072, keep: 0.4 },
+  ground: { deep: '#2b4d20', mid: '#4d8236', light: '#86b852', soil: '#6a5238', pool: '#f2dca0', hot: '#fff0c8', air: '#b5d8f4', airSun: '#ffe9b8', sheen: '#cfe58f', mist: '#c4e3f6' },
+  grass: { base: '#2f7028', tip: '#92d04a', warm: '#e9d66c' },
+  hills: { near: ['#2f7d40', '#66b450'], far: ['#6fb3c8', '#a3d4e4'] },
+  leaf: { lit: '#aedc3c', shade: '#2f7a3a' },
+  grade: { exposure: 1.2, contrast: 1.06, saturation: 1.22, shadows: [-0.004, 0.006, 0.022], highs: [0.02, 0.012, -0.01], floor: '#1b3a52', vignette: 0.18, grain: 0.03 },
+  light: { bloom: 0.26, threshold: 0.95, knee: 0.4, shafts: 0, shaftColour: '#ffd9a0' },
+};
+
+/** Which look each kind of engine draws: the first screen by day, everything else at blue hour. */
+export const LOOKS = { day: LOOK_DAY, main: LOOK_DAY }; // every page of the site is lit by the day; the story alone keeps the evening it tells of ('dusk')
+
 export const QUALITY = {
   wide: { dpr: 1.75, samples: 4, farScale: 0.5, farSamples: 4, shadow: 2048, keyShadow: 1024, grass: 28000, litter: 900, drift: 54, bloomLevels: 5, near: true, farBlur: true },
   phone: { dpr: 1.5, samples: 4, farScale: 0.5, farSamples: 0, shadow: 1024, keyShadow: 0, grass: 9000, litter: 350, drift: 22, bloomLevels: 3, near: false, farBlur: true },
@@ -44,8 +79,8 @@ export const QUALITY = {
  * centre), and where the things of the page hang, in pixels of the design frame. The trunk stands at the origin.
  */
 export const STAGE = {
-  wide: { W: 1440, H: 900, px: 720, py: 606, f: 450 / Math.tan((15 * Math.PI) / 180), distance: 32.6, eye: 2.44, crownTop: 208, tag: { x: 928, y: 506 }, cord: { x: 596, y: 740, w: 248 }, limit: 40 },
-  phone: { W: 375, H: 812, px: 188, py: 500, f: 406 / Math.tan((18 * Math.PI) / 180), distance: 33.8, eye: 2.44, crownTop: 215, tag: { x: 216, y: 512 }, cord: { x: 120, y: 602, w: 112 }, limit: 40 },
+  wide: { W: 1440, H: 900, px: 720, py: 606, f: 450 / Math.tan((15 * Math.PI) / 180), distance: 32.6, eye: 2.44, crownTop: 208, tag: { x: 928, y: 506 }, cord: { x: 596, y: 740, w: 248 }, title: { x: 720, y: 452, w: 1180 }, limit: 40 },
+  phone: { W: 375, H: 812, px: 188, py: 500, f: 406 / Math.tan((18 * Math.PI) / 180), distance: 33.8, eye: 2.44, crownTop: 215, tag: { x: 216, y: 512 }, cord: { x: 120, y: 602, w: 112 }, title: { x: 188, y: 418, w: 440 }, limit: 40 },
 };
 
 const toLinear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);

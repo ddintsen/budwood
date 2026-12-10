@@ -1,0 +1,122 @@
+/* ---- the modern layer: one display serif, one grotesk for reading, one mono for the chain's numbers.
+   It sits after styles.css and wins where it speaks. Display = Instrument Serif (regular and italic only, so nothing is
+   ever bolded), text = Hanken Grotesk, readouts and small labels = Geist Mono. ---- */
+:root {
+  --display: 'Instrument Serif', 'Iowan Old Style', 'Times New Roman', serif;
+  --mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+html { font-synthesis: none; }
+h1, h2, h3, dt { font-weight: 400; }
+
+/* ---- first screen, copied from the EverSwap hero (Lusion 2026, docs/design/REFERENCES.md R31): logo left, one line of
+   tagline in the middle of the top edge, a pill at the right; the name set huge in the sky with the landscape standing
+   in front of it; "Scroll to start" small under it; five diamonds down the left edge. The scene is a clear bright day. ---- */
+
+@media (min-width: 700px) and (orientation: landscape) {
+
+  /* Quantum Wallet's headline: two lines set left, the last pushed right, white, low in the frame */
+
+  html.gl body .turn .word { color: #fff; text-shadow: 0 1px 8px rgba(0, 50, 120, 0.55); }
+}
+
+/* five diamonds down the left edge, one for each stop of the page (EverSwap's own pagination) */
+
+/* ---- the journey: the scene stays, the lens flies, a chapter at a time (EverSwap: a few big light-serif words, a small
+   kicker, a diamond, one sentence at the foot, the diamonds on the left edge saying where you are). One screen of
+   scrolling for each chapter; the words rise out of a blur and leave upward. ---- */
+
+/* without the scene, or with reduced motion: chapters one under another, on paper */
+.journey:not([data-pinned]) { display: block; padding: clamp(72px, 9vw, 140px) var(--edge) 0; color: var(--ink); background: #f4e7c4; text-align: center; }
+
+/* the lens flies over bright blossom: a soft shade at the edges keeps the words readable, without a plate */
+
+/* ---- the old tree, breaking out of the page, with the wishes as dots on its branches (David Whyte's own way of marking a
+   place: a point, a small word; it opens when you come to it). On a phone the tree is wider than the screen and swipes. ---- */
+
+@keyframes beat { 50% { box-shadow: 0 0 0 9px rgba(165, 58, 84, 0.05); } }
+
+/* each chapter in the composition of a different reference */
+
+/* ---- every page opens the way the home page does (EverSwap): the bright scene, white words with a soft shade, glass and white
+   buttons, no dark band at the top or the foot ---- */
+
+html.gl .hero::after { background: linear-gradient(rgba(8, 40, 86, 0) 48%, rgba(8, 40, 86, 0.5) 100%), linear-gradient(90deg, rgba(8, 40, 86, 0.34) 0, rgba(8, 40, 86, 0) 56%); }
+html.gl .hero h1, html.gl .hero h1 span, html.gl .hero h1 span:last-child { color: #fff; font-weight: 400; font-stretch: 100%; letter-spacing: -0.018em; text-shadow: 0 2px 26px rgba(0, 40, 90, 0.36); }
+html.gl .hero h1 { font-family: var(--display); font-size: clamp(54px, 7.6vw, 128px); line-height: 0.94; }
+html.gl .hero h1 span:last-child { font-style: italic; }
+html.gl .hero-words .lead { color: #fff; font: italic 400 clamp(19px, 1.7vw, 26px) / 1.3 var(--display); text-shadow: 0 1px 14px rgba(0, 40, 90, 0.5); }
+html.gl .hero-next { color: #fff; text-shadow: 0 1px 10px rgba(0, 40, 90, 0.5); }
+html.gl .hero-next:hover, html.gl .hero-next:focus-visible { color: #fff; opacity: 0.8; }
+html.gl .hero .caption { color: #fff; text-shadow: 0 1px 10px rgba(0, 40, 90, 0.5); }
+html.gl .primary, html.gl .below .primary, html.gl .screen > .actions .primary { color: #0f3a78; background: #fff; }
+html.gl .primary:hover:not(:disabled), html.gl .below .primary:hover:not(:disabled) { background: #eaf3ff; }
+html.gl .secondary, html.gl .below .secondary, html.gl .screen > .actions .secondary { color: #fff; background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.5); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+html.gl .secondary:hover:not(:disabled), html.gl .below .secondary:hover:not(:disabled) { background: rgba(255, 255, 255, 0.34); }
+
+/* the phone's dock and foot line in the same glass */
+html.gl body .tabbar { background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.42); }
+html.gl body .tabbar > * { color: #fff; text-shadow: 0 1px 8px rgba(0, 40, 90, 0.4); }
+html.gl body .tabbar > [aria-current], html.gl body .tabbar > .here { color: #0f3a78; background: #fff; text-shadow: none; }
+@media (max-width: 699px), (orientation: portrait) {
+  html.gl body::after { background: linear-gradient(rgba(10, 52, 110, 0), rgba(10, 52, 110, 0.5) 70%); }
+  html.gl .hero::after { background: linear-gradient(rgba(8, 40, 86, 0.5), rgba(8, 40, 86, 0.18) 38%, rgba(8, 40, 86, 0) 56%), linear-gradient(rgba(8, 40, 86, 0) 60%, rgba(8, 40, 86, 0.5)); }
+  html.gl .hero h1, html.gl .hero .lead { text-shadow: 0 1px 3px rgba(0, 40, 90, 0.35), 0 2px 26px rgba(0, 40, 90, 0.55); }
+
+}
+
+/* ---- the logo is white wherever it stands on a picture (the graft too) ---- */
+
+/* ---- the menu: a pane of frosted glass over the page, the pages set large in the display serif (McAlpine, Dennis
+   Snellenberg), the one you are on in italic; it is drawn down from the top ---- */
+
+@starting-style { .menu[open] { clip-path: inset(0 0 100% 0); opacity: 0; } }
+
+@keyframes menu-link { from { opacity: 0; translate: 0 44px; filter: blur(8px); } }
+
+/* ---- the foot of the site: the name again, as wide as the screen and cut by the lower edge (rejouice, White Desert) ---- */
+
+.end-mark { position: absolute; right: 0; bottom: -0.17em; left: 0; z-index: 1; margin: 0; color: transparent; font: 400 27vw / 0.8 var(--display); letter-spacing: -0.04em; text-align: center; background: linear-gradient(rgba(255, 255, 255, 0.92) 8%, rgba(255, 255, 255, 0.04) 78%); -webkit-background-clip: text; background-clip: text; pointer-events: none; user-select: none; }
+
+/* ---- a band between two parts: the eight wishes in one line, sliding past ---- */
+
+@keyframes marquee { to { translate: -50% 0; } }
+
+/* the scene of the home page stays on the screen while the journey flies through it; what hung on the first screen fades as it leaves */
+
+.journey { position: relative; z-index: 1; }
+
+/* ---- the story: no plates behind words. Legibility comes from where the words stand (open sky, to the shots' composition),
+   from the grade, and from the type itself: a large serif that rises out of a mask word by word, a mono index with a
+   hairline that draws itself, and small copy that follows. References R34 (Lusion's scroll stories) and R35 (Obys). ---- */
+.rw { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.06em 0.05em 0.16em; margin: -0.06em -0.05em -0.16em; }
+.rw > i { display: inline-block; font-style: inherit; transform: translateY(112%); transition: transform 1100ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 70ms + 140ms); }
+[data-in] .rw > i { transform: none; }
+
+html body .story .chapter .words { width: min(48vw, 720px); }
+html body .story .chapter h1, html body .story .chapter h2:not(.ch-table h2) { max-width: 8em; font-size: clamp(52px, 7.6vw, 120px); font-weight: 400; font-stretch: 100%; line-height: 0.94; letter-spacing: -0.025em; text-wrap: balance; text-shadow: 0 2px 30px rgba(3, 14, 22, 0.5); }
+html body .story .ch-table h2 { margin-top: clamp(24px, 4vh, 40px); font: 400 clamp(22px, 2.2vw, 32px) / 1.1 var(--display); letter-spacing: -0.01em; }
+html body .story .chapter .lead { max-width: 21em; margin-top: clamp(20px, 3.4vh, 36px); font-size: 19px; line-height: 1.5; }
+html body .story .ch-table .lead { margin-top: var(--s3); }
+.story .chapter .words > :not(.ch-no):not(h1):not(h2) { opacity: 0; translate: 0 18px; transition: opacity 900ms ease-out 520ms, translate 1000ms cubic-bezier(0.16, 1, 0.3, 1) 520ms; }
+.story .chapter[data-in] .words > :not(.ch-no):not(h1):not(h2) { opacity: 1; translate: 0 0; }
+.story-end h2 { max-width: 9em; font-size: clamp(52px, 8vw, 128px); font-weight: 400; line-height: 0.94; text-wrap: balance; }
+.story-end .actions { opacity: 0; translate: 0 18px; transition: opacity 900ms ease-out 700ms, translate 1000ms cubic-bezier(0.16, 1, 0.3, 1) 700ms; }
+.story-end[data-in] .actions { opacity: 1; translate: 0 0; }
+@media (max-width: 699px), (orientation: portrait) {
+  html body .story .chapter .words { width: 100%; }
+  html body .story .chapter h1, html body .story .chapter h2:not(.ch-table h2) { max-width: 7em; font-size: clamp(46px, 15vw, 84px); }
+  html body .story .chapter .lead { font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rw > i, .story .chapter .words > *, .story .ch-table h2, .story-end .actions { transition: none; }
+}
+.story-stage::after { content: ''; position: absolute; inset: 0 0 auto; height: 150px; background: linear-gradient(rgba(4, 18, 28, 0.5), rgba(4, 18, 28, 0)); pointer-events: none; }
+
+/* ---- page to page: the new page is drawn up over the old one like a curtain (Lusion, Locomotive), the old one sinks and darkens;
+   the masthead stays where it is. Not with reduced motion (the router skips the transition then). ---- */
+::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; }
+::view-transition-old(root) { z-index: 1; animation: 720ms cubic-bezier(0.76, 0, 0.24, 1) both curtain-out; }
+::view-transition-new(root) { z-index: 2; animation: 720ms cubic-bezier(0.76, 0, 0.24, 1) both curtain-in; }
+@keyframes curtain-out { to { transform: translateY(-7vh) scale(0.985); filter: brightness(0.5); } }
+@keyframes curtain-in { from { clip-path: inset(100% 0 0 0 round 22px 22px 0 0); } to { clip-path: inset(0 0 0 0 round 0); } }
+::view-transition-group(masthead) { z-index: 3; }

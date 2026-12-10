@@ -51,58 +51,35 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <style>
-/* The first load (src/arrival.js): a sprig grows while the orchard is built. Only opacity and transform move, so it
-   keeps growing while the page is busy; if the script never comes, it steps aside by itself. */
-#arrival { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; background: radial-gradient(110% 85% at 50% 42%, #17475f 0, #0d2b3d 52%, #081b27 100%); cursor: pointer; animation: bw-aside 0s linear 25s forwards; }
-/* it lifts by opacity and transform alone, which the browser keeps moving while the scene behind is being built */
-#arrival.go { opacity: 0; pointer-events: none; transition: opacity 620ms cubic-bezier(0.5, 0, 0.3, 1) 140ms; }
-.sprig { position: relative; width: 160px; height: 200px; transform-origin: 50% 100%; animation: bw-breathe 4.2s ease-in-out 2.4s infinite alternate; transition: transform 700ms cubic-bezier(0.5, 0, 0.2, 1), opacity 420ms; }
-#arrival.go .sprig { transform: scale(2.1) translateY(-8px); opacity: 0; }
-.sprig > svg { position: absolute; top: 0; left: 0; overflow: visible; fill: none; stroke-linecap: round; animation: bw-grow 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.sprig > .trunk { transform-origin: 80px 198px; animation-name: bw-rise; }
-.sprig > .top { transform-origin: 80px 112px; animation-delay: 220ms; }
-.sprig > .left { transform-origin: 80px 128px; animation-delay: 330ms; }
-.sprig > .graft { transform-origin: 82px 112px; animation-delay: 480ms; }
-.sprig > .bind { animation: bw-show 220ms linear 820ms both; }
-.sprig > .flower { width: 26px; height: 26px; transform-origin: 13px 13px; animation: bw-bloom 520ms cubic-bezier(0.34, 1.56, 0.5, 1) both; }
-.arrival-name { width: 168px; height: 36px; color: #f4e7c4; animation: bw-show 600ms linear 200ms both; }
-.arrival-name .logo { display: block; width: 100%; height: 100%; fill: currentColor; }
-.arrival-name .logo-graft { fill: #ffb562; }
-.arrival-line { position: relative; width: 132px; height: 2px; overflow: hidden; border-radius: 2px; background: rgba(244, 231, 196, 0.16); }
-.arrival-line::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 44px; border-radius: 2px; background: #f4e7c4; animation: bw-run 1.3s cubic-bezier(0.6, 0, 0.4, 1) infinite; }
+/* The first load (src/arrival.js). Copied from Monks' Persepolis Reimagined: a quiet slate ground, the name top left,
+   one scalloped ring in the middle holding the count, a thin arc inside it growing with the load. */
+#arrival { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: radial-gradient(120% 100% at 50% 40%, #2d2f31 0, #27292b 60%, #222426 100%); cursor: pointer; animation: bw-aside 0s linear 25s forwards; }
+#arrival.go { opacity: 0; pointer-events: none; transition: opacity 700ms cubic-bezier(0.5, 0, 0.2, 1) 180ms; }
+.arrival-name { position: absolute; top: clamp(20px, 3.4vw, 48px); left: clamp(20px, 2.2vw, 32px); color: #efe6d4; }
+.arrival-name .logo { display: flex; align-items: center; gap: 10px; }
+.arrival-ring { position: relative; width: clamp(160px, 12.9vw, 186px); aspect-ratio: 1; transition: transform 900ms cubic-bezier(0.6, 0, 0.2, 1), opacity 420ms; }
+#arrival.go .arrival-ring { transform: scale(2.6); opacity: 0; }
+.arrival-ring svg { display: block; width: 100%; height: 100%; fill: none; }
+.arrival-lace { stroke: #d3b284; stroke-width: 1.45; stroke-linecap: round; transform-origin: 100px 100px; animation: bw-turn 40s linear infinite; }
+.arrival-arc { stroke: #e4c492; stroke-width: 1.2; transform: rotate(-90deg); transform-origin: 100px 100px; stroke-dasharray: 351.9; stroke-dashoffset: 351.9; }
+.arrival-count { position: absolute; inset: 0; display: grid; place-items: center; color: #ecd3a6; font: 400 clamp(38px, 3.2vw, 46px) / 1 'Instrument Serif', Georgia, serif; font-variant-numeric: tabular-nums; }
 .arrival-said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-@keyframes bw-rise { from { transform: scaleY(0); } to { transform: none; } }
-@keyframes bw-grow { from { opacity: 0; transform: scale(0.08); } 25% { opacity: 1; } to { transform: none; } }
-@keyframes bw-bloom { from { opacity: 0; transform: scale(0) rotate(-70deg); } to { opacity: 1; transform: none; } }
-@keyframes bw-show { from { opacity: 0; } to { opacity: 1; } }
-@keyframes bw-breathe { from { transform: rotate(-1.4deg); } to { transform: rotate(1.4deg); } }
-@keyframes bw-run { from { transform: translateX(-44px); } to { transform: translateX(132px); } }
+@keyframes bw-turn { to { transform: rotate(360deg); } }
 @keyframes bw-aside { to { visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) {
-  #arrival *, #arrival *::after { animation: none !important; transition: none !important; }
+  #arrival * { animation: none !important; transition: none !important; }
   #arrival.go { transition: none; }
-  .arrival-line { display: none; }
 }
 </style>
 <noscript><style>#arrival { display: none; }</style></noscript>
 </head>
 <body>
 <div id="arrival">
-  <div class="sprig" aria-hidden="true">
-    <svg class="trunk" width="160" height="200" viewBox="0 0 160 200"><path d="M72 198C77 172 76 138 77 108L84 106C85 140 84 172 90 198Z" fill="#f4e7c4"/></svg>
-    <svg class="top" width="160" height="200" viewBox="0 0 160 200"><path d="M80 112C82 88 70 70 76 38M76 72C84 60 92 52 94 34" stroke="#f4e7c4" stroke-width="4.5"/></svg>
-    <svg class="left" width="160" height="200" viewBox="0 0 160 200"><path d="M80 128C66 112 54 106 34 66M57 99C46 98 36 102 26 96" stroke="#f4e7c4" stroke-width="5"/></svg>
-    <svg class="graft" width="160" height="200" viewBox="0 0 160 200"><path d="M82 112C96 94 106 84 126 48M104 82C116 82 126 78 136 82" stroke="#ffb562" stroke-width="5"/></svg>
-    <svg class="bind" width="160" height="200" viewBox="0 0 160 200"><path d="M82 100L94 110M86 95L98 105M90 90L101 100" stroke="#f4e7c4" stroke-width="2"/></svg>
-    <svg class="flower" style="left:21px;top:53px;animation-delay:640ms" viewBox="-13 -13 26 26"><g id="bw-petals" fill="#fdf8ee"><circle cy="-6" r="5.4"/><circle cx="5.7" cy="-1.9" r="5.4"/><circle cx="3.5" cy="4.9" r="5.4"/><circle cx="-3.5" cy="4.9" r="5.4"/><circle cx="-5.7" cy="-1.9" r="5.4"/></g><circle r="3" fill="#ffb562"/></svg>
-    <svg class="flower" style="left:63px;top:25px;animation-delay:730ms" viewBox="-13 -13 26 26"><use href="#bw-petals" fill="#fdf8ee"/><circle r="3" fill="#ffb562"/></svg>
-    <svg class="flower" style="left:13px;top:83px;animation-delay:820ms;width:20px;height:20px" viewBox="-13 -13 26 26"><use href="#bw-petals"/><circle r="3" fill="#ffb562"/></svg>
-    <svg class="flower" style="left:84px;top:23px;animation-delay:900ms;width:20px;height:20px" viewBox="-13 -13 26 26"><use href="#bw-petals"/><circle r="3" fill="#ffb562"/></svg>
-    <svg class="flower" style="left:113px;top:35px;animation-delay:980ms" viewBox="-13 -13 26 26"><g fill="#e5486b"><circle cy="-6" r="5.4"/><circle cx="5.7" cy="-1.9" r="5.4"/><circle cx="3.5" cy="4.9" r="5.4"/><circle cx="-3.5" cy="4.9" r="5.4"/><circle cx="-5.7" cy="-1.9" r="5.4"/></g><circle r="3" fill="#ffd9a8"/></svg>
-    <svg class="flower" style="left:126px;top:72px;animation-delay:1060ms;width:20px;height:20px" viewBox="-13 -13 26 26"><g fill="#e5486b"><circle cy="-6" r="5.4"/><circle cx="5.7" cy="-1.9" r="5.4"/><circle cx="3.5" cy="4.9" r="5.4"/><circle cx="-3.5" cy="4.9" r="5.4"/><circle cx="-5.7" cy="-1.9" r="5.4"/></g><circle r="3" fill="#ffd9a8"/></svg>
-  </div>
   <div class="arrival-name"></div>
-  <div class="arrival-line" aria-hidden="true"></div>
+  <div class="arrival-ring" aria-hidden="true">
+    <svg viewBox="0 0 200 200"><g class="arrival-lace"><path d="M187.0 91.6A8.4 8.4 0 0 1 187.0 108.4M187.1 106.8A8.4 8.4 0 0 1 184.2 123.4M184.6 121.9A8.4 8.4 0 0 1 178.9 137.6M179.5 136.2A8.4 8.4 0 0 1 171.1 150.8M172.0 149.5A8.4 8.4 0 0 1 161.2 162.4M162.4 161.2A8.4 8.4 0 0 1 149.5 172.0M150.8 171.1A8.4 8.4 0 0 1 136.2 179.5M137.6 178.9A8.4 8.4 0 0 1 121.9 184.6M123.4 184.2A8.4 8.4 0 0 1 106.8 187.1M108.4 187.0A8.4 8.4 0 0 1 91.6 187.0M93.2 187.1A8.4 8.4 0 0 1 76.6 184.2M78.1 184.6A8.4 8.4 0 0 1 62.4 178.9M63.8 179.5A8.4 8.4 0 0 1 49.2 171.1M50.5 172.0A8.4 8.4 0 0 1 37.6 161.2M38.8 162.4A8.4 8.4 0 0 1 28.0 149.5M28.9 150.8A8.4 8.4 0 0 1 20.5 136.2M21.1 137.6A8.4 8.4 0 0 1 15.4 121.9M15.8 123.4A8.4 8.4 0 0 1 12.9 106.8M13.0 108.4A8.4 8.4 0 0 1 13.0 91.6M12.9 93.2A8.4 8.4 0 0 1 15.8 76.6M15.4 78.1A8.4 8.4 0 0 1 21.1 62.4M20.5 63.8A8.4 8.4 0 0 1 28.9 49.2M28.0 50.5A8.4 8.4 0 0 1 38.8 37.6M37.6 38.8A8.4 8.4 0 0 1 50.5 28.0M49.2 28.9A8.4 8.4 0 0 1 63.8 20.5M62.4 21.1A8.4 8.4 0 0 1 78.1 15.4M76.6 15.8A8.4 8.4 0 0 1 93.2 12.9M91.6 13.0A8.4 8.4 0 0 1 108.4 13.0M106.8 12.9A8.4 8.4 0 0 1 123.4 15.8M121.9 15.4A8.4 8.4 0 0 1 137.6 21.1M136.2 20.5A8.4 8.4 0 0 1 150.8 28.9M149.5 28.0A8.4 8.4 0 0 1 162.4 38.8M161.2 37.6A8.4 8.4 0 0 1 172.0 50.5M171.1 49.2A8.4 8.4 0 0 1 179.5 63.8M178.9 62.4A8.4 8.4 0 0 1 184.6 78.1M184.2 76.6A8.4 8.4 0 0 1 187.1 93.2"/><path d="M178.4 99.0A7.8 7.8 0 0 1 177.0 114.6M177.4 112.7A7.8 7.8 0 0 1 173.3 127.7M174.0 125.9A7.8 7.8 0 0 1 167.4 140.0M168.4 138.3A7.8 7.8 0 0 1 159.4 151.1M160.7 149.6A7.8 7.8 0 0 1 149.6 160.7M151.1 159.4A7.8 7.8 0 0 1 138.3 168.4M140.0 167.4A7.8 7.8 0 0 1 125.9 174.0M127.7 173.3A7.8 7.8 0 0 1 112.7 177.4M114.6 177.0A7.8 7.8 0 0 1 99.0 178.4M101.0 178.4A7.8 7.8 0 0 1 85.4 177.0M87.3 177.4A7.8 7.8 0 0 1 72.3 173.3M74.1 174.0A7.8 7.8 0 0 1 60.0 167.4M61.7 168.4A7.8 7.8 0 0 1 48.9 159.4M50.4 160.7A7.8 7.8 0 0 1 39.3 149.6M40.6 151.1A7.8 7.8 0 0 1 31.6 138.3M32.6 140.0A7.8 7.8 0 0 1 26.0 125.9M26.7 127.7A7.8 7.8 0 0 1 22.6 112.7M23.0 114.6A7.8 7.8 0 0 1 21.6 99.0M21.6 101.0A7.8 7.8 0 0 1 23.0 85.4M22.6 87.3A7.8 7.8 0 0 1 26.7 72.3M26.0 74.1A7.8 7.8 0 0 1 32.6 60.0M31.6 61.7A7.8 7.8 0 0 1 40.6 48.9M39.3 50.4A7.8 7.8 0 0 1 50.4 39.3M48.9 40.6A7.8 7.8 0 0 1 61.7 31.6M60.0 32.6A7.8 7.8 0 0 1 74.1 26.0M72.3 26.7A7.8 7.8 0 0 1 87.3 22.6M85.4 23.0A7.8 7.8 0 0 1 101.0 21.6M99.0 21.6A7.8 7.8 0 0 1 114.6 23.0M112.7 22.6A7.8 7.8 0 0 1 127.7 26.7M125.9 26.0A7.8 7.8 0 0 1 140.0 32.6M138.3 31.6A7.8 7.8 0 0 1 151.1 40.6M149.6 39.3A7.8 7.8 0 0 1 160.7 50.4M159.4 48.9A7.8 7.8 0 0 1 168.4 61.7M167.4 60.0A7.8 7.8 0 0 1 174.0 74.1M173.3 72.3A7.8 7.8 0 0 1 177.4 87.3M177.0 85.4A7.8 7.8 0 0 1 178.4 101.0"/><path d="M169.5 93.0A7 7 0 0 1 169.5 107.0M169.7 105.2A7 7 0 0 1 167.2 119.0M167.7 117.2A7 7 0 0 1 162.9 130.3M163.7 128.7A7 7 0 0 1 156.7 140.8M157.7 139.3A7 7 0 0 1 148.7 150.0M150.0 148.7A7 7 0 0 1 139.3 157.7M140.8 156.7A7 7 0 0 1 128.7 163.7M130.3 162.9A7 7 0 0 1 117.2 167.7M119.0 167.2A7 7 0 0 1 105.2 169.7M107.0 169.5A7 7 0 0 1 93.0 169.5M94.8 169.7A7 7 0 0 1 81.0 167.2M82.8 167.7A7 7 0 0 1 69.7 162.9M71.3 163.7A7 7 0 0 1 59.2 156.7M60.7 157.7A7 7 0 0 1 50.0 148.7M51.3 150.0A7 7 0 0 1 42.3 139.3M43.3 140.8A7 7 0 0 1 36.3 128.7M37.1 130.3A7 7 0 0 1 32.3 117.2M32.8 119.0A7 7 0 0 1 30.3 105.2M30.5 107.0A7 7 0 0 1 30.5 93.0M30.3 94.8A7 7 0 0 1 32.8 81.0M32.3 82.8A7 7 0 0 1 37.1 69.7M36.3 71.3A7 7 0 0 1 43.3 59.2M42.3 60.7A7 7 0 0 1 51.3 50.0M50.0 51.3A7 7 0 0 1 60.7 42.3M59.2 43.3A7 7 0 0 1 71.3 36.3M69.7 37.1A7 7 0 0 1 82.8 32.3M81.0 32.8A7 7 0 0 1 94.8 30.3M93.0 30.5A7 7 0 0 1 107.0 30.5M105.2 30.3A7 7 0 0 1 119.0 32.8M117.2 32.3A7 7 0 0 1 130.3 37.1M128.7 36.3A7 7 0 0 1 140.8 43.3M139.3 42.3A7 7 0 0 1 150.0 51.3M148.7 50.0A7 7 0 0 1 157.7 60.7M156.7 59.2A7 7 0 0 1 163.7 71.3M162.9 69.7A7 7 0 0 1 167.7 82.8M167.2 81.0A7 7 0 0 1 169.7 94.8"/></g><circle class="arrival-arc" cx="100" cy="100" r="56"/></svg>
+    <span class="arrival-count">0</span>
+  </div>
   <p class="arrival-said" role="status">The orchard is growing.</p>
 </div>
 <div id="app"></div>

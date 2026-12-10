@@ -1,7 +1,8 @@
 // What is real today, said plainly: one ledger for the preview build, one for the build that reads the realm.
 import { CONFIG, PREVIEW, realmURL } from '../config.js';
 import { useTitle } from './common.jsx';
-import { Band, External, Hero } from './parts.jsx';
+import { External } from './parts.jsx';
+import { Cover } from './world.jsx';
 import { toHost } from '../base.js';
 
 const LEDGER = PREVIEW ? [
@@ -21,39 +22,45 @@ const LEDGER = PREVIEW ? [
 export function Proof() {
   useTitle('Proof');
   return (
-    <main id="main" class="page proof" tabIndex={-1}>
-      <Hero plate="proof" title="What is real today." lead={PREVIEW ? 'Nothing on this site is read from a chain yet.' : 'The orchard on this site is read from the Onyx testnet.'} />
-      <div class="below">
+    <main id="main" class="page world proof" tabIndex={-1}>
+      <Cover plate="proof" title="What is real today." lead={PREVIEW ? 'Nothing on this site is read from a chain yet.' : 'The orchard on this site is read from the Onyx testnet.'} />
+      <div class="world-below">
         <dl class="ledger">
-          {LEDGER.map(([item, state]) => (
+          {LEDGER.map(([item, state], i) => (
             <div key={item}>
-              <dt>{item}</dt>
+              <dt>
+                <b aria-hidden="true">{String(i + 1).padStart(2, '0')}</b>
+                {item}
+              </dt>
               <dd>{state}</dd>
             </div>
           ))}
         </dl>
-        <Band id="check" title={PREVIEW ? 'How you will check it' : 'Check it yourself'}>
-          {PREVIEW ? (
-            <p>Once the contract is uploaded, this page will give its address on gnoweb, where its source is readable and it draws the same trees, and the hash of the first real actions.</p>
-          ) : (
-            <>
-              <p class="proved">
-                Realm <span class="path">{CONFIG.realm}</span>
-              </p>
-              {CONFIG.uploadTx && (
+        <section class="check" aria-labelledby="check">
+          <h2 id="check">{PREVIEW ? 'How you will check it' : 'Check it yourself'}</h2>
+          <div class="check-body">
+            {PREVIEW ? (
+              <p>Once the contract is uploaded, this page will give its address on gnoweb, where its source is readable and it draws the same trees, and the hash of the first real actions.</p>
+            ) : (
+              <>
                 <p class="proved">
-                  Upload transaction <span class="path">{CONFIG.uploadTx}</span>
+                  Realm <span class="path">{CONFIG.realm}</span>
                 </p>
-              )}
-            </>
-          )}
-          <div class="actions">
-            {!PREVIEW && <a class="textlink" href={toHost('/entry.html')}>How to check it</a>}
-            {!PREVIEW && <External href={realmURL()}>Open the orchard on gnoweb</External>}
-            {!PREVIEW && <External href={`${realmURL()}$source`}>Read its source</External>}
-            <External href={CONFIG.hackathon}>The hackathon page on DoraHacks</External>
+                {CONFIG.uploadTx && (
+                  <p class="proved">
+                    Upload transaction <span class="path">{CONFIG.uploadTx}</span>
+                  </p>
+                )}
+              </>
+            )}
+            <div class="actions">
+              {!PREVIEW && <a class="textlink" href={toHost('/entry.html')}>How to check it</a>}
+              {!PREVIEW && <External href={realmURL()}>Open the orchard on gnoweb</External>}
+              {!PREVIEW && <External href={`${realmURL()}$source`}>Read its source</External>}
+              <External href={CONFIG.hackathon}>The hackathon page on DoraHacks</External>
+            </div>
           </div>
-        </Band>
+        </section>
       </div>
     </main>
   );

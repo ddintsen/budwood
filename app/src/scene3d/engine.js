@@ -1,14 +1,13 @@
 // The engine of the 3D scene: one renderer, one place and one lens, kept alive across the screens of the app. A screen
 // attaches it to its own box, shows a tree in it, tells it where the words stand, and hangs its tags and rings on
 // points of the wood, which the engine projects after every frame. The first screen is composed as a stage: a level
-// lens with its centre where the art direction puts the trunk, and the grower's table in the lens's own space.
-import { Fog, Matrix4, NoToneMapping, PCFShadowMap, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three';
-import { LOOK, QUALITY } from './look.js';
+// lens with its centre where the art direction puts the trunk, and a lantern at its foot.
+import { Fog, NoToneMapping, PCFShadowMap, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three';
+import { LOOK, LOOKS, QUALITY } from './look.js';
 import { uniforms, sway, gust } from './shared.js';
 import { air, createLights, createSky, shown, skyProbe } from './atmosphere.js';
 import { createLand } from './land.js';
-import { createTable, groundLantern } from './table.js';
-import { createKeeper } from './keeper.js';
+import { groundLantern } from './table.js';
 import { artNow } from './art.js';
 import { takeContext } from './support.js';
 import { createPipeline, LAYER } from './pipeline.js';
@@ -44,11 +43,15 @@ function createEngine({ phone, calm, look = LOOK }) {
 
   const scene = new Scene();
   scene.fog = new Fog(0xffffff, 1, 2); // switches the haze on; atmosphere.js gives it its own formula
-  air.uAirColour.value.copy(shown(look.air.colour));
-  air.uAirSun.value.copy(shown(look.air.sun));
-  air.uAirRate.value = look.air.rate;
-  air.uAirKeep.value = look.air.keep;
-  uniforms.uSunColor.value.set(look.rim.colour);
+  // the haze and the sun's colour are shared by every engine: each one sets its own before it draws
+  const applyAir = () => {
+    air.uAirColour.value.copy(shown(look.air.colour));
+    air.uAirSun.value.copy(shown(look.air.sun));
+    air.uAirRate.value = look.air.rate;
+    air.uAirKeep.value = look.air.keep;
+    uniforms.uSunColor.value.set(look.rim.colour);
+  };
+  applyAir();
   uniforms.uWind.value = calm ? 0 : 1;
   uniforms.uWindTime.value = calm ? 4.2 : 0;
 
@@ -64,9 +67,6 @@ function createEngine({ phone, calm, look = LOOK }) {
   scene.add(lights.rim, lights.rim.target, lights.fill, lights.key, lights.key.target);
   const land = createLand({ quality, look, phone, art, onPlanted: () => (st.dirty = true) });
   scene.add(land.group, land.close);
-  const table = createTable(look);
-  table.group.visible = false;
-  scene.add(table.group);
   const lantern = groundLantern(look);
   lantern.group.visible = false;
   scene.add(lantern.group);
@@ -75,9 +75,8 @@ function createEngine({ phone, calm, look = LOOK }) {
   const kit = createKit(look, art);
   const rig = createRig({ calm });
 
-  const st = { director: null, tree: null, built: null, view: null, host: null, dirty: true, raf: 0, last: 0, t0: performance.now(), growStart: 0, growTotal: 0, pending: null, serial: 0, frame: 0, scale: 1, thinned: false, slow: false, times: [], sized: '', arrivedAt: 0, windFrom: 0, lost: false, readyFor: null };
+  const st = { director: null, tree: null, built: null, view: null, host: null, dirty: true, raf: 0, last: 0, t0: performance.now(), growStart: 0, growTotal: 0, pending: null, serial: 0, frame: 0, scale: 1, thinned: false, slow: false, times: [], sized: '', arrivedAt: 0, windFrom: 0, lost: false, readyFor: null, reach: 1 };
   const tmp = new Vector3();
-  const shift = new Matrix4();
 
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
@@ -122,9 +121,7 @@ function createEngine({ phone, calm, look = LOOK }) {
     air.uAirStart.value = v.distance * look.air.start;
     rig.limit(pick ? 24 : 40);
     resize();
-    table.group.visible = v.stage;
     lantern.group.visible = !!v.stage;
-    if (v.stage) table.setLayout(v.narrow);
     const lens = { W, H, axisX: v.axisX, horizonPx: v.horizon * H, f: v.f, narrow: v.narrow, stage: v.stage };
     // the still's render is larger than any screen: its near grass stands at the corners of a screen of a usual shape
     if (window.__stillRender && v.stage) Object.assign(lens, v.narrow ? { W: 375, H: 812, axisX: 188, horizonPx: 500 } : { W: 1600, H: 900, axisX: 800, horizonPx: 606 });
@@ -184,17 +181,13 @@ function createEngine({ phone, calm, look = LOOK }) {
     camera.aspect = v.W / v.H;
     const d = v.distance * cam.dolly;
     camera.position.set(v.pivot + d * Math.sin(cam.yaw), v.eye + cam.lift, d * Math.cos(cam.yaw));
-    camera.lookAt(v.pivot, v.eye + cam.lift * 0.35, 0);
-    camera.setViewOffset(v.W, v.H, v.W / 2 - v.axisX, v.H / 2 - v.horizon * v.H, v.W, v.H);
+    // an upright screen looks higher still when it looks up, so the tree stays under the words
+    camera.lookAt(v.pivot, v.eye + cam.lift * 0.35 + (cam.tilt ?? 0) * (v.narrow ? 1.55 : 1), 0);
+    camera.setViewOffset(v.W, v.H, v.W / 2 - v.axisX - (cam.shift ?? 0) * v.W, v.H / 2 - v.horizon * v.H, v.W, v.H);
     camera.updateMatrixWorld();
     sky.mesh.position.copy(camera.position);
     uniforms.uSunView.value.copy(lights.dir).transformDirection(camera.matrixWorldInverse);
-    // the table and the blades at the corners keep their place on the page; the table gives a little as the tree turns
-    if (table.group.visible) {
-      const parallax = (-12 * (cam.yaw / (40 * DEG)) * 9.5) / v.f;
-      table.group.matrix.copy(camera.matrixWorld).multiply(shift.makeTranslation(parallax, 0, 0));
-      table.group.matrixWorldNeedsUpdate = true;
-    }
+    // the blades at the corners keep their place on the page
     land.close.matrix.copy(camera.matrixWorld);
     land.close.matrixWorldNeedsUpdate = true;
   }
@@ -217,10 +210,10 @@ function createEngine({ phone, calm, look = LOOK }) {
       lantern.tick(calm ? 4.2 : now / 1000, wick);
     }
     land.setPool(cam.yaw, 0.15 + 0.85 * wick, at, !!at);
-    table.tick(calm ? 4.2 : now / 1000, wick);
   }
 
   function draw(now) {
+    applyAir();
     renderer.info.reset();
     pipeline.render(scene, camera, { sun: null, shafts: 0, seed: calm ? 7 : (Math.floor((now / 1000) * 24) % 61) * 17.3, shadows: !phone || st.frame % 2 === 0 || st.dirty, near: true });
     st.frame += 1;
@@ -303,7 +296,6 @@ function createEngine({ phone, calm, look = LOOK }) {
   function direct(box, host, make) {
     const hidden = st.tree?.group;
     if (hidden) hidden.visible = false;
-    table.group.visible = false;
     lantern.group.visible = false;
     uniforms.uGrowTime.value = 1e9;
     st.growStart = 0;
@@ -339,6 +331,7 @@ function createEngine({ phone, calm, look = LOOK }) {
 
   function loop(now) {
     st.raf = requestAnimationFrame(loop);
+    if (st.held) return; // a screen that is out of sight asks for no frames
     const elapsed = Math.max(0, (now - st.last) / 1000);
     const dt = Math.min(0.05, elapsed);
     st.last = now;
@@ -347,7 +340,7 @@ function createEngine({ phone, calm, look = LOOK }) {
       return;
     }
     if (!st.view || !st.tree || !warm()) return;
-    if (st.readyFor === st.host && !document.hidden && window.scrollY > st.view.H) return; // the first screen has scrolled away
+    if (st.readyFor === st.host && !document.hidden && window.scrollY > st.view.H * st.reach) return; // the first screen, and the journey after it, has scrolled away
     if (!st.arrivedAt && st.host) {
       // over its own still the scene takes up as it stands (lit, in place); elsewhere it arrives
       st.arrivedAt = st.host.still ? now - 60000 : now;
@@ -376,8 +369,9 @@ function createEngine({ phone, calm, look = LOOK }) {
       uniforms.uWind.value = (gust(seconds) + cam.gale) * smooth(0, 2.4, (now - st.windFrom) / 1000); // the air stirs, it does not jump
     }
     place(cam);
-    stand(now);
     light(now, cam);
+    // the light lowers along the journey, so the words stay readable over the blossom
+    if (st.view?.stage && !st.director) pipeline.exposure(look.grade.exposure * (1 - 0.1 * smooth(0.9, 2.4, cam.k)));
     draw(now);
     st.dirty = false;
     st.host?.onFrame?.(cam);
@@ -416,8 +410,6 @@ function createEngine({ phone, calm, look = LOOK }) {
   }
 
   function detach(host) {
-    st.pose = '';
-    st.mate?.hideAll();
     if (st.host !== host) return;
     st.host = null;
     cancelAnimationFrame(st.raf);
@@ -430,29 +422,8 @@ function createEngine({ phone, calm, look = LOOK }) {
 
   const stats = () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries, scale: st.scale, thinned: st.thinned, size: [canvas.width, canvas.height], phone, calm, frames: st.frame });
 
-  // ---- the keeper standing by a tree outside the story: he changes what he holds, with a small hop
-  function companion(pose) {
-    st.pose = pose || '';
-    st.hop = performance.now();
-    if (st.pose && !st.mate) {
-      st.mate = createKeeper();
-      scene.add(st.mate.group);
-      st.mate.ready.then(() => (st.dirty = true));
-    }
-    st.dirty = true;
-  }
-  function stand(now) {
-    if (!st.mate) return;
-    st.mate.hideAll();
-    const v = st.view;
-    if (!st.pose || !v || v.stage || st.director) return;
-    const since = (now - st.hop) / 420;
-    st.mate.show(st.pose, { at: v.narrow ? [v.pivot + 1.15, 2.1] : [v.pivot + 1.7, 2.3], gain: v.narrow ? 1.15 : 1.35, eye: camera.position.toArray(), time: now / 1000, alive: calm ? 0 : 1, bob: !calm && since < 1 ? Math.sin(Math.PI * since) * 0.2 : 0 });
-  }
-
   const engine = {
     canvas,
-    companion,
     rig,
     layout,
     show,
@@ -481,22 +452,38 @@ function createEngine({ phone, calm, look = LOOK }) {
     get placed() {
       return !!st.view;
     },
+    /** How many screens down the page this scene is still seen (the first screen alone, or the journey after it). */
+    reach(n) {
+      st.reach = n;
+    },
     wake() {
       st.dirty = true;
+    },
+    /** Out of sight: no frames are drawn (and the clock does not run on) until it is let go. */
+    hold(on) {
+      st.held = !!on;
+      if (!on) {
+        st.last = performance.now();
+        st.dirty = true;
+      }
     },
   };
   return engine;
 }
 
-let engine = null;
+const engines = {};
 
-/** The one engine of the page, made on first use (and again if the browser took its context away). */
-export function engineFor() {
+/**
+ * The engine of the page, made on first use (and again if the browser took its context away). The footer's night
+ * orchard has an engine of its own, so a tree on the screen above and the orchard below never share one canvas.
+ */
+export function engineFor(kind = 'main') {
+  let engine = engines[kind];
   if (engine?.slow) throw new Error('this device draws the orchard too slowly');
   if (engine && !engine.lost) return engine;
-  engine = createEngine({ phone: document.documentElement.clientWidth < 700, calm: reduced() });
-  globalThis.__scene = engine;
+  engine = engines[kind] = createEngine({ phone: document.documentElement.clientWidth < 700, calm: reduced(), look: LOOKS[kind] ?? LOOK });
+  if (kind === 'main') globalThis.__scene = engine;
   return engine;
 }
 
-export const engineWarm = () => !!engine?.warm;
+export const engineWarm = () => !!engines.main?.warm;

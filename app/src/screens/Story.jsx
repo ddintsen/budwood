@@ -19,12 +19,12 @@ import { WISHES, wishName } from '../wishes.js';
 import { preload3D } from '../scene3d/preload.js';
 
 const SCENE_LABELS = [
-  'At blue hour the keeper, an old gnome in a moss-green hood, bends over a cutting with a tag, beside a table with a lit lantern. A grown tree stands behind.',
-  'The keeper cuts a twig with his grafting knife beside the grown tree.',
-  'The keeper walks with his lantern toward a new tree that rises from the ground.',
-  'The keeper kneels and ties a tag onto a young twig. Paper tags with wishes hang from the tree.',
+  'At blue hour a lit lantern stands on the grass before a grown blossoming tree.',
+  'A lantern on the grass beside the grown tree. A light leaves the crown with a cutting.',
+  'A lantern lights the way to a new tree that rises from the ground, generation by generation.',
+  'A young tree with paper tags of wishes hanging from its twigs, a lantern on the grass.',
   `The orchard at night. Lights fly between the trees for the acts recorded ${PREVIEW ? 'in this preview' : 'in the orchard'}.`,
-  'The keeper holds his lantern high, looking up at the night over the orchard.',
+  'A lantern in the night orchard, under the lights that fly between the trees.',
 ];
 
 const SEEN = 'budwood.story.seen';
@@ -44,6 +44,20 @@ const writeSeen = (v) => {
 };
 
 const clamp = (v, a = 0, b = 1) => Math.min(Math.max(v, a), b);
+
+/** A line set in words that rise out of a mask one after another when the chapter comes into view (modern.css .rw). */
+function Rise({ text, from = 0 }) {
+  const words = text.split(' ');
+  return words.map((w, i) => (
+    <>
+      <span class="rw" key={i}>
+        <i style={{ '--i': from + i }}>{w}</i>
+      </span>
+      {i < words.length - 1 ? ' ' : ''}
+    </>
+  ));
+}
+
 /** Where the reader is, 0 (first screen) to 5 (last): a screen counts as it comes up over the one before. */
 function progressOf(main) {
   const H = window.innerHeight;
@@ -108,12 +122,14 @@ function Stage({ mainRef, label, onStage, onFrame }) {
       ([{ engineFor }, { makeStory }]) => {
         if (!live) return;
         try {
-          const engine = engineFor();
+          const engine = engineFor('dusk');
           let director = null;
           const box = boxRef.current;
           const hooks = {
             size: () => [box.clientWidth, box.clientHeight],
             held: () => window.budwoodHeld,
+            // how far down the page the reader is, in screens: the lens sways a little with it, so the scene is never still
+            scroll: () => window.scrollY / window.innerHeight,
             // nothing is drawn once the closing words have covered the screen
             target() {
               const main = mainRef.current;
@@ -362,6 +378,23 @@ export function Story() {
   // a new screen opens at its top, whatever was read before it
   useLayoutEffect(() => window.scrollTo(0, 0), []);
 
+  // a chapter's words come up when it is a third in view, and stay
+  useEffect(() => {
+    const chapters = [...mainRef.current.querySelectorAll('.chapter, .story-end')];
+    if (calm || !('IntersectionObserver' in window)) {
+      for (const c of chapters) c.setAttribute('data-in', '');
+      return undefined;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) (e.target.setAttribute('data-in', ''), io.unobserve(e.target));
+      },
+      { threshold: 0.28 },
+    );
+    for (const c of chapters) io.observe(c);
+    return () => io.disconnect();
+  }, []);
+
   // without 3D: the trees people planted are drawn over the night's still; the founders are in the picture already
   const flatNight = gl ? [] : then.filter((t) => !t.founder).slice(0, 3).map((t) => ({ grown: grownAs(t, stageOf(t, at)) }));
   const flatHero = hero ? [{ grown: replay?.grown ?? heroGrown, frame: heroGrown }] : [];
@@ -380,16 +413,20 @@ export function Story() {
       <section class="chapter ch-table" aria-labelledby="story-title">
         {!gl && <Still scene={0} />}
         <div class="words">
-          <h1 id="story-title">Leave something that keeps growing.</h1>
+          <h1 id="story-title">
+            <Rise text="Leave something that keeps growing." />
+          </h1>
           <h2>A tag on the table.</h2>
-          <p class="lead">At dusk the keeper finds a cutting on the table, with a tag tied to it. Someone left it for whoever came next.</p>
+          <p class="lead">At dusk a cutting waits on the table, with a tag tied to it. Someone left it for whoever came next.</p>
         </div>
       </section>
 
       <section class="chapter ch-cut" aria-labelledby="ch-cut">
         {!gl && <Still scene={1} />}
         <div class="words">
-          <h2 id="ch-cut">The cut, and the carry.</h2>
+          <h2 id="ch-cut">
+            <Rise text="The cut, and the carry." />
+          </h2>
           <p class="lead">A cutting is a copy of living wood. The tree it came from loses nothing.</p>
         </div>
       </section>
@@ -397,7 +434,9 @@ export function Story() {
       <section class="chapter ch-rise" aria-labelledby="ch-rise">
         {!gl && <Still scene={2} shot={`2-${gen}`} />}
         <div class="words">
-          <h2 id="ch-rise">It rises, block by block.</h2>
+          <h2 id="ch-rise">
+            <Rise text="It rises, block by block." />
+          </h2>
           <p class="lead">A tree is computed from a seed and the blocks since it was planted.</p>
           <div class="control">
             <Cord
@@ -422,7 +461,9 @@ export function Story() {
       <section class="chapter ch-leave" aria-labelledby="ch-leave">
         {!gl && <Still scene={3} />}
         <div class="words">
-          <h2 id="ch-leave">Leave one for the next.</h2>
+          <h2 id="ch-leave">
+            <Rise text="Leave one for the next." />
+          </h2>
           <p class="lead">Whoever receives a cutting can leave one in turn, with a wish. The wishes travel with the wood.</p>
           <p class="status">Leave a cutting from any tree of yours.</p>
         </div>
@@ -438,7 +479,9 @@ export function Story() {
       <section class="chapter ch-night" aria-labelledby="ch-night">
         {!gl && <Still scene={4} trees={flatNight} />}
         <div class="words">
-          <h2 id="ch-night">Every light is a hand.</h2>
+          <h2 id="ch-night">
+            <Rise text="Every light is a hand." />
+          </h2>
           <p class="lead">A firefly crossing between two trees is a graft. A light rising from one is a planting.</p>
           {record.status === 'loading' && <p class="quiet">Reading the orchard.</p>}
           {record.status === 'error' && (
@@ -477,7 +520,9 @@ export function Story() {
       <section class="chapter ch-away" aria-labelledby="ch-away">
         {!gl && <Still scene={5} trees={flatHero} />}
         <div class="words">
-          <h2 id="ch-away">While you were away.</h2>
+          <h2 id="ch-away">
+            <Rise text="While you were away." />
+          </h2>
           {record.status !== 'ok' ? (
             <p class="quiet">{record.status === 'loading' ? 'Reading the orchard.' : 'The orchard did not load.'}</p>
           ) : hero ? (
@@ -522,7 +567,9 @@ export function Story() {
       </section>
 
       <section class="story-end" aria-labelledby="story-end">
-        <h2 id="story-end">Leave something that keeps growing.</h2>
+        <h2 id="story-end">
+          <Rise text="Leave something that keeps growing." />
+        </h2>
         <div class="actions">
           <Link class="button primary" href="/tree/4?pick=1">
             Cut a branch

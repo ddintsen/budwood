@@ -54,15 +54,9 @@ test('the record is read page by page to its end', async () => {
   assert.deepEqual([trees.length, trees.at(-1).id, height], [30, 30, 7]);
 });
 
-test('every pose of the keeper has its paint and its form, and every screen its still', () => {
+test('every screen of the story has its still, and the page ends on the rendered night orchard', () => {
   const at = (path) => fileURLToPath(new URL(`../src/assets/${path}`, import.meta.url));
-  const { poses, upright, deepest } = JSON.parse(readFileSync(at('keeper/poses.json'), 'utf8'));
-  assert.ok(upright > 0 && deepest > 0);
-  assert.deepEqual(Object.keys(poses), ['read', 'cut', 'carry', 'tie', 'lift']);
-  for (const [name, p] of Object.entries(poses)) {
-    assert.ok(existsSync(at(`keeper/${name}.webp`)) && existsSync(at(`keeper/${name}-form.webp`)), name);
-    assert.ok(p.foot[0] > 0 && p.foot[0] < p.w && p.foot[1] <= p.h, `${name} stands inside its picture`);
-  }
+  assert.ok(existsSync(at('nursery/night-wide.webp')) && existsSync(at('nursery/night-tall.webp')), 'the footer has its stills');
   for (const kind of ['wide', 'narrow']) {
     for (const shot of ['0', '1', '2-1', '2-2', '2-3', '2-4', '2-5', '2-6', '2-7', '3', '4', '5']) assert.ok(existsSync(at(`stills/${kind}-${shot}.webp`)), `${kind}-${shot}`);
   }

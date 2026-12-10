@@ -210,6 +210,7 @@ test('graft through Adena: a cutting from a founder onto your tree, then prune',
   await page.getByRole('button', { name: 'Plant', exact: true }).click();
   await sheet(page).getByText('Done', { exact: true }).waitFor({ timeout: 20000 });
   await sheet(page).getByRole('button', { name: 'Close' }).click();
+  await page.waitForFunction(() => !history.state?.over); // closing the panel steps back: wait for it before going on
   await advance(600); // generation 5
   const donor = w.orchard.get(2);
   const branch = cuttingIds(donor.seed, donor.habit, 7)[4];
@@ -251,6 +252,7 @@ test('wallet states against the stand-in wallet: wrong network, rejected, failed
   await sheet(page).getByText('Done', { exact: true }).waitFor({ timeout: 20000 });
   assert.equal(w.network, 'onyx-1');
   await sheet(page).getByRole('button', { name: 'Close' }).click();
+  await page.waitForFunction(() => !history.state?.over); // closing the panel steps back: wait for it before going on
 
   // an address raises one seedling, so the next states are shown with a cutting taken from a founder
   const takeFromFounder = async () => {
@@ -266,6 +268,7 @@ test('wallet states against the stand-in wallet: wrong network, rejected, failed
   await sheet(page).getByText('Done', { exact: true }).waitFor({ timeout: 20000 });
   assert.equal(w.orchard.count(), 10);
   await sheet(page).getByRole('button', { name: 'Close' }).click();
+  await page.waitForFunction(() => !history.state?.over); // closing the panel steps back: wait for it before going on
 
   w.failWith = 'one address holds at most 6 trees';
   await takeFromFounder();

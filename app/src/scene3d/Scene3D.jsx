@@ -9,6 +9,7 @@ import { motionStore } from '../store.js';
 import { stageFor, stageTag } from '../scene/place.js';
 import { TagCard } from '../scene/TagCard.jsx';
 import { engineFor } from './engine.js';
+import { JOURNEY_END } from './rig.js';
 import { memory } from './growth.js';
 import { K } from './geometry.js';
 
@@ -33,7 +34,7 @@ const onCord = (w, t) => {
   return [u * u * 7 + 2 * u * t * (w / 2) + t * t * (w - 7), u * u * 19 + 2 * u * t * 34 + t * t * 19];
 };
 
-export default function Scene3D({ grown, silhouette = false, label, tags = [], pick = null, animKey = '', className = '', motion = null, onReady, onFail, ghost = false, stage = false, frame: shape = null, companion = null }) {
+export default function Scene3D({ grown, silhouette = false, label, tags = [], pick = null, animKey = '', className = '', motion = null, onReady, onFail, ghost = false, stage = false, bare = false, flight = null, frame: shape = null }) {
   const boxRef = useRef(null);
   const engineRef = useRef(null);
   const tagRefs = useRef([]);
@@ -64,7 +65,7 @@ export default function Scene3D({ grown, silhouette = false, label, tags = [], p
   useLayoutEffect(() => {
     let engine;
     try {
-      engine = engineFor();
+      engine = engineFor(stage ? 'day' : 'main');
     } catch (error) {
       console.warn('3D scene unavailable', error);
       calls.current.onFail?.();
@@ -74,7 +75,7 @@ export default function Scene3D({ grown, silhouette = false, label, tags = [], p
     const host = {
       onReady: () => calls.current.onReady?.(),
       onLost: () => calls.current.onFail?.(),
-      still: stage, // the first screen already shows its still: the live scene takes over as it stands
+      still: stage && !bare, // the first screen already shows its still: the live scene takes over as it stands
       onTree: () => setShown((n) => n + 1),
       onFrame: (cam) => {
         for (const o of hung.current) {
@@ -132,12 +133,20 @@ export default function Scene3D({ grown, silhouette = false, label, tags = [], p
     window.addEventListener('pointercancel', up);
     window.addEventListener('keydown', key);
     // on the composed first screen the scroll walks the lens in
-    const walk = () => rig.scroll(stage ? window.scrollY / Math.max(1, window.innerHeight) : 0);
+    engine.reach(stage ? (flight ? 99 : 8.4) : 1);
+    const walk = () => {
+      // an inner page flies the lens along the same path as the journey of the home page, from one end of the page to the other
+      const total = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const k = flight ? flight[0] + (window.scrollY / total) * (flight[1] - flight[0]) : stage ? window.scrollY / Math.max(1, window.innerHeight) : 0;
+      rig.scroll(k);
+      if (stage && !flight) document.documentElement.style.setProperty('--away', Math.min(1, k * 4).toFixed(3));
+    };
     window.addEventListener('scroll', walk, { passive: true });
     walk();
     engine.attach(boxRef.current, host);
     return () => {
       window.removeEventListener('scroll', walk);
+      document.documentElement.style.removeProperty('--away');
       rig.scroll(0);
       window.removeEventListener('pointerdown', down);
       window.removeEventListener('pointermove', move);
@@ -220,8 +229,6 @@ export default function Scene3D({ grown, silhouette = false, label, tags = [], p
   }, [grown, shape, tagKey, !!pick, stage]);
 
   // ---- someone standing by the tree
-  useEffect(() => engineRef.current?.companion(companion), [companion]);
-
   const { fit } = view;
   const rings = useMemo(() => {
     if (!pick || !grown || !fit) return [];

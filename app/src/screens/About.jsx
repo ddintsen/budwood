@@ -1,40 +1,66 @@
+// The About page, copied from Frantoio Cavalli (docs/design/COPY-MAP.md): one big centred sentence with two old
+// photographs set between its words and one oval button; under it the name huge over a faint engraving, our bundle of
+// budwood standing in front of it; then more sentences set the same way.
 import { PREVIEW } from '../config.js';
 import { Link } from '../router.jsx';
-import { useTitle } from './common.jsx';
-import { Band, Hero, TextLink } from './parts.jsx';
-import bloom from '../assets/nursery/bloom.webp';
+import { useInk, useTitle } from './common.jsx';
+import hands from '../assets/about/hands.webp';
+import family from '../assets/about/family.webp';
+import engraving from '../assets/about/engraving.webp';
+import bundle from '../assets/about/bundle.webp';
 
 export function About() {
   useTitle('About');
+  useInk();
   return (
-    <main id="main" class="page about" tabIndex={-1}>
-      <Hero plate="about" title="An orchard where wood travels." lead="Budwood is the wood a grower cuts buds from." note="An example graft, not a tree in the orchard." />
-      <div class="below">
-        <div class="trio">
-          <section aria-labelledby="graft">
-            <h2 id="graft">Why a graft</h2>
-            <p>A seed starts over. A cutting carries on: the same wood, somewhere new, under the same name.</p>
-          </section>
-          <section aria-labelledby="chain">
-            <h2 id="chain">Why a chain</h2>
-            <p>It keeps who took from whom, and when. {PREVIEW ? 'Once the contract is on chain,' : 'The contract is on chain:'} nobody, its author included, can quietly rewrite it.</p>
-          </section>
-          <section aria-labelledby="gno">
-            <h2 id="gno">Why Gno.land</h2>
-            <p>The contract’s source is readable on the chain, it draws every tree itself, and other contracts can import its growth rules.</p>
-          </section>
-        </div>
-        <img class="about-plate" src={bloom} width="363" height="389" alt="" loading="lazy" decoding="async" />
-        <Band id="not" title="What it is not">
-          <p class="lead">No token, price or market. Nothing to win and no ranking. No random numbers and no database of our own.</p>
-          <div class="actions">
-            <Link class="button primary" href="/how">
-              How it works
-            </Link>
-            <TextLink href="/orchard">See the orchard</TextLink>
-          </div>
-        </Band>
+    <main id="main" class="ab" tabIndex={-1}>
+      <div class="ab-first">
+        <img class="ab-engraving" src={engraving} alt="" width="1536" height="1024" decoding="async" />
+        <section class="ab-say">
+          <h1>
+            Budwood is the wood <img class="ab-snap ab-snap-a" src={hands} alt="" width="300" height="220" /> a grower <em>cuts buds</em> from, so one tree can <em>live on</em> in many{' '}
+            <img class="ab-snap ab-snap-b" src={family} alt="" width="220" height="300" /> other hands.
+          </h1>
+          <Link class="ab-oval" href="/story">
+            Our story
+          </Link>
+        </section>
+        <section class="ab-big" aria-labelledby="ab-living">
+          <h2 id="ab-living">
+            One <em>living</em>
+            <br />
+            orchard
+          </h2>
+          <img class="ab-bundle" src={bundle} alt="A bundle of cuttings tied with raffia" width="395" height="1200" loading="lazy" decoding="async" />
+          <Link class="ab-oval" href="/orchard">
+            See the orchard
+          </Link>
+        </section>
       </div>
+      <section class="ab-say ab-more">
+        <h2>
+          A seed starts over. A cutting <em>carries on</em>: the same wood, somewhere new, under the same name.
+        </h2>
+        <Link class="ab-oval" href="/how">
+          How it works
+        </Link>
+      </section>
+      <section class="ab-say ab-more ab-sand">
+        <h2>
+          {PREVIEW ? 'Once on chain, the contract keeps' : 'The chain keeps'} <em>who took from whom</em>, and when. Nobody, its author included, can quietly rewrite it.
+        </h2>
+        <Link class="ab-oval" href="/proof">
+          Check the proof
+        </Link>
+      </section>
+      <section class="ab-say ab-more">
+        <h2>
+          No token, no price, no market. <em>Nothing to win</em> and no ranking, on Gno.land, where the source is there to read.
+        </h2>
+        <Link class="ab-oval" href="/questions">
+          Ask a question
+        </Link>
+      </section>
     </main>
   );
 }

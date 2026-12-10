@@ -1,0 +1,136 @@
+/* ---- the world layer: everything strictly after the references of docs/design/REFERENCES.md R36 to R41.
+   One picture of the orchard fixed behind each page, huge thin titles (Riotters, mesh3d), glass panes (McAlpine, EverSwap),
+   a numbered index that holds the page while its chapters change (Obys), tall cards that run sideways (Brandon Yasin),
+   hairline rows with a number (Alef, Dogstudio), the menu as a pane at the left (McAlpine, Dennis Snellenberg), the foot as
+   rows of links with an arrow under the name drawn as wide as the page (Alef, Akaru). Nothing from the older skins survives. ---- */
+:root {
+  --glass-fill: rgba(255, 255, 255, 0.13);
+  --glass-edge: rgba(255, 255, 255, 0.38);
+  --veil: 10, 52, 118;
+}
+
+/* ---- the mark and the name ---- */
+html body .home-link, html body .logo { text-decoration: none; }
+html body .logo { display: inline-flex; align-items: center; gap: 10px; width: auto; height: auto; color: inherit; font: 600 24px / 1 var(--text); letter-spacing: -0.04em; }
+html body .logo svg { display: block; width: 26px; height: 26px; flex: none; }
+html body .logo-name { font: inherit; }
+@media (max-width: 699px) { html body .logo { font-size: 21px; } html body .logo svg { width: 23px; height: 23px; } }
+
+/* ---- a picture of the orchard behind every inner page, deeper in blue as it scrolls ---- */
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #2d6fc2; }
+.backdrop picture, .backdrop img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.backdrop img { object-fit: cover; object-position: 62% 50%; }
+.veil { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(rgba(var(--veil), 0.42), rgba(var(--veil), 0) 28%, rgba(var(--veil), 0) 58%, rgba(var(--veil), 0.4)); }
+.veil::before { content: ''; position: absolute; inset: 0; background: rgba(var(--veil), 0.4); opacity: 0.1; }
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .veil::before { opacity: 0; animation: backdrop-veil linear both; animation-timeline: scroll(root); animation-range: 0 80svh; }
+  }
+}
+@keyframes backdrop-veil { to { opacity: 1; } }
+/* the scene of an inner page is fixed and fills the window while the page scrolls over it */
+html.gl body:has(.page.world) .scene3d { position: fixed; inset: 0; width: 100%; height: 100svh; }
+html.gl body:has(.page.world) .scene3d::after { display: none; }
+.page.world { position: relative; color: #fff; }
+body:has(.page.world) { background: #0c2f66; }
+
+/* ---- the cover: one huge thin title low on the picture, a hairline, one line, a cue (Riotters "Capabilities", mesh3d) ---- */
+.cover { position: relative; z-index: 2; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; min-height: 100svh; margin-top: calc(-1 * var(--head, 72px)); padding: calc(var(--head, 72px) + 24px) var(--edge) clamp(22px, 4.4vh, 48px); }
+.cover h1 { max-width: 11ch; margin: 0; font: 200 clamp(60px, 13.4vw, 236px) / 0.86 var(--text); letter-spacing: -0.065em; text-wrap: balance; text-shadow: 0 2px 40px rgba(0, 40, 110, 0.28); }
+.cover h1[data-long], .cover.long h1 { max-width: 13ch; font-size: clamp(46px, 8vw, 142px); line-height: 0.9; }
+.cover-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px 40px; margin-top: clamp(24px, 4.4vh, 52px); padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.55); }
+.cover-foot .lead { max-width: 30ch; margin: 0; font: 400 clamp(15px, 1.2vw, 18px) / 1.45 var(--text); text-shadow: 0 1px 14px rgba(0, 40, 100, 0.5); }
+.cover-foot .button { margin-right: auto; margin-left: 28px; }
+.cue { display: inline-flex; align-items: center; gap: 10px; font: 500 11px / 1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.cue::after { content: ''; width: 9px; height: 9px; border: 1px solid #fff; rotate: 45deg; }
+@media (max-width: 699px) {
+  .cover h1 { max-width: none; font-size: clamp(54px, 18vw, 96px); }
+  .cover h1[data-long], .cover.long h1 { font-size: clamp(40px, 12.4vw, 70px); }
+  .cover-foot { flex-wrap: wrap; }
+  .cover-foot .button { margin-left: 0; }
+  .cue { display: none; }
+}
+
+/* ---- the index (Obys' numbered list, Riotters' Capabilities): the page holds while its chapters take turns ---- */
+
+/* ---- tall cards that run sideways (Brandon Yasin's cases / archive / about) ---- */
+.cards { position: relative; z-index: 2; }
+.cards[data-pinned] .cards-stage { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: center; height: 100svh; overflow: hidden; padding-top: calc(var(--head, 72px) + 8px); }
+.cards-track { display: flex; gap: clamp(14px, 1.6vw, 26px); margin: 0; padding: 0 var(--edge); list-style: none; width: max-content; transform: translateX(var(--x, 0px)); will-change: transform; }
+.cards:not([data-pinned]) .cards-track { width: auto; padding-bottom: 18px; overflow-x: auto; transform: none; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.cards-bar { display: none; }
+.cards[data-pinned] .cards-bar { display: block; height: 1px; margin: clamp(20px, 3.6vh, 40px) var(--edge) 0; background: rgba(255, 255, 255, 0.4); }
+.cards-bar i { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: #fff; }
+.card { flex: none; width: clamp(250px, 23vw, 390px); scroll-snap-align: start; }
+.card a { position: relative; display: flex; flex-direction: column; gap: 14px; height: 100%; padding: 16px 16px 18px; border-radius: 18px; color: #1d1b17; background: #ece6da; text-decoration: none; transition: translate 600ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 600ms; }
+.card a::after { content: none; }
+.card a:hover { translate: 0 -10px; box-shadow: 0 36px 70px rgba(4, 30, 90, 0.38); }
+.card a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.card .name { margin: 0; padding: 0; color: #1d1b17; font: 300 clamp(22px, 2.1vw, 34px) / 1.02 var(--text); letter-spacing: -0.045em; text-shadow: none; }
+.card .card-n { font: 500 11px / 1 var(--mono); letter-spacing: 0.08em; }
+.card-art { display: block; overflow: hidden; border-radius: 10px; }
+.card-art img, .card-art svg { display: block; width: 100%; aspect-ratio: 4 / 5; height: auto; object-fit: cover; border-radius: 0; transition: scale 900ms cubic-bezier(0.16, 1, 0.3, 1); }
+.card a:hover .card-art img, .card a:hover .card-art svg { scale: 1.05; }
+.card a > .meta { margin: 0; padding: 0; color: #5d584d; font: 500 11px / 1.4 var(--mono); letter-spacing: 0.06em; text-shadow: none; }
+.rows .card { width: auto; }
+.card .meta { display: flex; flex-direction: column; gap: 10px; }
+.card .twine { position: relative; display: block; width: 100%; height: 14px; overflow: visible; }
+.card .twine::before { content: ''; position: absolute; top: 50%; right: 0; left: 0; height: 1px; background: #1d1b17; opacity: 0.5; }
+.card .twine i { top: 50%; width: 9px; height: 9px; translate: 0 -50%; background: #1d1b17; box-shadow: none; }
+@media (max-width: 899px) { .card { width: min(74vw, 320px); } }
+
+/* ---- the foot of a page that is not a scene ---- */
+.world-below { position: relative; z-index: 2; padding: clamp(40px, 8vh, 96px) var(--edge) clamp(60px, 10vh, 120px); background: none !important; color: #fff; }
+.world-below::before { content: none !important; }
+.world-below .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 0; }
+.world-below .note { font: 400 17px / 1.5 var(--text); }
+html body .world-below .on-table h2 { margin: 0 0 8px; font: 200 clamp(34px, 5vw, 84px) / 1 var(--text); letter-spacing: -0.055em; }
+
+/* the ledger and the questions: hairline rows with a number (Alef, Dogstudio, Obys) */
+.ledger { margin: 0 0 clamp(48px, 8vh, 96px); border-top: 1px solid rgba(255, 255, 255, 0.55); }
+.ledger div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px clamp(24px, 6vw, 120px); align-items: baseline; margin: 0 !important; padding: clamp(20px, 3.4vh, 34px) 0; border-bottom: 1px solid rgba(255, 255, 255, 0.55); }
+html body .ledger dt { display: flex; align-items: baseline; gap: 18px; font: 200 clamp(26px, 3.6vw, 60px) / 1 var(--text); letter-spacing: -0.05em; }
+.ledger dt b { font: 500 11px / 1 var(--mono); letter-spacing: 0.1em; }
+.ledger dd { max-width: 34em; margin: 0; font: 400 clamp(15px, 1.2vw, 18px) / 1.5 var(--text); }
+.ledger a { color: #fff; }
+@media (max-width: 899px) { .ledger div { grid-template-columns: 1fr; } }
+.check { padding: clamp(24px, 3vw, 48px); border: 1px solid var(--glass-edge); border-radius: 28px; background: var(--glass-fill); -webkit-backdrop-filter: blur(34px) saturate(1.6); backdrop-filter: blur(34px) saturate(1.6); }
+html body .check h2 { margin: 0 0 18px; font: 200 clamp(32px, 4.4vw, 72px) / 1 var(--text); letter-spacing: -0.055em; }
+.check .proved { margin: 0 0 8px; font: 400 16px / 1.5 var(--text); }
+.check .path { display: block; overflow-wrap: anywhere; font: 500 13px / 1.5 var(--mono); }
+.check .actions { margin-top: 22px; }
+
+.world .asked { max-width: none; padding: 0; border-top: 1px solid rgba(255, 255, 255, 0.55); }
+.world .more-of { border-bottom: 1px solid rgba(255, 255, 255, 0.55); }
+.world .more-of summary { gap: 18px; min-height: 0; padding: clamp(18px, 2.6vh, 28px) 0; }
+.more-n { flex: none; width: 3ch; font: 500 11px / 1 var(--mono); letter-spacing: 0.1em; }
+html body .world .more-of summary h2 { flex: 1; margin: 0; color: #fff; font: 200 clamp(24px, 3.2vw, 52px) / 1.05 var(--text); letter-spacing: -0.045em; }
+.world .more-of summary::after { content: '+'; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #fff; border-radius: 50%; color: #fff; font: 300 22px / 1 var(--text); transition: rotate 400ms cubic-bezier(0.16, 1, 0.3, 1), background 300ms, color 300ms; }
+.world .more-of[open] summary::after { content: '+'; rotate: 45deg; background: #fff; color: #0f3a78; }
+.world .more-of summary:hover h2 { color: #fff; }
+.world .more-of > div { max-width: 40em; margin-left: calc(3ch + 18px); padding: 0 0 clamp(20px, 3vh, 34px); font: 400 clamp(16px, 1.3vw, 20px) / 1.55 var(--text); }
+.world .more-of a { color: #fff; }
+@media (max-width: 699px) { .world .more-of > div { margin-left: 0; } }
+
+/* ---- buttons: one white pill, one pill of glass ---- */
+html body .primary, html.gl body .primary { color: #0f3a78; background: #fff; border: 0; text-shadow: none; }
+html body .primary:hover:not(:disabled) { background: #dfeaff; }
+html body .textlink { color: #fff; }
+
+/* ---- home below the journey: the same glass world, the engraving on one rounded sheet, the founders as cards ---- */
+
+/* ---- the menu: a pane of frosted glass at the left, the page showing beside it (McAlpine; Dennis Snellenberg's small label and dot) ---- */
+
+@starting-style { .menu[open] { clip-path: inset(0 100% 0 0); } }
+
+/* ---- the foot of the site: the links as hairline rows with an arrow at the right (Alef, Akaru), the name as wide as the page ---- */
+
+/* the older skin's numerals and bands on the questions page */
+html.gl #app .questions .more-of summary::before, html.gl #app .world .more-of summary::before { content: none !important; }
+
+/* the cord that turns the tree belongs to the first screen of the home page */
+body:has(.page.world) .turn { display: none; }
+
+/* the foot: the line in thin type like every title, the name in heavy lowercase as wide as the page and cut by the edge (rejouice, Akaru) */
+

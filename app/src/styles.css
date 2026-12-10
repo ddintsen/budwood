@@ -93,18 +93,7 @@ ul, ol { padding: 0; list-style: none; }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 
 /* ---- header, menu, wordmark ---- */
-header {
-  position: relative;
-  z-index: 4;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s5);
-  height: var(--head);
-  padding: var(--s5) var(--edge) 0;
-  pointer-events: none;
-}
-header > .home-link, header .bar > *, header .pages > * { pointer-events: auto; }
+
 .bar { display: flex; align-items: center; gap: var(--s5); }
 .home-link { display: inline-flex; align-items: center; min-height: 44px; border-radius: var(--r); color: var(--fg); }
 .logo { display: block; width: auto; height: 32px; }
@@ -115,25 +104,6 @@ header > .home-link, header .bar > *, header .pages > * { pointer-events: auto; 
 .navlink:hover { text-decoration: underline; text-underline-offset: 7px; }
 .navlink[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; }
 .menu-open { display: none; align-items: center; gap: var(--s2); min-height: 44px; padding: 0 var(--s2); border: 0; border-radius: var(--r); background: none; color: var(--fg); font: 600 var(--fs-action) / var(--lh-action) var(--text); cursor: pointer; }
-header .button { padding: 0 var(--s4); white-space: nowrap; }
-
-.menu {
-  position: fixed; inset: 0;
-  width: 100%; max-width: none; height: 100%; max-height: none;
-  padding: 0 var(--edge) var(--s5);
-  border: 0;
-  overflow-y: auto; overscroll-behavior: contain;
-  color: #f4e7c4;
-  background: linear-gradient(#08304a, #0f2429);
-}
-.menu::backdrop { background: #0f2429; }
-.menu .home-link { color: #f4e7c4; }
-.menu .logo-graft { fill: #ffb562; }
-.menu-head { display: flex; align-items: center; justify-content: space-between; height: var(--head); }
-.menu-close { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin-right: -12px; border: 0; border-radius: var(--r); background: none; color: inherit; font-size: 24px; cursor: pointer; }
-.menu nav { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s2); margin-top: var(--s6); }
-.menu .navlink { min-height: 52px; color: #f4e7c4; font: 600 var(--fs-section) / var(--lh-section) var(--display); letter-spacing: -0.01em; }
-.menu :focus-visible { outline: 3px solid #f4e7c4; outline-offset: 3px; }
 
 /* ---- actions ---- */
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4); margin-top: var(--gap-actions); }
@@ -184,7 +154,7 @@ header .button { padding: 0 var(--s4); white-space: nowrap; }
 .strip a:focus-visible, .strip .textbutton:focus-visible { outline-color: var(--paper); }
 
 /* ---- the ground below the first screen, and the footer ---- */
-.below, .foot { --fg: #fff; --soft: #d9d2cd; --warm: #ffb562; position: relative; z-index: 2; color: var(--fg); background: var(--ink); }
+.below { --fg: #fff; --soft: #d9d2cd; --warm: #ffb562; position: relative; z-index: 2; color: var(--fg); background: var(--ink); }
 .below { display: flow-root; padding: var(--s1) var(--edge) 0; } /* flow-root: a first section keeps its space inside the ground */
 .below .primary { color: var(--ink); background: var(--paper); }
 .below .primary:hover:not(:disabled) { background: var(--horizon); }
@@ -222,11 +192,8 @@ header .button { padding: 0 var(--s4); white-space: nowrap; }
 figure figcaption { margin-top: var(--s3); color: var(--soft); max-width: 44em; }
 .tile { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: var(--r); object-fit: cover; }
 svg.tile.flat { padding: var(--s3) var(--s3) 0; background: linear-gradient(var(--sky) 0, var(--horizon) 100%); }
-.figures { display: grid; gap: var(--s5); margin-top: var(--s6); }
-.figures.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.figures.two { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 880px; }
-.wide-band .actions { margin-top: var(--gap-actions); }
 
+.wide-band .actions { margin-top: var(--gap-actions); }
 
 .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s7); margin-top: var(--gap-section); }
 .trio h2 + p { margin-top: var(--gap-title); }
@@ -410,12 +377,12 @@ legend { margin-bottom: var(--s2); padding: 0; }
     --ground: 144px;
   }
   h1 { letter-spacing: -0.01em; }
-  header { gap: var(--s2); padding-top: 14px; }
+
   .logo { height: 28px; }
   .bar { gap: var(--s1); }
-  header .button { min-height: 44px; padding: 0 14px; font-size: 15px; }
+
   .menu-open { font-size: 15px; }
-  .menu-head { height: calc(var(--head) + 14px); padding-top: 14px; }
+
   .wide { display: none; }
   .narrow { display: inline; }
 
@@ -452,9 +419,7 @@ legend { margin-bottom: var(--s2); padding: 0; }
 
   .band { margin-top: var(--gap-section); }
   .band:first-child, .note:first-child { margin-top: var(--s7); }
-  .figures { gap: var(--s3); }
-  .figures.three figcaption { font-size: 12px; line-height: 16px; }
-  .figures.two { grid-template-columns: minmax(0, 1fr); gap: var(--s6); }
+
   .later { grid-template-columns: minmax(0, 1fr); }
   .ledger { margin-top: var(--s7); }
   .ledger div + div { margin-top: var(--s6); }
@@ -484,7 +449,7 @@ legend { margin-bottom: var(--s2); padding: 0; }
 }
 @media (max-width: 359px) {
   .logo { height: 24px; }
-  header .button { padding: 0 10px; }
+
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -518,7 +483,7 @@ html.gl .scene3d.ghost, html.gl .tag.ghost, html.gl .twine.ghost, html.gl .turn.
 /* the flat drawing that stands in while the 3D scene loads has pale spring hills: on the blue hour they read as a grey band */
 html.gl .distance { display: none; }
 html.gl .scene3d.silhouette canvas { filter: brightness(0.5) saturate(0.7); }
-html.gl header, html.gl .screen, html.gl .hero-words, html.gl .hero .caption { text-shadow: 0 1px 14px rgba(4, 20, 30, 0.55); }
+html.gl .screen, html.gl .hero-words, html.gl .hero .caption { text-shadow: 0 1px 14px rgba(4, 20, 30, 0.55); }
 html.gl .skip { color: var(--on-cream); background: var(--cream); }
 html.gl .primary, html.gl .below .primary, html.gl .screen > .actions .primary { color: var(--on-cream); background: var(--cream); text-shadow: none; }
 html.gl .primary:hover:not(:disabled), html.gl .below .primary:hover:not(:disabled) { background: #fff4d8; }
@@ -527,11 +492,10 @@ html.gl .secondary:hover:not(:disabled), html.gl .below .secondary:hover:not(:di
 html.gl .screen > .actions :focus-visible { outline-color: var(--cream); }
 
 /* the composed first screen keeps its table bright: only the last strip of grass joins the ground */
-html.gl body:has(.home-page) .scene::after, html.gl body:has(.home-page) .poster::after { height: 64px; }
 
 /* the pages: a still of the scene behind the opening, joined to the ground without an edge */
 html.gl .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(rgba(12, 31, 40, 0) calc(100% - 220px), rgba(12, 31, 40, 0.72) calc(100% - 90px), var(--deep) 100%), linear-gradient(90deg, rgba(6, 28, 44, 0.74) 0, rgba(6, 28, 44, 0.5) 32%, rgba(6, 28, 44, 0) 58%); }
-html.gl .below, html.gl .foot { --fg: var(--cream); --soft: var(--mist); }
+html.gl .below { --fg: var(--cream); --soft: var(--mist); }
 html.gl .below { background: linear-gradient(var(--deep) 0, #0f2429 min(320px, 30%), #0d2b3d 60%, var(--deep) 100%); } /* a short page keeps its stops in order: no step */
 html.gl svg.tile.flat { background: linear-gradient(#3b7c93 0, #8fb9bf 58%, #e8cdb0 100%); }
 
@@ -593,38 +557,6 @@ html.gl .rings:focus-visible .ring.current .hit { stroke: var(--cream); }
 .turn .word { color: #f4e7c4; font: 600 var(--fs-small) / var(--lh-small) var(--text); text-shadow: 0 1px 8px rgba(3, 14, 22, 0.9); white-space: nowrap; }
 
 /* ---- the composed first screen: the words stand in the left sky, to the measure of the 1440×900 frame ---- */
-html.gl .screen.home { --u: min(0.069444vw, 0.111111vh); --strip: 92px; width: auto; max-width: none; padding: max(var(--s5), calc(164 * var(--u) - 72px)) 0 0 calc(72 * var(--u)); }
-html.gl .home-page .strip { --strip: 92px; }
-html.gl .screen.home h1 { max-width: none; font-size: calc(var(--fs-hero) * var(--u) / 1px); line-height: calc(66 / 68); }
-.screen.home h1 { font-size: var(--fs-hero); line-height: var(--lh-hero); }
-.screen.home h1 span { display: block; }
-.screen.home .lead { max-width: 480px; }
-html.gl .screen.home h1 { font-size: max(44px, calc(68 * var(--u))); line-height: calc(66 / 68); }
-html.gl .screen.home h1 span { display: block; white-space: nowrap; }
-html.gl .screen.home > .lead { width: max(360px, calc(484 * var(--u))); max-width: none; margin-top: max(var(--s4), calc(24 * var(--u))); color: var(--mist); font-size: max(16px, calc(19 * var(--u))); line-height: 1.5; }
-html.gl .screen.home .actions { flex-wrap: nowrap; column-gap: var(--s6); margin-top: max(var(--s6), calc(48 * var(--u))); }
-html.gl .screen.home .actions .button { min-height: max(48px, calc(52 * var(--u))); }
-html.gl .screen.home .actions .primary { min-width: max(168px, calc(188 * var(--u))); }
-html.gl .screen.home .actions .secondary { padding: 0; border: 0; background: none; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
-html.gl .screen.home .actions .secondary:hover { background: none; text-decoration-thickness: 3px; }
-html.gl .screen.home .table-card {
-  position: absolute; z-index: 2; max-width: none; margin: 0; padding: var(--s2) var(--s4);
-  top: calc(var(--stage-y, 600px) + 56px * var(--stage-s, 1) - var(--head)); left: calc(var(--stage-x, 920px) + 322px * var(--stage-s, 1)); width: max(206px, calc(222px * var(--stage-s, 1)));
-  color: var(--on-cream); background: var(--cream); border-radius: var(--r); font-size: max(13px, calc(14px * var(--stage-s, 1))); line-height: 1.36; text-shadow: none;
-  box-shadow: inset 0 0 18px rgba(176, 126, 82, 0.24); transform: rotate(-1.2deg);
-}
-html.gl .home-page .strip { flex-direction: column-reverse; align-items: flex-start; justify-content: flex-start; gap: var(--s2); width: max(430px, min(34.7222vw, 55.5556vh)); height: var(--strip); min-height: 0; padding: 0 0 var(--s3) min(5vw, 8vh); background: none; font-size: 13px; line-height: 17px; }
-html.gl .home-page .strip .state { max-width: 440px; text-align: left; }
-html.gl body:has(.home-page) header { padding-right: min(5vw, 8vh); padding-left: min(5vw, 8vh); }
-
-@media (orientation: portrait) and (min-width: 700px) {
-  html.gl .screen.home { --u: min(0.13vw, 0.1vh); width: auto; padding: max(var(--s5), calc(96 * var(--u) - 72px)) var(--edge) 0; }
-  html.gl .screen.home h1 { font-size: calc(52 * var(--u)); }
-  html.gl .screen.home h1 span { display: inline; white-space: normal; }
-  html.gl .screen.home > .lead { width: min(600px, 100%); margin-top: var(--s4); }
-  html.gl .screen.home .actions { margin-top: var(--s6); }
-  html.gl body:has(.home-page) header { padding-right: var(--edge); padding-left: var(--edge); }
-}
 
 @media (max-width: 699px) {
   html.gl { --strip: 88px; }
@@ -635,19 +567,8 @@ html.gl body:has(.home-page) header { padding-right: min(5vw, 8vh); padding-left
   .turn { right: 16px; top: calc(var(--hero) - 210px); gap: 10px; }
   html.gl body:has(.rings3d) .tag, html.gl body:has(.rings3d) .twine { opacity: 0; pointer-events: none; } /* picking on a phone: the words come first, the tags wait */
   .turn .word { font-size: 12px; }
-  html.gl body:has(.home-page) header { padding-right: 20px; padding-left: 20px; }
 
-  html.gl .screen.home { --strip: 52px; padding: var(--s3) var(--edge) 64px; }
-  html.gl .home-page .strip { --strip: 52px; }
-  html.gl .home-page .strip .entry { display: none; } /* a phone keeps the preview line here; the entry line is in the footer */
-  html.gl .screen.home h1 { font-size: min(var(--fs-hero), 10.2vw); line-height: calc(40 / 38); }
-  html.gl .screen.home > .lead { width: auto; margin-top: var(--gap-title); font-size: var(--fs-lead); line-height: var(--lh-lead); }
-  html.gl .screen.home > .actions { bottom: var(--s2); column-gap: var(--s5); margin: 0; }
-  html.gl .screen.home .actions .button { min-height: 48px; }
-  html.gl .screen.home .actions .primary { flex: 0 0 52%; min-width: 0; padding: 0 var(--s2); }
-  html.gl .screen.home .actions .secondary { flex: 1; justify-content: center; padding: 0; background: none; border: 0; }
-  html.gl .screen.home .table-card { z-index: 3; top: calc(min(var(--stage-y, 500px) + 132px * var(--stage-s, 1), var(--hero) - 146px) - var(--head)); left: calc(var(--stage-x, 188px) - 24px * var(--stage-s, 1)); width: max(150px, calc(180px * var(--stage-s, 1))); padding: 6px var(--s3); font-size: 12px; line-height: 16px; }
-  html.gl .home-page .strip { z-index: 2; width: auto; height: auto; min-height: calc(var(--strip) + 68px); gap: 6px; padding: 76px var(--edge) var(--s1); background: linear-gradient(rgba(9, 24, 34, 0), rgba(9, 24, 34, 0.46) 26px, rgba(9, 24, 34, 0.92) 46px, rgba(12, 31, 40, 1)); font-size: 12px; line-height: 16px; }
+ /* a phone keeps the preview line here; the entry line is in the footer */
 
   html.gl .hero .plate { -webkit-mask-image: linear-gradient(transparent 0, #000 30%); mask-image: linear-gradient(transparent 0, #000 30%); }
   html.gl .hero picture.plate { margin-top: calc(-1 * var(--s5)); }
@@ -656,10 +577,7 @@ html.gl body:has(.home-page) header { padding-right: min(5vw, 8vh); padding-left
   html.gl .hero picture.plate { position: relative; }
   html.gl .hero picture.plate::after { content: ''; position: absolute; right: 0; bottom: 0; left: 0; height: 90px; background: linear-gradient(rgba(12, 31, 40, 0), var(--deep)); }
 }
-@media (max-width: 699px) and (max-height: 700px) {
-  html.gl .screen.home h1 { font-size: 30px; }
-  html.gl .screen.home > .lead { margin-top: var(--s2); font-size: 15px; line-height: 22px; }
-}
+
 @media (prefers-reduced-motion: reduce) {
   html.gl .scene3d, html.gl .tag, html.gl .twine, html.gl .rings3d, .turn { transition: none !important; }
 }
@@ -732,9 +650,6 @@ html.gl .hung-wishes li { color: var(--on-cream); background: var(--cream); }
 html.gl body:has(.story) { background: var(--deep); }
 html.gl .story-stage { background: linear-gradient(#061f33 0, #0f4c69 48%, #1c6a86 62%, var(--deep) 84%); }
 html.gl .chapter { text-shadow: 0 1px 14px rgba(4, 20, 30, 0.7); }
-/* the first screen carries the header: a soft dusk behind it, where blossom reaches up */
-html.gl .ch-table::before { content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: 176px; background: linear-gradient(rgba(5, 24, 38, 0.82), rgba(5, 24, 38, 0.6) 46%, rgba(5, 24, 38, 0)); pointer-events: none; }
-html.gl .chapter .words::before { content: ''; position: absolute; z-index: -1; inset: -96px -168px; background: radial-gradient(closest-side, rgba(5, 24, 38, 0.74), rgba(5, 24, 38, 0.54) 52%, rgba(5, 24, 38, 0)); pointer-events: none; }
 html.gl .story-end { color: var(--cream); background: linear-gradient(rgba(12, 31, 40, 0), rgba(12, 31, 40, 0.86) 130px, var(--deep) 220px); --fg: var(--cream); }
 html.gl .story-end .primary { color: var(--on-cream); background: var(--cream); }
 html.gl .story-end .secondary { color: var(--cream); border: 0; }
@@ -770,7 +685,6 @@ html.gl .chapter .primary { color: var(--on-cream); background: var(--cream); te
   .hung-wishes li, .hung-wishes li:nth-child(n) { position: relative; top: auto; left: auto; padding: 6px 10px 6px 28px; font-size: 14px; line-height: 20px; }
   .hung-wishes li::before { left: 9px; width: 9px; height: 9px; margin-top: -4.5px; }
   .story-end { padding-top: 176px; }
-  html.gl .chapter .words::before { inset: -72px; background: radial-gradient(closest-side, rgba(5, 24, 38, 0.76), rgba(5, 24, 38, 0.6) 62%, rgba(5, 24, 38, 0)); }
   .chapter:has(.still) { min-height: max(100svh, 780px); }
   .still-trees { right: 0; bottom: 14%; width: 60%; height: 34%; }
   .still-4 .still-trees { right: 4%; bottom: 8%; width: 70%; height: 18%; }
@@ -792,29 +706,12 @@ html.gl .chapter .primary { color: var(--on-cream); background: var(--cream); te
 
 /* ---- home, below the first screen: one large sentence, wood that moves, wishes at size (REFERENCES.md R23-R24) ---- */
 
-.home-page .stack { margin-top: calc(var(--s9) * 1.75); }
-.home-page .stack > h2, .home-page .wished h2 { max-width: 9em; font-size: clamp(40px, 6.2vw, 100px); line-height: 0.98; letter-spacing: -0.035em; }
-
-
-@media (max-width: 699px) {
-}
-
 /* the first screen arrives line by line; opacity and focus only, so the scene still measures the words where they stand */
-@media (prefers-reduced-motion: no-preference) {
-  html.arrived .screen.home h1 span { animation: focus-in 900ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-  html.arrived .screen.home h1 span:nth-child(2) { animation-delay: 110ms; }
-  html.arrived .screen.home h1 span:nth-child(3) { animation-delay: 220ms; }
-  html.arrived .screen.home .lead, html.arrived .screen.home .actions, html.arrived .screen.home .table-card { animation: arrive 700ms cubic-bezier(0.2, 0.8, 0.2, 1) 340ms both; }
-}
+
 @keyframes focus-in { from { opacity: 0; filter: blur(12px); } to { opacity: 1; filter: blur(0); } }
 
 /* motion tied to the scroll, where the browser has it; elsewhere everything simply stands there, lit */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    @media (max-width: 699px) {
-    }
-  }
-}
+
 @keyframes lit { from { color: color-mix(in srgb, var(--fg) 42%, transparent); } to { color: var(--fg); } }
 @keyframes from-left { from { translate: -7vw 0; } to { translate: 0 0; } }
 @keyframes from-right { from { translate: 7vw 0; } to { translate: 0 0; } }
@@ -823,15 +720,11 @@ html.gl .chapter .primary { color: var(--on-cream); background: var(--cream); te
 @keyframes drift-far { from { translate: 0 72px; } to { translate: 0 -72px; } }
 
 /* on a wide screen the first words step back as the page is scrolled into the orchard */
-@media (min-width: 700px) and (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    .screen.home { animation: step-back linear both; animation-timeline: scroll(root); animation-range: 0 72vh; }
-  }
-}
+
 @keyframes step-back { to { opacity: 0.08; translate: 0 -56px; } }
 
 /* ---- one screen passes into the next (router.jsx) ---- */
-#app > header { view-transition-name: masthead; }
+
 ::view-transition-old(root) { animation: 220ms cubic-bezier(0.4, 0, 1, 1) both pass-out; }
 ::view-transition-new(root) { animation: 520ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both pass-in; }
 @keyframes pass-out { to { opacity: 0; translate: 0 -14px; } }
@@ -857,31 +750,23 @@ html.gl .chapter .primary { color: var(--on-cream); background: var(--cream); te
   .button, .button::before { transition: none; }
 }
 
-.home-page .below { overflow-x: clip; } /* lines that slide in never widen the page */
+ /* lines that slide in never widen the page */
 
 /* a wide screen sets the first words large, a word or two to a line, clear of the crown */
-@media (min-width: 700px) and (min-height: 640px) and (orientation: landscape) {
-  html.gl .screen.home h1 span:first-child { max-width: 5.4em; white-space: normal; } /* wraps by itself: the words stay one line of text */
-  html.gl .screen.home h1 { font-size: max(56px, calc(100 * var(--u))); line-height: 0.93; letter-spacing: -0.045em; }
-  html.gl .screen.home h1 span:last-child { color: #ffbe6e; }
-}
-html.gl .screen.home > .actions .button.secondary::before { display: none; } /* the second action stays a link */
-html.gl .screen.home > .actions .button.secondary:hover:not(:disabled) { color: var(--cream); }
 
-@media (min-width: 700px) and (min-height: 640px) and (orientation: landscape) {
-  html.gl .screen.home > .actions .primary { min-height: 56px; padding: 0 var(--s6); border-radius: var(--r); font-size: 17px; }
-}
+ /* the second action stays a link */
+
 /* a sliding line is only as wide as its words, so its box never leaves the page */
 
 /* ---- the other pages in the home's voice (R23): larger words, pictures that open, a name that closes the page ---- */
 .hero-words { max-width: 640px; }
 .hero h1 { font-size: clamp(44px, 6.4vw, 96px); line-height: 0.96; letter-spacing: -0.042em; }
 .below .band h2, .below .stack > h2, .below .trio h2, .below .journey h2, .below .later h2 { font-size: clamp(30px, 3.8vw, 56px); line-height: 1.02; letter-spacing: -0.032em; }
-.below .figures .tile { border-radius: var(--r); }
+
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .below .band:not(.wished) > .band-body, .below .trio > * { animation: come-up linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
-    .below .figures .tile { animation: open linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+
   }
 }
 @keyframes come-up { from { translate: 0 56px; } to { translate: 0 0; } }
@@ -910,13 +795,13 @@ main h2[id] { scroll-margin-top: var(--s7); }
 @keyframes closer { from { transform: scale(1.1); } to { transform: scale(1.24); } }
 
 /* ---- an elegant cut of the large words (R25, Era Residence): narrow, light and tall, set in steps ---- */
-.hero h1, .screen.home h1 { font-stretch: 78%; font-weight: 300; letter-spacing: -0.022em; }
-.below .band h2, .say h2, .home-page .stack > h2, .home-page .wished h2, .home-page .wishes li { font-stretch: 78%; font-weight: 400; letter-spacing: -0.022em; }
+.hero h1 { font-stretch: 78%; font-weight: 300; letter-spacing: -0.022em; }
+.below .band h2, .say h2 { font-stretch: 78%; font-weight: 400; letter-spacing: -0.022em; }
 .hero-words { max-width: 720px; }
 .hero h1 { max-width: none; font-size: clamp(48px, 7.5vw, 124px); line-height: 0.9; }
-.hero h1 span, .screen.home h1 span:last-child { font-weight: 300; }
+.hero h1 span { font-weight: 300; }
 .hero h1 span { display: block; }
-.hero h1 span:last-child, .screen.home h1 span:last-child { font-weight: 700; }
+.hero h1 span:last-child { font-weight: 700; }
 html.gl .hero h1 span:last-child { color: #ffbe6e; }
 .hero-under { display: flex; align-items: flex-start; gap: var(--s5); margin-top: var(--s6); }
 .hero-under .lead { max-width: 22em; margin: 0; }
@@ -924,20 +809,13 @@ html.gl .hero h1 span:last-child { color: #ffbe6e; }
   .hero h1 span:nth-child(2) { padding-left: 1.05em; }
   .hero h1 span:last-child { padding-left: 0.36em; }
 }
-@media (min-width: 700px) and (prefers-reduced-motion: no-preference) {
-}
+
 @keyframes turn { to { rotate: 360deg; } }
-@media (min-width: 700px) and (min-height: 640px) and (orientation: landscape) {
-  html.gl .screen.home h1 { font-size: max(58px, calc(112 * var(--u))); line-height: 0.9; letter-spacing: -0.022em; }
-  html.gl .screen.home h1 span:first-child { max-width: 4.5em; }
-  html.gl .screen.home h1 span:nth-child(2) { padding-left: 0.7em; }
-  html.gl .screen.home h1 span:last-child { padding-left: 0.28em; }
-}
 
 /* ---- less to read on a first screen: a short line of description, and at the foot one small way down ---- */
 .hero-under .lead { max-width: 17em; font-size: 16px; line-height: 25px; }
 .hero-under { align-items: center; }
-html.gl .screen.home .lead { max-width: 22em; font-size: 16px; line-height: 25px; }
+
 .hero-next { display: none; }
 @media (min-width: 700px) {
   .hero-next { display: flex; align-items: flex-end; align-self: flex-start; gap: var(--s3); min-width: 240px; min-height: 64px; margin-top: auto; padding: var(--s3) 0 0; border: 0; background: none; color: inherit; font: 600 15px / 20px var(--text); text-align: left; cursor: pointer; transition: color 240ms; }
@@ -953,7 +831,7 @@ html.gl .screen.home .lead { max-width: 22em; font-size: 16px; line-height: 25px
 @media (prefers-reduced-motion: reduce) { .hero-drop::after, .hero-roll > span { animation: none; } }
 
 /* ---- the header: three pages in sight, the rest under one word ---- */
-#app > header { z-index: 40; }
+
 .pages .navlink { font-size: 16px; }
 .more { position: relative; display: inline-flex; }
 .more-open { gap: 7px; padding: 0; border: 0; background: none; cursor: pointer; }
@@ -971,7 +849,7 @@ html .more-list .navlink:focus-visible { outline: 3px solid #1e1512; outline-off
 
 /* ---- sizes: words that are read are never small; the first block sits further in and lower ---- */
 .hero h1 { font-size: clamp(50px, 7.9vw, 132px); }
-.hero-under .lead, html.gl .screen.home .lead { font-size: 18px; line-height: 28px; }
+.hero-under .lead { font-size: 18px; line-height: 28px; }
 .hero-under .lead { max-width: 18em; }
 .below .band-body > p { font-size: 18px; line-height: 29px; }
 .hero-next { font-size: 16px; }
@@ -980,30 +858,24 @@ html .more-list .navlink:focus-visible { outline: 3px solid #1e1512; outline-off
   .hero { padding-top: calc(var(--head) + clamp(56px, 22vh - 56px, 190px)); }
   .hero-words, .hero-next { margin-left: clamp(0px, 3.6vw, 68px); }
 }
-@media (min-width: 700px) {
-}
-@media (min-width: 700px) and (min-height: 640px) and (orientation: landscape) {
-  html.gl .screen.home { padding-top: max(var(--s5), calc(198 * var(--u) - 72px)); padding-left: calc(100 * var(--u)); }
-  html.gl .home-page .strip { padding-left: min(6.9vw, 11.1vh); }
-}
 
 /* ---- words come up from under their own line, and answer the hand ---- */
-.hero h1 span, .screen.home h1 span { overflow: hidden; margin-bottom: -0.1em; padding-right: 0.12em; padding-bottom: 0.1em; }
-.hero h1 i, .screen.home h1 i { display: block; font-style: normal; transition: font-weight 420ms cubic-bezier(0.16, 1, 0.3, 1), font-stretch 420ms cubic-bezier(0.16, 1, 0.3, 1); }
-html.arrived .screen.home h1 span { animation: none; }
+.hero h1 span { overflow: hidden; margin-bottom: -0.1em; padding-right: 0.12em; padding-bottom: 0.1em; }
+.hero h1 i { display: block; font-style: normal; transition: font-weight 420ms cubic-bezier(0.16, 1, 0.3, 1), font-stretch 420ms cubic-bezier(0.16, 1, 0.3, 1); }
+
 @media (hover: hover) {
   .hero h1 span:hover i { font-weight: 700; font-stretch: 84%; }
-  .screen.home h1 span:hover i { font-weight: 700; }
-  .hero h1 span:last-child:hover i, .screen.home h1 span:last-child:hover i { font-weight: 300; }
+
+  .hero h1 span:last-child:hover i { font-weight: 300; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html.arrived .hero h1 i, html.arrived .screen.home h1 i { animation: unmask 1100ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both; }
-  html.arrived .hero h1 span:nth-child(2) i, html.arrived .screen.home h1 span:nth-child(2) i { animation-delay: 220ms; }
-  html.arrived .hero h1 span:nth-child(3) i, html.arrived .screen.home h1 span:nth-child(3) i { animation-delay: 360ms; }
+  html.arrived .hero h1 i { animation: unmask 1100ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both; }
+  html.arrived .hero h1 span:nth-child(2) i { animation-delay: 220ms; }
+  html.arrived .hero h1 span:nth-child(3) i { animation-delay: 360ms; }
   html.arrived .hero-under .lead { animation: wipe 900ms cubic-bezier(0.16, 1, 0.3, 1) 560ms both; }
-  .hero h1 span, .screen.home h1 span { translate: calc(var(--px, 0) * var(--deep, 14px)) 0; transition: translate 800ms cubic-bezier(0.16, 1, 0.3, 1); }
-  .hero h1 span:nth-child(2), .screen.home h1 span:nth-child(2) { --deep: -20px; }
-  .hero h1 span:nth-child(3), .screen.home h1 span:nth-child(3) { --deep: 30px; }
+  .hero h1 span { translate: calc(var(--px, 0) * var(--deep, 14px)) 0; transition: translate 800ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .hero h1 span:nth-child(2) { --deep: -20px; }
+  .hero h1 span:nth-child(3) { --deep: 30px; }
   @supports (animation-timeline: view()) {
     .below .band h2, .below .stack > h2, .below .trio h2 { animation: wipe-up linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
   }
@@ -1018,29 +890,13 @@ html.arrived .screen.home h1 span { animation: none; }
 @keyframes reroll { from { color: transparent; text-shadow: 0 0 0 #f4e7c4, 0 1.8em 0 #ffbe6e; } to { color: transparent; text-shadow: 0 -1.8em 0 #f4e7c4, 0 0 0 #ffbe6e; } }
 
 /* the pages stay readable where blossoms reach the header; the cue has room for its larger letters */
-html.gl #app:has(.hero, .screen.home) > header::before { content: ''; position: absolute; inset: 0 0 -44px; z-index: -1; pointer-events: none; background: linear-gradient(rgba(6, 34, 52, 0.78), rgba(6, 34, 52, 0.4) 55%, rgba(6, 34, 52, 0)); }
+
 .hero-roll { height: 24px; line-height: 24px; }
 
 /* the home lead is read against the bright horizon; a headline line never breaks when it thickens */
-.screen.home .lead { color: #f4e7c4; text-shadow: 0 1px 14px rgba(6, 34, 52, 0.95); }
-@media (min-width: 700px) and (min-height: 640px) and (orientation: landscape) {
-  html.gl .screen.home h1 span:first-child { max-width: none; }
-  html.gl .screen.home h1 i { white-space: nowrap; }
-}
 
 /* ---- the first screen as a poster (R26): one headline from edge to edge, the tree free in the middle, the small words in the corners ---- */
-@media (min-width: 700px) and (orientation: landscape) {
-  html.gl .screen.home { padding: var(--s3) min(5vw, 8vh) 0; }
-  html.gl .screen.home h1 { display: flex; justify-content: space-between; align-items: baseline; width: 100%; max-width: none; margin: 0; font-size: var(--fit, 8.6vw); line-height: 0.95; }
-  html.gl .screen.home h1 span:nth-child(n) { flex: none; max-width: none; padding-left: 0; }
-  html.gl .screen.home h1 i { width: max-content; }
-  html.gl .screen.home > .lead { width: min(300px, 25vw); margin-top: clamp(28px, 9vh, 96px); }
-  html.gl .screen.home .actions { flex-direction: column; align-items: flex-start; width: min(300px, 25vw); row-gap: var(--s4); margin-top: var(--s5); }
-  html.gl .home-page .strip { width: calc(min(5vw, 8vh) + min(310px, 24vw)); padding-left: min(5vw, 8vh); }
-  html.gl .home-page .strip .state { max-width: none; }
-  html.gl .screen.home .table-card { top: calc(var(--stage-y, 600px) + 56px * var(--stage-s, 1) - var(--head)); }
-  html.gl .screen.home h1 span:last-child { color: #ffbe6e; font-weight: 700; }
-}
+
 @media (min-width: 700px) and (orientation: landscape) {
   .hero { display: flex; flex-direction: column; padding-top: calc(var(--head) + clamp(20px, 5vh, 56px)); padding-bottom: var(--s5); }
   .hero .hero-words { display: flex; flex: 1; flex-direction: column; align-items: flex-start; width: 100%; max-width: none; margin: 0; }
@@ -1066,11 +922,11 @@ html.gl #app:has(.hero, .screen.home) > header::before { content: ''; position: 
 /* no holes in a headline: its pieces keep a word's space and the size does the filling; under the hand a piece
    gets heavier by its outline, so the line never grows past the edge */
 @media (min-width: 700px) and (orientation: landscape) {
-  html.gl .screen.home h1, .hero .hero-words > h1 { justify-content: flex-start; column-gap: 0.14em; }
-  .hero h1 i, .screen.home h1 i { -webkit-text-stroke: 0 currentColor; transition: -webkit-text-stroke-width 320ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .hero .hero-words > h1 { justify-content: flex-start; column-gap: 0.14em; }
+  .hero h1 i { -webkit-text-stroke: 0 currentColor; transition: -webkit-text-stroke-width 320ms cubic-bezier(0.16, 1, 0.3, 1); }
 }
 @media (min-width: 700px) and (orientation: landscape) and (hover: hover) {
-  html .hero h1 span:nth-child(n):hover i, html.gl .screen.home h1 span:nth-child(n):hover i { font-weight: inherit; font-stretch: inherit; -webkit-text-stroke-width: 0.022em; }
+  html .hero h1 span:nth-child(n):hover i { font-weight: inherit; font-stretch: inherit; -webkit-text-stroke-width: 0.022em; }
 }
 
 /* a headline of two words opens like a gate: the words take the two sides and the tree stands between them */
@@ -1155,16 +1011,9 @@ html .studio label.choice.card:not(.on) { background: linear-gradient(#7aa6ae 0,
 /* buttons stand a full 48 px under the words above them */
 .studio form .actions { margin-top: 48px; }
 @media (min-width: 700px) { .hero .hero-words > .actions { margin-top: 48px; } }
-@media (min-width: 700px) and (orientation: landscape) { html.gl .screen.home .actions { margin-top: 48px; } }
 
 /* ---- phone and upright screens: the same poster as the wide page, in lines that each take the whole width (R28) ---- */
 @media (max-width: 699px), (orientation: portrait) {
-  html .screen.home h1, html.gl .screen.home h1 { display: block; width: 100%; max-width: none; margin: 0; font-size: 14vw; line-height: 0.92; letter-spacing: -0.022em; }
-  html .screen.home h1 span:nth-child(n), html.gl .screen.home h1 span:nth-child(n) { display: block; width: max-content; max-width: none; padding-left: 0; font-size: var(--line, 14vw); white-space: nowrap; }
-  html .screen.home h1 i, html.gl .screen.home h1 i { width: max-content; white-space: nowrap; }
-  html .screen.home h1 span:last-child, html.gl .screen.home h1 span:last-child { color: #ffbe6e; font-weight: 700; }
-  html.gl .screen.home > .lead { margin-top: var(--s3); font-size: 15px; line-height: 22px; }
-  html.gl .screen.home .table-card { display: none; }
 
   html .hero { min-height: 100svh; padding: var(--head) var(--edge) var(--s5); }
   html .hero:has(picture.plate) .hero-words { display: flex; flex: 1; flex-direction: column; align-items: flex-start; width: 100%; max-width: none; margin: 0; padding-top: 45svh; }
@@ -1190,28 +1039,9 @@ html .studio label.choice.card:not(.on) { background: linear-gradient(#7aa6ae 0,
 }
 
 /* the first screen of a phone: two buttons of one height at the foot */
-@media (max-width: 699px) {
-  html.gl .screen.home > .actions { column-gap: var(--s3); }
-  html.gl .screen.home .actions .button { min-height: 56px; padding: 0 var(--s2); font-size: 16px; }
-  html.gl .screen.home .actions .primary { flex: 1 1 52%; }
-  html.gl .screen.home .actions .secondary { flex: 1 1 48%; justify-content: center; border: 0; color: #f4e7c4; background: rgba(6, 28, 44, 0.66); text-decoration: none; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-}
 
 /* ---- the menu: the pages named large, one under another ---- */
-.menu nav { align-items: stretch; gap: 0; margin-top: var(--s5); }
-.menu .navlink { min-height: 62px; font-size: clamp(38px, 11.5vw, 60px); font-weight: 400; font-stretch: 78%; line-height: 1; letter-spacing: -0.022em; }
-.menu .navlink[aria-current] { color: #ffbe6e; font-weight: 700; text-decoration: none; }
-@media (max-height: 700px) { .menu .navlink { min-height: 52px; font-size: 36px; } }
-@media (prefers-reduced-motion: no-preference) {
-  .menu[open] .navlink { animation: menu-in 640ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-  .menu[open] .navlink:nth-child(2) { animation-delay: 45ms; }
-  .menu[open] .navlink:nth-child(3) { animation-delay: 90ms; }
-  .menu[open] .navlink:nth-child(4) { animation-delay: 135ms; }
-  .menu[open] .navlink:nth-child(5) { animation-delay: 180ms; }
-  .menu[open] .navlink:nth-child(6) { animation-delay: 225ms; }
-  .menu[open] .navlink:nth-child(7) { animation-delay: 270ms; }
-  .menu[open] .navlink:nth-child(8) { animation-delay: 315ms; }
-}
+
 @keyframes menu-in { from { opacity: 0; translate: 0 28px; } }
 
 /* ---- the workshop on a phone or an upright tablet: the living tree stays at the top while its pieces are chosen below ---- */
@@ -1239,7 +1069,7 @@ html .studio label.choice.card:not(.on) { background: linear-gradient(#7aa6ae 0,
 /* on the dark panel of a phone the choices that are not chosen still read as things to press */
 @media (max-width: 699px) {
   html .studio .tab:not([aria-selected='true']), html .studio label.swatch.card:not(.on) { background: rgba(244, 231, 196, 0.12); }
-  html.gl .screen.home .actions .secondary { background: rgba(244, 231, 196, 0.17); }
+
 }
 
 /* three actions on a phone (picking a branch) take two rows, the main one across; the ground band grows with them */
@@ -1255,7 +1085,7 @@ span.path { overflow-wrap: anywhere; }
 
 /* ======== say each thing once: one title and one line to a screen, the longer words opened on tap ======== */
 .tabbar { display: none; }
-#app:has(.strip) .foot > p { display: none; }
+
 .sheet { z-index: 45; }
 
 .asked { max-width: 760px; padding-top: var(--s8); }
@@ -1271,10 +1101,6 @@ span.path { overflow-wrap: anywhere; }
 .more-of > div { max-width: var(--measure); padding-bottom: var(--s5); }
 .more-of > div p + p { margin-top: var(--gap-para); }
 
-@media (max-width: 699px) {
-  html.gl .home-page .strip .entry { display: block; }
-}
-
 /* ======== a phone and an upright tablet work as an app: tabs at the foot, the trees at once, the main action in reach ======== */
 @media (max-width: 699px), (max-width: 1099px) and (orientation: portrait) {
   :root {
@@ -1289,11 +1115,10 @@ span.path { overflow-wrap: anywhere; }
   .tabbar > :focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
   html.gl .tabbar { color: #f4e7c4; background: #081b27; }
   html.gl .tabbar > [aria-current], html.gl .tabbar > .here { color: #ffbe6e; }
-  header .menu-open { display: none; }
-  .menu .navlink[data-tab] { display: none; }
+
   .sheet { bottom: calc(var(--tabs) + var(--s3)); max-height: calc(100vh - var(--tabs) - var(--s8)); }
-  .foot nav { display: none; } /* the tabs do that here */
-  #app:has(.scene-page:not(:has(> .below))) .foot { display: none; }
+ /* the tabs do that here */
+
   .chapter { min-height: max(calc(100svh - var(--tabs)), 640px); }
 
   /* a page that explains: the picture and its title, then the rest without an empty screen between */
@@ -1334,7 +1159,7 @@ span.path { overflow-wrap: anywhere; }
 }
 /* a short phone: smaller words, so the tree and the choices keep their room */
 @media (max-width: 699px) and (max-height: 740px) {
-  html .screen.home h1 span:nth-child(n), html.gl .screen.home h1 span:nth-child(n) { font-size: calc(var(--line, 14vw) * 0.76); }
+
   .turn .word { display: none; }
   .tree-room { height: 208px; }
   .screen.studio h1 { margin-top: var(--s2); }
@@ -1345,24 +1170,22 @@ span.path { overflow-wrap: anywhere; }
 /* ---- a phone's own sizes, as in an app: the headline leaves the screen to the trees, controls stand 44-48 px ---- */
 @media (max-width: 699px) {
   :root { --tabs: calc(52px + env(safe-area-inset-bottom, 0px)); }
-  html .screen.home h1, html.gl .screen.home h1,
-  html .screen.home h1 span:nth-child(n), html.gl .screen.home h1 span:nth-child(n) { font-size: min(40px, 10.6vw); line-height: 1; }
+
   html .hero .hero-words > h1, html .hero .hero-words > h1 span:nth-child(n) { font-size: min(36px, 9.6vw); line-height: 1.02; }
   html .hero .hero-words > h1 span:nth-child(n), html .hero h1 i { display: inline; width: auto; white-space: normal; }
   html .hero.list .hero-words > h1 { font-size: 30px; }
   html .screen:not(.home) h1 { font-size: 32px; line-height: 1.04; }
   html .hero .hero-under .lead { font-size: 15px; line-height: 22px; }
   .below .band h2, .below .stack > h2, .below .trio h2, .below .journey h2, .below .later h2 { font-size: 24px; line-height: 1.12; }
-  .menu .navlink { min-height: 52px; font-size: 30px; }
+
   .tabbar > * { min-height: 52px; font-size: 13px; }
-  html.gl .screen.home .actions .button { min-height: 48px; font-size: 15px; }
+
   .studio .tab { min-height: 44px; font-size: 15px; }
   .studio form .actions .primary, .studio form .actions .surprise { min-height: 48px; font-size: 16px; }
   .studio label.card .thumb { height: 76px; }
 }
 @media (max-width: 699px) and (max-height: 740px) {
-  html .screen.home h1, html.gl .screen.home h1,
-  html .screen.home h1 span:nth-child(n), html.gl .screen.home h1 span:nth-child(n) { font-size: min(34px, 9.4vw); }
+
   html .screen.studio:not(.home) h1 { font-size: 26px; }
   .studio label.card .thumb { height: 60px; }
 }
@@ -1373,18 +1196,16 @@ span.path { overflow-wrap: anywhere; }
 :root { --glass: rgba(30, 58, 74, 0.74); --glass-lift: rgba(244, 231, 196, 0.13); }
 
 /* one voice for titles: the display face, condensed, one weight, one colour; only the home keeps its amber word */
-html body .hero h1, html body .screen h1, html body .chapter h1, html body .chapter h2, html body .say h2, html body .home-page .stack > h2, html body .home-page .wished h2, html body .below h2 { font-family: var(--display); font-stretch: 80%; font-weight: 520; letter-spacing: -0.015em; }
+html body .hero h1, html body .screen h1, html body .chapter h1, html body .chapter h2, html body .say h2, html body .below h2 { font-family: var(--display); font-stretch: 80%; font-weight: 520; letter-spacing: -0.015em; }
 html.gl body .hero h1 span:nth-child(n), html body .hero h1 span:nth-child(n) i { color: inherit; font-weight: 520; }
-html body .screen.home h1 span:nth-child(n) { font-weight: 480; }
-html body .screen.home h1 span:nth-child(3) { font-weight: 640; }
 
 /* the second action and the wallet: smoked glass with a hairline, never a heavy outline */
-#app :is(.screen, .hero, .below, .chapter) .button.secondary, html.gl #app .screen.home .actions .button.secondary, #app header .button.secondary { color: #f4e7c4; background: var(--glass); border: 0; text-shadow: none; -webkit-backdrop-filter: blur(14px) saturate(1.25); backdrop-filter: blur(14px) saturate(1.25); }
+#app :is(.screen, .hero, .below, .chapter) .button.secondary { color: #f4e7c4; background: var(--glass); border: 0; text-shadow: none; -webkit-backdrop-filter: blur(14px) saturate(1.25); backdrop-filter: blur(14px) saturate(1.25); }
 @media (hover: hover) {
-  #app :is(.screen, .hero, .below, .chapter) .button.secondary:hover:not(:disabled), #app header .button.secondary:hover:not(:disabled), html.gl #app .screen.home .actions .button.secondary:hover:not(:disabled) { color: var(--on-cream); }
+  #app :is(.screen, .hero, .below, .chapter) .button.secondary:hover:not(:disabled) { color: var(--on-cream); }
 }
-#app header .button.secondary { font-size: 14px; }
-html.gl #app .screen.home > .actions .button.secondary::before { display: block; } /* the dark words of the hover stand on its fill */
+
+ /* the dark words of the hover stand on its fill */
 .pages .navlink[aria-current], .pages .navlink:hover { text-decoration-thickness: 1px; text-underline-offset: 9px; }
 
 /* the planting panel: one capsule of three, pictures that are chosen by a ring, a field that belongs to the dusk */
@@ -1414,13 +1235,13 @@ html .studio label.card.on > span.card-name { padding: 2px 10px; border-radius: 
   html body .hero:has(+ .below > .asked) { padding-bottom: 0; }
   html body .hero:has(+ .below > .asked) .hero-under { display: none; }
   html body .below > .asked:first-child { padding-top: var(--s5); }
-  #app header .button.secondary { min-height: 44px; }
+
   .varieties, .rows { gap: 10px; }
   .plot a > .name, .varieties a > h2 { font-size: 16px; line-height: 20px; padding-right: 10px; padding-left: 12px; }
   .below .band > p, .below .stack > p, .below .say p:not(.say-text) { font-size: 16px; line-height: 25px; }
 
   /* what is true about the page: one quiet line, not a block */
-  html body .strip, html.gl body .home-page .strip { flex-direction: row-reverse; flex-wrap: wrap; justify-content: space-between; align-items: baseline; align-content: flex-end; gap: 2px 12px; font-size: 11.5px; }
+  html body .strip { flex-direction: row-reverse; flex-wrap: wrap; justify-content: space-between; align-items: baseline; align-content: flex-end; gap: 2px 12px; font-size: 11.5px; }
   html body .strip p { margin: 0; color: rgba(244, 231, 196, 0.72); }
   html body .strip .entry { display: block; }
 }
@@ -1437,7 +1258,7 @@ html .studio label.card.on > span.card-name { padding: 2px 10px; border-radius: 
 }
 
 /* a word's own padding (room for its unmasking) does not widen the space between words */
-html body .hero h1 span, html body .screen.home h1 span { margin-right: -0.12em; }
+html body .hero h1 span { margin-right: -0.12em; }
 
 /* ---- a wide screen: one block of words, low and to the left; the rest of the picture belongs to the tree ---- */
 @media (min-width: 700px) and (orientation: landscape) {
@@ -1450,23 +1271,13 @@ html body .hero h1 span, html body .screen.home h1 span { margin-right: -0.12em;
   html body .hero.hero .hero-words > .actions.actions { margin-top: var(--s7); } /* buttons stand clear of the words */
   html body .hero:not(:has(.hero-next)) .hero-words > h1 { margin-bottom: 0; }
 
-  html.gl body #app .screen.home h1 { display: block; width: auto; max-width: none; margin-top: clamp(20px, 9vh, 110px); font-size: clamp(50px, 5.6vw, 88px); line-height: 0.98; }
-  html.gl body #app .screen.home h1 span:nth-child(n) { display: block; width: max-content; max-width: none; padding-left: 0; font-size: inherit; }
-  html.gl body #app .screen.home h1 i { width: max-content; }
-  html.gl body #app .screen.home > .lead { width: min(330px, 28vw); margin-top: var(--s5); }
-  html.gl body #app .screen.home > .actions { flex-direction: row; flex-wrap: wrap; align-items: center; width: min(420px, 34vw); gap: var(--s3); margin-top: var(--s7); }
-  html.gl body #app .screen.home > .actions .button.secondary { flex: none; min-height: 48px; padding: 0 var(--s5); background: var(--glass); text-decoration: none; }
 }
 
 /* the home's second action is a filled plate everywhere: never an underline inside it */
-html.gl body #app .screen.home > .actions .button.secondary { text-decoration: none; padding-right: var(--s5); padding-left: var(--s5); }
+
 /* what scrolls under the floating dock fades into the ground instead of peeking round it */
 @media (max-width: 699px), (max-width: 1099px) and (orientation: portrait) {
   body::after { content: ''; position: fixed; right: 0; bottom: 0; left: 0; z-index: 29; height: var(--tabs); background: linear-gradient(rgba(12, 31, 40, 0), rgba(12, 31, 40, 0.96) 62%); pointer-events: none; }
-}
-@media (min-width: 700px) and (max-width: 1099px) and (orientation: portrait) {
-  html body .screen.home h1 span:nth-child(n), html.gl body .screen.home h1 span:nth-child(n) { font-size: min(76px, 9vw); }
-  html.gl body #app .screen.home > .lead { max-width: 24em; font-size: 18px; line-height: 27px; }
 }
 
 /* an address or a hash breaks into even lines, never leaving one letter on its own */
@@ -1475,7 +1286,6 @@ html.gl body #app .screen.home > .actions .button.secondary { text-decoration: n
   html body .below p:not(.say-text):not(.caption):not(.state):not(.entry) { font-size: 16px; line-height: 25px; }
   html body .below figcaption p, html body .below .caption { font-size: 13px; line-height: 19px; }
 }
-
 
 /* ======== the nursery (DESIGN.md): under the dusk sky the page is paper with ink and engravings, and each
    page ends in the orchard at night with one paper label ======== */
@@ -1497,16 +1307,10 @@ html.gl #app .below .textlink { color: var(--sepia); }
 html.gl #app .below svg.tile.flat { background: linear-gradient(#2c6580 0, #86b2bb 62%, #e8cdb0 100%); }
 
 /* the opening sentence, with pictures among its words (after Frantoio Cavalli) */
-.statement { max-width: 1240px; margin: 0 auto; padding: clamp(80px, 11vw, 168px) 0 0; text-align: center; }
-html body .below .statement h2 { max-width: none; font: 700 clamp(34px, 6.1vw, 92px) / 1.14 var(--display); font-stretch: 78%; letter-spacing: -0.022em; text-wrap: balance; }
-.inline-plate { display: inline-block; width: 1.72em; height: 0.96em; margin: 0 0.05em; overflow: hidden; vertical-align: -0.04em; border-radius: var(--r); rotate: -3deg; }
-.inline-plate ~ .inline-plate { rotate: 3deg; }
-.inline-plate :is(img, svg) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 52%; scale: 1.5; filter: brightness(1.12) saturate(1.1); }
-.statement .textlink { display: inline-block; margin-top: var(--s6); }
 
 /* the four plates (after the grafting engravings of Trousset and a ruled nursery ledger) */
 .steps { margin-top: clamp(88px, 11vw, 168px); }
-html body .below .steps h2, html body .below .wishtree h2, html body .below .founders h2 { max-width: none; font: 700 clamp(34px, 4.8vw, 72px) / 1 var(--display); font-stretch: 78%; letter-spacing: -0.022em; }
+html body .below .steps h2 { max-width: none; font: 700 clamp(34px, 4.8vw, 72px) / 1 var(--display); font-stretch: 78%; letter-spacing: -0.022em; }
 .steps ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s7) clamp(16px, 2.4vw, 40px); margin-top: var(--s7); }
 .steps li a { display: flex; flex-direction: column; height: 100%; color: inherit; text-decoration: none; border-radius: var(--r); }
 .step-art { display: flex; align-items: flex-end; justify-content: center; height: clamp(200px, 25vw, 360px); }
@@ -1516,31 +1320,10 @@ html body .below .steps h2, html body .below .wishtree h2, html body .below .fou
 html body .below .steps h3 { margin-top: var(--s4); font: 700 clamp(21px, 2vw, 28px) / 1.12 var(--display); }
 html body .below .steps p { margin-top: var(--s2); max-width: 20em; color: var(--sepia-2); }
 
-/* the old tree hung with the eight wishes */
-.wishtree { margin-top: clamp(96px, 12vw, 184px); text-align: center; }
-.wishtree-art { position: relative; max-width: 1180px; margin: var(--s6) auto 0; }
-.wishtree-art > img { display: block; width: 100%; height: auto; }
-.wishtree-tags li { position: absolute; top: var(--y); left: var(--x); padding-top: var(--line); transform-origin: 50% 0; translate: -50% 0; rotate: var(--tilt); }
-.wishtree-tags li::before { content: ''; position: absolute; top: 0; left: 50%; width: 1.5px; height: calc(var(--line) + 14px); background: var(--sepia-2); }
-.wishtree-tags li span { position: relative; display: block; padding: 24px 16px 11px; color: var(--sepia); background: var(--label); border-radius: var(--r); font: 700 clamp(13px, 1.35vw, 19px) / 1.15 var(--display); white-space: nowrap; box-shadow: 0 10px 22px rgba(70, 44, 20, 0.24), inset 0 0 22px rgba(176, 126, 82, 0.2); }
-.wishtree-tags li span::before { content: ''; position: absolute; top: 8px; left: 50%; width: 9px; height: 9px; margin-left: -6px; border: 1.5px solid var(--sepia-2); border-radius: 50%; background: var(--leaf-paper); }
-@media (prefers-reduced-motion: no-preference) {
-  .wishtree-tags li { animation: sway var(--t) ease-in-out infinite alternate; }
-  .wishtree-tags li:hover { animation-duration: 900ms; }
-}
-@keyframes sway { from { rotate: calc(var(--tilt) - 3deg); } to { rotate: calc(var(--tilt) + 3deg); } }
-
 /* the founders in a row to walk along */
-.founders { margin: clamp(96px, 12vw, 184px) calc(-1 * var(--edge)) 0; }
-.founders-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s4) var(--s6); padding: 0 var(--edge); }
-.founders ul { display: flex; gap: clamp(14px, 2vw, 28px); margin-top: var(--s6); padding: var(--s2) var(--edge) var(--s6); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--edge); scrollbar-width: thin; scrollbar-color: rgba(30, 21, 18, 0.35) transparent; }
-.founders li { flex: 0 0 clamp(210px, 20.4vw, 300px); scroll-snap-align: start; }
-.founders li:nth-child(even) { margin-top: var(--s7); }
-.founders li a { display: block; border-radius: var(--r); color: var(--sepia); text-decoration: none; }
-.founders li a > :is(img, svg) { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: var(--r); object-fit: cover; }
+
 .founder-tag { position: relative; display: inline-block; margin: -24px 0 0 14px; padding: 11px 16px 11px 32px; background: var(--label); border-radius: var(--r); font: 700 18px / 1.2 var(--display); box-shadow: 0 8px 18px rgba(70, 44, 20, 0.22); rotate: -2.5deg; transform-origin: 12px 50%; transition: rotate 380ms cubic-bezier(0.3, 1.8, 0.4, 1); }
 .founder-tag::before { content: ''; position: absolute; top: 50%; left: 12px; width: 9px; height: 9px; margin-top: -6px; border: 1.5px solid var(--sepia-2); border-radius: 50%; background: var(--leaf-paper); }
-.founders li a:hover .founder-tag, .founders li a:focus-visible .founder-tag { rotate: 3deg; }
 
 /* the orchard: a list of names, each with its picture, which opens as the pointer comes (after the Thyssen artists index) */
 html.gl #app .orchard .below ul.rows { display: block; margin-top: var(--s7); }
@@ -1552,23 +1335,8 @@ html.gl #app .orchard .below .rows .plot a > .meta { order: 2; margin: 0 0 0 aut
 html.gl #app .orchard .below .rows .plot a::after { display: none; }
 
 /* how it works: the three ages stand on one ground, each larger than the last */
-html.gl #app .how .below .figures.three { display: flex; align-items: flex-end; gap: clamp(10px, 2.4vw, 36px); }
-html.gl #app .how .below .figures.three > * { min-width: 0; margin: 0; }
-html.gl #app .how .below .figures.three > :nth-child(1) { flex: 3; }
-html.gl #app .how .below .figures.three > :nth-child(2) { flex: 4; }
-html.gl #app .how .below .figures.three > :nth-child(3) { flex: 5.4; }
-html.gl #app .how .below .figures.three .tile { display: block; width: 100%; height: auto; }
-html.gl #app .how .below .steps { margin-top: var(--s9); }
 
 /* about: three reasons said large, an engraving, then what it is not as one big sentence (after Rejouice) */
-html.gl #app .about .below .trio { padding-top: var(--s7); }
-html.gl #app .about .below .trio section { border-top: 1.5px solid var(--sepia); padding-top: var(--s5); }
-html.gl #app .about .below .trio p { font: 500 clamp(19px, 1.9vw, 27px) / 1.35 var(--display); }
-html.gl #app .about .below .about-plate { display: block; width: min(300px, 56vw); height: auto; margin: var(--s9) auto 0; }
-html.gl #app .about .below .band { display: block; margin-top: var(--s8); text-align: center; }
-html.gl #app .about .below .band h2 { max-width: none; margin-inline: auto; margin-bottom: var(--s5); color: var(--rose); font-size: clamp(20px, 1.8vw, 26px); }
-html.gl #app .about .below .band .lead { max-width: 22em; margin-inline: auto; font: 700 clamp(28px, 3.9vw, 58px) / 1.14 var(--display); font-stretch: 80%; letter-spacing: -0.02em; text-wrap: balance; }
-html.gl #app .about .below .band .actions { justify-content: center; align-items: center; margin-top: var(--s7); }
 
 /* proof: a nursery ledger, ruled */
 html.gl #app .proof .below .ledger { border-top: 2px solid var(--sepia); }
@@ -1588,11 +1356,6 @@ html.gl #app .proof .below .band .actions { flex-wrap: wrap; margin-top: var(--s
 html.gl #app .below .band h2, html.gl #app .below .trio h2, html.gl #app .below .journey h2, html.gl #app .below .later h2 { font-weight: 700; }
 
 /* how it works: the rest of the rules, the width of the page */
-html.gl #app .how .below .asked { max-width: none; }
-html.gl #app .how .below .asked .more-of { border-bottom: 1.5px solid rgba(30, 21, 18, 0.24); }
-html.gl #app .how .below .asked .more-of summary { min-height: 84px; }
-html.gl #app .how .below .asked .more-of h2 { max-width: none; font: 700 clamp(22px, 2.6vw, 38px) / 1.1 var(--display); font-stretch: 80%; }
-html.gl #app .how .below .asked .more-of > div { max-width: 62ch; font-size: clamp(16px, 1.35vw, 19px); }
 
 /* journeys: one length of twine for each variety, knotted where its wood has got to */
 html.gl #app .journeys .below ul.varieties { display: block; margin-top: var(--s6); }
@@ -1646,78 +1409,19 @@ html.gl #app .questions .below .more-of > div { padding-left: clamp(52px, 8vw, 1
 }
 
 /* the end of a page */
-html.gl footer.foot { --fg: var(--cream); --soft: var(--mist); position: relative; z-index: 2; display: block; margin: 0; padding: 0; color: var(--cream); background: var(--end-soil); }
-.end-scene { position: relative; background: var(--end-sky); }
-.end-scene picture img { display: block; width: 100%; height: clamp(600px, 66.67vw, max(640px, 104vh)); object-fit: cover; object-position: 66% 100%; }
-.end-words { position: absolute; top: clamp(48px, 7.4vw, 128px); left: var(--edge); }
-html body footer .end-words h2 { max-width: none; color: var(--cream); font: 800 clamp(48px, 7.6vw, 132px) / 0.92 var(--display); font-stretch: 78%; letter-spacing: -0.03em; }
-.end-words h2 span { display: block; color: #ffbe6e; }
-.end-words .actions { margin-top: var(--s6); align-items: center; column-gap: var(--s6); }
-html.gl footer .end-words .button.primary { color: var(--sepia); background: var(--cream); }
-.end-words .textlink { color: var(--cream); }
-.readout { position: absolute; bottom: var(--s5); left: var(--edge); display: flex; flex-wrap: wrap; gap: var(--s3) var(--s7); color: var(--mist); font-size: var(--fs-small); line-height: var(--lh-small); text-shadow: 0 1px 8px rgba(3, 14, 22, 0.9); }
-.readout b { display: block; color: var(--cream); font: 700 clamp(22px, 2.4vw, 34px) / 1.15 var(--display); font-variant-numeric: tabular-nums; }
 
-.foot .label { --fg: var(--sepia); --soft: var(--sepia-2); position: relative; color: var(--sepia); background: var(--label); border-radius: var(--r); box-shadow: inset 0 0 44px rgba(176, 126, 82, 0.2); text-shadow: none; }
-.foot .label :focus-visible { outline-color: var(--sepia); }
-.foot .label-mark { color: var(--sepia); }
-.foot .label-mark .logo { display: block; width: auto; height: 30px; }
-.foot .label nav a { display: flex; align-items: center; min-height: 40px; margin: 0; color: var(--sepia); font: 700 19px / 1.1 var(--display); text-decoration: none; }
-.foot .label nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
-.foot .label nav a[aria-current] { color: var(--rose); }
-.foot .label-out { font-size: 13px; line-height: 19px; }
-.foot .label-out > * + * { margin-top: var(--s2); }
-.foot .label-out .source a { display: inline-flex; align-items: center; min-height: 28px; }
-.foot .label-out p, .foot .label-out p a, .foot .label-out a, .foot .label-out .textbutton { color: var(--sepia); }
-.foot .label-out p { color: var(--sepia-2); }
-
-.foot.end .label { position: absolute; top: clamp(44px, 5.4vw, 92px); right: var(--edge); width: min(330px, 30vw); min-width: 288px; padding: 46px 28px 24px; rotate: 1.4deg; box-shadow: 0 26px 54px rgba(2, 8, 20, 0.5), inset 0 0 44px rgba(176, 126, 82, 0.2); }
-.foot.end .label::before { content: ''; position: absolute; top: 17px; left: 50%; width: 12px; height: 12px; margin-left: -9px; border: 3px solid #cdb27a; border-radius: 50%; background: var(--end-sky); }
-.foot.end .label::after { content: ''; position: absolute; bottom: calc(100% - 22px); left: 50%; width: 1.5px; height: clamp(66px, 6vw, 114px); margin-left: -0.75px; background: #cdb27a; }
-.foot.end .label nav { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s4); margin-top: var(--s4); padding-top: var(--s2); border-top: 1.5px solid rgba(30, 21, 18, 0.25); }
-.foot.end .label-out { margin-top: var(--s3); padding-top: var(--s3); border-top: 1.5px solid rgba(30, 21, 18, 0.25); }
-.scene-page ~ .foot .label-out .state { display: none; } /* said once: the foot of the first screen carries it */
-@media (min-width: 700px) {
-  .scene-page ~ .foot .label-out .entry { display: none; }
-}
-
-.foot:not(.end) { padding: var(--s6) var(--edge) !important; }
-.foot:not(.end) .label { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3) var(--s6); padding: var(--s4) var(--s5); }
-.foot:not(.end) .label nav { display: flex; flex-wrap: wrap; column-gap: var(--s5); }
-.foot:not(.end) .label-out { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); }
-.foot:not(.end) .label-out > * + * { margin-top: 0; }
+ /* said once: the foot of the first screen carries it */
 
 /* between a phone and a wide screen the label stands under the painting */
-@media (max-width: 1099px) {
-  .foot.end { padding-bottom: var(--s6) !important; }
-  .foot.end .label { position: relative; top: auto; right: auto; width: auto; max-width: 560px; min-width: 0; margin: var(--s7) auto 0; rotate: 0deg; }
-  .foot.end .label::after { height: 70px; }
-}
-@media (max-width: 899px) {
-  .end-scene { display: flex; flex-direction: column; }
-  .end-words { position: relative; top: auto; left: auto; order: 0; padding: var(--s8) var(--edge) 0; }
-  .end-scene picture { order: 1; position: relative; display: block; }
-  .end-scene picture::before { content: ''; position: absolute; top: 0; right: 0; left: 0; z-index: 1; height: 96px; background: linear-gradient(var(--end-sky), rgba(12, 26, 49, 0)); }
-  .readout { position: relative; bottom: auto; left: auto; order: 2; padding: var(--s5) var(--edge) 0; background: var(--end-soil); }
-}
+
 @media (max-width: 699px) {
-  .end-scene picture img { height: auto; object-position: 50% 100%; }
-  .foot.end .label { margin: var(--s7) var(--edge) 0; }
-  .foot .label nav { display: none !important; } /* the tabs do that here */
-  .foot.end .label-out { border-top: 0; margin-top: var(--s2); padding-top: 0; }
-  .readout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); font-size: 12px; line-height: 16px; }
-  .statement { padding-top: var(--s8); text-align: left; }
+
+ /* the tabs do that here */
+
   .steps ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .step-art { height: 190px; }
   .steps li p { font-size: 15px !important; line-height: 22px !important; }
-  .wishtree-art { margin-inline: calc(-1 * var(--edge)); }
-  .wishtree-art > img { padding: 0 var(--s2); }
-  .wishtree-tags { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2) var(--s3); padding: 0 var(--edge); }
-  .wishtree-tags li { position: relative; top: auto; left: auto; translate: none; padding-top: 22px; }
-  .wishtree-tags li::before { height: 34px; }
-  .wishtree-tags li span { font-size: 17px; white-space: normal; }
-  .founders li { flex-basis: 64%; }
-  .founders li:nth-child(even) { margin-top: var(--s6); }
+
   html.gl #app .orchard .below .rows .plot a { flex-wrap: wrap; row-gap: var(--s1); }
   html.gl #app .orchard .below .rows .plot a > .name { flex: 1 1 0; font-size: 30px; }
   html.gl #app .orchard .below .rows .plot a > .tile { width: 108px; height: 72px; }

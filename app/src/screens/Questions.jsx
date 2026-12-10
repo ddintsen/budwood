@@ -1,7 +1,8 @@
 import { Link } from '../router.jsx';
 import { CONFIG, PREVIEW } from '../config.js';
 import { useTitle } from './common.jsx';
-import { Hero, More } from './parts.jsx';
+import { More } from './parts.jsx';
+import { Cover } from './world.jsx';
 
 const faucet = (
   <a href={CONFIG.faucet} target="_blank" rel="noreferrer">
@@ -28,12 +29,12 @@ const QUESTIONS = [
 export function Questions() {
   useTitle('Questions');
   return (
-    <main id="main" class="page questions" tabIndex={-1}>
-      <Hero plate="questions" title="Questions." />
-      <div class="below">
+    <main id="main" class="page world questions" tabIndex={-1}>
+      <Cover plate="questions" title="Questions." />
+      <div class="world-below">
         <div class="asked">
-          {QUESTIONS.map(([id, q, a]) => (
-            <More key={id} id={`q-${id}`} title={q}>
+          {QUESTIONS.map(([id, q, a], i) => (
+            <More key={id} id={`q-${id}`} title={q} n={i + 1}>
               <p>{a}</p>
             </More>
           ))}

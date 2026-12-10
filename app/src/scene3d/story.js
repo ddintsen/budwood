@@ -2,14 +2,13 @@
 // where a new tree rises generation by generation, the night orchard where the recorded acts fly, and the visitor's
 // own tree at the end. The page says where the reader is (s, 0..5) and what the record holds; this places the lens,
 // the keeper, the trees and the lights (engine.js `direct`).
-import { Group, PointLight } from 'three';
+import { CylinderGeometry, DoubleSide, Group, Mesh, MeshStandardMaterial, PlaneGeometry, SphereGeometry, TorusGeometry } from 'three';
 import { uniforms, sway } from './shared.js';
 import { build } from './builder.js';
 import { makeTree, treeQuality } from './tree.js';
 import { memory } from './growth.js';
 import { founderSpot, swell } from './land.js';
-import { standingTable } from './table.js';
-import { createKeeper } from './keeper.js';
+import { groundLantern } from './table.js';
 import { createSwarm } from './swarm.js';
 import { K } from './geometry.js';
 import { grow, ageAt } from '../rules.js';
@@ -30,13 +29,12 @@ export function makeStory(pieces, hooks) {
   const { scene, kit, land, lights, renderer, quality, phone, calm } = pieces;
   const group = new Group();
   scene.add(group);
-  const keeper = createKeeper();
-  const table = standingTable();
-  const glow = new PointLight('#ffc27a', 0, 7, 2);
-  glow.layers.enableAll();
+  const lamp = groundLantern(); // marks the place of each shot
+  lamp.group.visible = false;
   const night = createSwarm(calm);
   const mine = createSwarm(calm);
-  group.add(keeper.group, table.group, glow, night.group, mine.group);
+  const carried = createSwarm(calm); // the light that leaves the donor's crown with the cutting
+  group.add(lamp.group, night.group, mine.group, carried.group);
 
   let gone = false;
   let dirty = true;
@@ -44,7 +42,6 @@ export function makeStory(pieces, hooks) {
   const changed = () => {
     dirty = true;
   };
-  keeper.ready.then(changed);
 
   // ---- trees: built in the worker, kept while the page is open
   async function raise(grown, at, plan = null, q = treeQuality(phone)) {
@@ -63,6 +60,8 @@ export function makeStory(pieces, hooks) {
   const shootGrown = Array.from({ length: 7 }, (_, i) => grow({ ...SHOOT_TREE, age: i + 1, elongation: 1000, grafts: [] }));
   (async () => {
     donor = await raise(donorGrown, DONOR);
+    // the cutting's light leaves the donor's crown and crosses to the plot where the new tree rises
+    carried.set([{ kind: 'graft', from: [DONOR[0] + 0.4, topOf(donorGrown) * 0.74, DONOR[1]], to: [SHOOT[0], 1.5, SHOOT[1]] }]);
     for (let g = 0; g < 7 && !gone; g++) shoot[g] = await raise(shootGrown[g], SHOOT, g ? { mode: 'grow', prev: memory(shootGrown[g - 1]) } : { mode: 'plant' });
     shootReady = true;
     pump();
@@ -150,17 +149,26 @@ export function makeStory(pieces, hooks) {
   let heroKey = '';
   let replay = null;
   /** data: { id, key, grown } or null; carriers: how many other trees carry its wood. */
-  async function setHero(data, carriers = 0) {
-    // its wood on other trees: one warm light for each tree that carries it, out in the orchard
+  let handed = { data: null, carriers: 0 };
+  // its wood on other trees: one warm light for each tree that carries it, out in the orchard; with no tree of the
+  // reader's yet, one light rises from the lantern that marks the empty plot
+  function gather() {
+    const { data, carriers } = handed;
+    const keep = shotsFor(orchardNarrow ?? false)[5].keeper.at;
+    const spot = [keep[0] + 3.8, keep[1] - 3]; // beside him, not over his hat
     mine.set(
       data
         ? Array.from({ length: Math.min(carriers, 8) }, (_, i) => {
             const side = i % 2 ? -1 : 1;
             return { kind: 'graft', from: [0, topOf(data.grown) * 0.7, 0], to: [side * (7 + i * 2.4), 3.2 + (i % 3), -9 - i * 5] };
           })
-        : [],
+        : [{ kind: 'plant', from: [spot[0], 0.5, spot[1]], to: [spot[0], 4.6, spot[1]] }],
     );
     changed();
+  }
+  async function setHero(data, carriers = 0) {
+    handed = { data, carriers };
+    gather();
     const key = data?.key ?? '';
     if (key === heroKey) return;
     heroKey = key;
@@ -233,7 +241,8 @@ export function makeStory(pieces, hooks) {
   let pointer = [0, 0];
   const eased = [0, 0];
   const move = (e) => {
-    if (e.pointerType !== 'touch') pointer = [e.clientX / window.innerWidth - 0.5, e.clientY / window.innerHeight - 0.5];
+    if (e.pointerType === 'touch') return;
+    pointer = [e.clientX / window.innerWidth - 0.5, e.clientY / window.innerHeight - 0.5];
   };
   window.addEventListener('pointermove', move);
 
@@ -256,7 +265,7 @@ export function makeStory(pieces, hooks) {
     lights.fit(min, max);
   }
 
-  // grass at his boots wherever a shot has him stand
+  // the grass trodden short where a shot stands him
   let boots = null;
   let bootsNarrow = null;
   function dress(narrow, extra = null) {
@@ -301,9 +310,16 @@ export function makeStory(pieces, hooks) {
       eased[1] += (pointer[1] - eased[1]) * Math.min(1, dt * 2.4);
       v.eye[0] += Math.sin(((now - born) / 18000) * Math.PI * 2) * 0.1 + eased[0] * 0.3;
       v.eye[1] += eased[1] * -0.12;
+      // and it trucks with the scroll: near things slide past far things, as in a shot taken from a moving cart
+      const run = hooks.scroll?.() ?? 0;
+      v.eye[0] += Math.sin(run * 2.3) * 0.7;
+      v.eye[1] += Math.sin(run * 1.4 + 1) * 0.1;
     }
 
-    if (orchardNarrow !== null && orchardNarrow !== v.narrow) plant(v.narrow);
+    if (orchardNarrow !== null && orchardNarrow !== v.narrow) {
+      plant(v.narrow);
+      gather();
+    }
     if (orchardNarrow === null) orchardNarrow = v.narrow;
 
     // which trees stand in the world now
@@ -330,30 +346,15 @@ export function makeStory(pieces, hooks) {
       }
     } else stand(hero.tree, `hero ${heroKey}`);
 
-    // the table stays where it stands; it sinks out of the way for the night, so its lantern's glow does not drift by
-    table.group.position.set(...tableAt(v.narrow, s));
-    table.tick(calm ? 4.2 : now / 1000, 1);
-
     dress(v.narrow, held);
-    keeper.hideAll();
-    const k = held ? { ...held.keeper, opacity: 1, bob: 0 } : keeperAt(s, v.narrow);
-    const time = calm ? 0 : (now - born) / 1000;
-    // a slow, uneven flame
-    const flicker = calm ? 1 : 1 + 0.07 * Math.sin(time * 6.7) * Math.sin(time * 2.3) + 0.035 * Math.sin(time * 13.1);
-    let flame = null;
+    const k = held ? { ...held.keeper, opacity: 1, step: 0, walking: 0 } : keeperAt(s, v.narrow);
+    const time = calm ? 4.2 : (now - born) / 1000;
+    lamp.group.visible = !!k;
     if (k) {
-      keeper.show(k.pose, { at: k.at, opacity: k.opacity, bob: k.bob, gain: Math.min(0.96 / v.exposure ** 0.78, 1.5), eye: v.eye, time, alive: calm ? 0 : 1, flicker });
-      flame = keeper.lantern(k.pose);
+      lamp.group.position.set(k.at[0], swell(k.at[0], k.at[1]), k.at[1]);
+      lamp.tick(time, k.opacity);
     }
     shade(k?.at);
-    if (flame) {
-      glow.position.set(flame.x + 0.18, flame.y, flame.z + 0.5);
-      glow.intensity = 6 * k.opacity * flicker;
-    } else {
-      // without a lantern in his hands, the lantern light of the table or the ground stays on him softly
-      glow.position.set((k?.at[0] ?? v.pool[0]) - 1.1, 1.4, (k?.at[1] ?? v.pool[1]) + 1);
-      glow.intensity = s < 0.5 ? 0.6 : 2.2 * (k?.opacity ?? 0);
-    }
 
     if (growing) {
       const t = now - growing.from;
@@ -367,16 +368,12 @@ export function makeStory(pieces, hooks) {
 
     const seconds = calm ? 0 : (now - born) / 1000;
     const dpr = renderer.getPixelRatio();
+    carried.update(seconds, smooth(0.62, 0.9, s) * (1 - smooth(2.3, 2.5, s)), v.f * dpr);
     night.update(seconds, smooth(3.55, 3.85, s) * (1 - smooth(4.3, 4.46, s)), v.f * dpr);
-    mine.update(seconds, heroOn && hero ? smooth(4.6, 4.85, s) : 0, v.f * dpr);
+    mine.update(seconds, heroOn ? smooth(4.6, 4.85, s) : 0, v.f * dpr);
     v.want = want;
     return v;
   }
-
-  const tableAt = (narrow, s) => {
-    const at = narrow ? [-2.45, 31.25] : [-3.92, 17.2];
-    return [at[0], s > 3.2 ? -40 : 0, at[1]];
-  };
 
   return {
     frame,
@@ -407,12 +404,11 @@ export function makeStory(pieces, hooks) {
       shoot.forEach((t) => t?.dispose());
       for (const o of orchard.values()) o.tree?.dispose();
       hero?.tree.dispose();
-      keeper.dispose();
+      lamp.dispose();
       boots?.geometry.dispose();
-      table.dispose();
       night.dispose();
       mine.dispose();
-      glow.dispose();
+      carried.dispose();
       scene.remove(group);
       uniforms.uGrowTime.value = 1e9;
     },

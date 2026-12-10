@@ -12,8 +12,27 @@ import { number, shortAddress } from './trees.js';
 import { toHost } from './base.js';
 import { chain } from './boot.js';
 import { clockReady, useBlock } from './clock.js';
-import nightWide from './assets/nursery/night-wide.webp';
+import { worldStore } from './world.js';
+import { preload3D } from './scene3d/preload.js';
+import founder1 from './assets/plates/founder-1-tile.webp';
+import founder2 from './assets/plates/founder-2-tile.webp';
+import founder3 from './assets/plates/founder-3-tile.webp';
+import founder4 from './assets/plates/founder-4-tile.webp';
+import founder5 from './assets/plates/founder-5-tile.webp';
+import founder6 from './assets/plates/founder-6-tile.webp';
+import founder7 from './assets/plates/founder-7-tile.webp';
+import founder8 from './assets/plates/founder-8-tile.webp';
+import seedling from './assets/plates/gen-3-tile.webp';
+import young from './assets/plates/young-tile.webp';
+import old from './assets/plates/gen-7-tile.webp';
+import grafted from './assets/plates/grafted-tile.webp';
 import nightTall from './assets/nursery/night-tall.webp';
+import painting from './assets/flight/wish-tree.webp';
+
+// the night orchard as a still, rendered from the same 3D scene (scripts/pictures.mjs night): what a browser without 3D
+// shows, and what stands in while the scene is built
+const NIGHTS = import.meta.glob('./assets/nursery/night-*.webp', { eager: true, query: '?url', import: 'default' });
+const night = (name) => NIGHTS[`./assets/nursery/night-${name}.webp`];
 
 export function Icon({ name }) {
   const paths = {
@@ -61,69 +80,70 @@ const pageLinks = (path, { onClick, keep, of = PAGES } = {}) =>
     </Link>
   ));
 
-/** The header keeps three pages in sight; the rest hang under one word. */
-const TOP = ['/story', '/orchard', '/garden'];
-function More({ path }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-  useEffect(() => setOpen(false), [path]);
-  useEffect(() => {
-    if (!open) return undefined;
-    const outside = (e) => !ref.current?.contains(e.target) && setOpen(false);
-    const escape = (e) => {
-      if (e.key !== 'Escape') return;
-      setOpen(false);
-      ref.current?.querySelector('button')?.focus();
-    };
-    document.addEventListener('pointerdown', outside);
-    document.addEventListener('keydown', escape);
-    return () => {
-      document.removeEventListener('pointerdown', outside);
-      document.removeEventListener('keydown', escape);
-    };
-  }, [open]);
-  const rest = PAGES.filter(([href]) => !TOP.includes(href));
-  const here = rest.some(([href]) => currentOf(path, href));
-  return (
-    <div class={`more${open ? ' open' : ''}`} ref={ref} onFocusOut={(e) => e.relatedTarget && !ref.current.contains(e.relatedTarget) && setOpen(false)}>
-      <button class={`navlink more-open${here ? ' here' : ''}`} type="button" aria-expanded={open} aria-controls="more-pages" onClick={() => setOpen((o) => !o)}>
-        More
-      </button>
-      <div class="more-list" id="more-pages">
-        {pageLinks(path, { of: rest, onClick: () => setOpen(false) })}
-      </div>
-    </div>
-  );
-}
+/* Brandon Yasin's menu: the pages as magazine covers side by side.
+   [address, name, how the pictures lie on the cover, the pictures, the small label over them] */
+const COVERS = [
+  ['/orchard', 'Orchard', 'pair', [founder1, founder3], 'Eight founders'],
+  ['/plant', 'Plant', 'trio', [seedling, young, old], 'One seedling each'],
+  ['/garden', 'My garden', 'solo', [grafted], 'Your trees'],
+  ['/story', 'Story', 'pair', [nightTall, founder2], 'While you were away'],
+  ['/journeys', 'Journeys', 'solo', [founder5], 'Where the wood went'],
+  ['/how', 'How it works', 'trio', [young, grafted, old], 'Cut, bind, grow'],
+  ['/about', 'About', 'solo', [painting], 'Why it exists'],
+  ['/proof', 'Proof', 'pair', [founder7, founder4], 'On the chain'],
+  ['/questions', 'Questions', 'trio', [founder6, founder8, founder2], 'Asked before'],
+];
 
-/** The menu of narrower screens: a modal dialog, so the page behind is inert, Escape closes it and focus comes back. */
 function Menu({ open, path, onClose }) {
   const ref = useRef(null);
   useEffect(() => {
     const d = ref.current;
-    if (open && !d.open) d.showModal();
-    else if (!open && d.open) d.close();
-  }, [open]);
-  useEffect(() => {
-    if (!open || typeof matchMedia !== 'function') return undefined;
-    const wide = matchMedia('(min-width: 1100px)');
-    const gone = () => wide.matches && ref.current?.close();
-    wide.addEventListener('change', gone);
-    return () => wide.removeEventListener('change', gone);
+    if (open && !d.open) {
+      d.showModal();
+      const row = d.querySelector('.mn-row');
+      const here = row.querySelector('[aria-current]');
+      row.scrollLeft = here ? here.offsetLeft - (row.clientWidth - here.offsetWidth) / 2 : 0;
+    } else if (!open && d.open) d.close();
   }, [open]);
   const close = () => ref.current?.close();
   useBack(open, close);
+  // the wheel turns the covers sideways
+  const turn = (e) => {
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) e.currentTarget.scrollLeft += e.deltaY;
+  };
   return (
-    <dialog ref={ref} class="menu" aria-label="Menu" onClose={onClose}>
-      <div class="menu-head">
+    <dialog ref={ref} class="mn" aria-label="Menu" onClose={onClose}>
+      <div class="mn-head">
         <Link class="home-link" href="/" aria-label="Budwood" onClick={close}>
           <Wordmark />
         </Link>
         <button class="menu-close" type="button" aria-label="Close the menu" onClick={close}>
-          <Icon name="close" />
+          Close
         </button>
       </div>
-      <nav aria-label="Menu pages">{pageLinks(path, { onClick: close })}</nav>
+      <nav class="mn-row" aria-label="Menu pages" onWheel={turn}>
+        {COVERS.map(([href, name, lie, pictures, note], i) => (
+          <Link key={href} class={`mn-card mn-${lie}`} href={href} aria-label={name} aria-current={currentOf(path, href)} onClick={close} style={{ '--i': i }}>
+            <span class="mn-brand" aria-hidden="true">
+              Bud
+              <br />
+              wood
+            </span>
+            <span class="mn-mark" aria-hidden="true">
+              <Wordmark />
+            </span>
+            <span class="mn-name">{name}</span>
+            <span class="mn-note" aria-hidden="true">
+              {note}
+            </span>
+            <span class="mn-pics" aria-hidden="true">
+              {pictures.map((src, n) => (
+                <img key={n} src={src} alt="" loading="lazy" decoding="async" />
+              ))}
+            </span>
+          </Link>
+        ))}
+      </nav>
     </dialog>
   );
 }
@@ -134,23 +154,30 @@ export function Header({ path }) {
   const ready = w.phase === 'ready';
   const label = ready ? (PREVIEW ? previewName(w.address) : shortAddress(w.address)) : PREVIEW ? 'Connect wallet' : 'Connect Adena';
   const short = ready ? 'Connected' : 'Connect';
+  // once the page has moved, the line in the middle steps aside, so it never lies over the page's own words
+  useEffect(() => {
+    const run = () => document.documentElement.toggleAttribute('data-down', window.scrollY > 60);
+    run();
+    window.addEventListener('scroll', run, { passive: true });
+    return () => window.removeEventListener('scroll', run);
+  }, [path]);
   return (
     <>
-      <header>
+      <header class="bw-head">
         <Link class="home-link" href="/" aria-label="Budwood" data-keep="box">
           <Wordmark />
         </Link>
-        <div class="bar">
-          <nav class="pages" aria-label="Pages" data-keep="box">
-            {pageLinks(path, { of: PAGES.filter(([href]) => TOP.includes(href)) })}
-            <More path={path} />
-          </nav>
+        <p class="bw-line" aria-hidden="true">
+          Leave something that keeps growing.
+        </p>
+        <div class="bw-pill">
           <button class="menu-open" type="button" aria-haspopup="dialog" onClick={() => setMenu(true)} data-keep="box">
             Menu
           </button>
-          <button class="button secondary" type="button" onClick={connect} data-keep="box" data-wallet>
+          <button class="bw-wallet" type="button" onClick={connect} data-keep="box" data-wallet>
             <span class="wide">{label}</span>
             <span class="narrow">{short}</span>
+            <i aria-hidden="true" />
           </button>
         </div>
       </header>
@@ -190,9 +217,9 @@ const Entry = () => (
 );
 
 /** The foot of a first screen that is a scene: what is true about the tree on it, within sight. */
-export function Strip({ sample = false }) {
+export function Strip({ sample = false, as = 'strip' }) {
   return (
-    <div class="strip">
+    <div class={as}>
       <Entry />
       {PREVIEW ? (
         <p class="state">
@@ -258,58 +285,144 @@ function Readout() {
 }
 
 /**
- * The end of every page: the orchard at night, with one paper label that holds the ways out. Screens that are a tool
- * (a tree, a cutting, the planting bench) keep the label alone; `words` is off where the page has just said them.
+ * The night orchard of the page's end, drawn live by a second engine of its own once the footer is near, and held while
+ * it is out of sight. Without 3D, or until it is ready, its still stands there.
  */
-export function Footer({ path, full = true, words = true }) {
+function Night({ gl }) {
+  const root = useRef(null);
+  const box = useRef(null);
+  const [live, setLive] = useState(false);
+  useEffect(() => {
+    if (!gl || !root.current || typeof IntersectionObserver !== 'function') return undefined;
+    const el = root.current;
+    let alive = true;
+    let handle = null;
+    let engine = null;
+    let started = false;
+    let visible = false;
+    const apply = () => engine?.hold(!visible);
+    const start = () => {
+      if (started) return;
+      started = true;
+      const idle = window.requestIdleCallback ?? ((f) => setTimeout(f, 200));
+      idle(() => {
+        Promise.all([import('./scene3d/engine.js'), import('./scene3d/night.js'), preload3D()]).then(
+          ([{ engineFor }, { makeNight }]) => {
+            if (!alive) return;
+            try {
+              engine = engineFor('night');
+              const hooks = {
+                size: () => [box.current.clientWidth, box.current.clientHeight],
+                ready: () => alive && setLive(true),
+                progress() {
+                  const r = el.getBoundingClientRect();
+                  return Math.min(Math.max((window.innerHeight - r.top) / Math.max(r.height, 1), 0), 1);
+                },
+              };
+              const host = { onLost: () => alive && setLive(false) };
+              handle = engine.direct(box.current, host, (pieces) => makeNight(pieces, hooks));
+              apply();
+            } catch (error) {
+              console.warn('the night orchard is unavailable', error);
+            }
+          },
+          () => {},
+        );
+      });
+    };
+    const near = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && start(), { rootMargin: '600px 0px' });
+    const seen = new IntersectionObserver((entries) => {
+      visible = entries.some((e) => e.isIntersecting);
+      apply();
+    });
+    near.observe(el);
+    seen.observe(el);
+    return () => {
+      alive = false;
+      near.disconnect();
+      seen.disconnect();
+      handle?.release();
+    };
+  }, [gl]);
+  const wide = night('wide');
+  const tall = night('tall');
+  return (
+    <div class={`night${live ? ' live' : ''}`} ref={root}>
+      {wide && (
+        <picture class="night-still">
+          {tall && <source media="(max-width: 699px)" srcSet={tall} />}
+          <img src={wide} width="1600" height="900" loading="lazy" decoding="async" alt="" />
+        </picture>
+      )}
+      <div class="night-live" ref={box} role="img" aria-label="The orchard at night: its eight founder trees in blossom, a lantern on the grass, and lights crossing between the crowns." />
+    </div>
+  );
+}
+
+/**
+ * The end of every page, copied from Exo Ape's Fluid Glass: the scene fills the screen (the orchard at night), the mark
+ * stands at the top, one dark card in the middle holds every way out, the name runs huge and faint along the bottom.
+ * Screens that are a tool (a tree, a cutting, the planting bench) keep the card and the line under it.
+ */
+export function Footer({ path, full = true }) {
   const ref = useRef(null);
   const seen = useSeen(ref);
+  const { gl } = useStore(worldStore);
+  useEffect(() => {
+    if (!full) return undefined;
+    const run = () => document.documentElement.toggleAttribute('data-foot', !!ref.current && ref.current.getBoundingClientRect().top < 90);
+    run();
+    window.addEventListener('scroll', run, { passive: true });
+    window.addEventListener('resize', run);
+    return () => {
+      document.documentElement.removeAttribute('data-foot');
+      window.removeEventListener('scroll', run);
+      window.removeEventListener('resize', run);
+    };
+  }, [full, path]);
+  const top = () => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   return (
-    <footer class={`foot${full ? ' end' : ''}`} ref={ref}>
+    <footer class={`fg${full ? '' : ' fg-short'}`} ref={ref}>
       {full && (
-        <div class="end-scene">
-          <picture>
-            <source media="(max-width: 699px)" srcSet={nightTall} width="758" height="1024" />
-            <img src={nightWide} width="1536" height="1024" loading="lazy" decoding="async" alt="At night the keeper kneels by his lantern, tying a label to a young cutting among the orchard’s trees." />
-          </picture>
-          {words && (
-            <div class="end-words">
-              <h2>
-                Leave one <span>for the next.</span>
-              </h2>
-              <div class="actions">
-                <Link class="button primary" href="/tree/4?pick=1">
-                  Cut a branch
-                </Link>
-                <Link class="textlink" href="/plant">
-                  Raise a seedling
-                </Link>
-              </div>
-            </div>
-          )}
-          {seen && <Readout />}
-        </div>
-      )}
-      <div class="label">
-        <div class="label-mark" aria-hidden="true">
-          <Wordmark />
-        </div>
-        <nav aria-label="Footer">{pageLinks(path)}</nav>
-        <div class="label-out">
-          {PREVIEW ? (
-            <p class="state">
-              Preview build: the orchard is computed in this browser, not read from a chain. <StartOver />
-            </p>
-          ) : (
-            <p class="state">On the Onyx testnet: {realmLink(shortRealm())}.</p>
-          )}
-          <Entry />
-          <div class="source">
-            <a href={CONFIG.source} target="_blank" rel="noreferrer">
-              Source on GitHub
-            </a>
+        <>
+          <Night gl={gl} />
+          <div class="fg-mark" aria-hidden="true">
+            <Wordmark />
           </div>
+          <div class="fg-name" aria-hidden="true">
+            Budwood
+          </div>
+        </>
+      )}
+      <div class="fg-card">
+        <span class="fg-label">Menu</span>
+        <nav aria-label="Footer">
+          <div class="fg-big">{pageLinks(path, { of: PAGES.slice(0, 5) })}</div>
+          <div class="fg-small">{pageLinks(path, { of: PAGES.slice(5) })}</div>
+          {full && seen && <Readout />}
+        </nav>
+        <Link class="fg-cta" href="/tree/4?pick=1">
+          <span aria-hidden="true">↳</span> Cut a branch
+        </Link>
+      </div>
+      <button class="fg-up" type="button" aria-label="Back to the top" onClick={top}>
+        ↑
+      </button>
+      <div class="fg-base">
+        <div class="fg-left">
+          <span>©2026, Budwood</span>
+          <a href={CONFIG.source} target="_blank" rel="noreferrer">
+            Source on GitHub
+          </a>
+          <Entry />
         </div>
+        {PREVIEW ? (
+          <p class="state">
+            Preview build: computed in this browser, not on a chain. <StartOver />
+          </p>
+        ) : (
+          <p class="state">On the Onyx testnet: {realmLink(shortRealm())}</p>
+        )}
       </div>
     </footer>
   );
