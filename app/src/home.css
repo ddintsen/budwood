@@ -61,7 +61,7 @@ body:has(.fly) .turn, body:has(.fly) .twine { display: none; }
 .fx-hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(118% 96% at 50% 46%, rgba(3, 14, 52, 0) 52%, rgba(3, 14, 52, 0.62) 100%), linear-gradient(rgba(5, 34, 104, 0.84), rgba(6, 52, 128, 0.34) 22%, rgba(6, 52, 118, 0) 44%, rgba(6, 52, 118, 0) 80%, rgba(2, 26, 16, 0.62)), radial-gradient(46% 27% at 50% 47%, rgba(6, 40, 84, 0.36), rgba(6, 40, 84, 0)); pointer-events: none; }
 .fx-hero h1 { position: absolute; top: calc(var(--head-top) + 18px); left: 50%; width: max-content; max-width: 92vw; translate: -50% 0; font: 400 clamp(18px, 1.35vw, 20px) / 1.1 var(--serif); letter-spacing: 0; text-align: center; text-shadow: 0 1px 12px rgba(0, 35, 90, 0.4); }
 body:has(.fx-hero) .bw-line { visibility: hidden; }
-.hero-name { position: absolute; top: 47%; left: 50%; translate: -50% -50%; font: 400 clamp(110px, 17.2vw, 330px) / 0.9 var(--serif); letter-spacing: -0.012em; white-space: nowrap; text-shadow: 0 2px 44px rgba(4, 32, 70, 0.5), 0 0 3px rgba(4, 32, 70, 0.28); transform: translateY(calc(var(--t, 0) * -12vh)) scale(calc(1 + var(--t, 0) * 0.3)); pointer-events: none; }
+.hero-name { position: absolute; top: 47%; left: 50%; translate: -50% -50%; font: 400 clamp(110px, 17.2vw, 330px) / 0.9 var(--serif); letter-spacing: -0.012em; white-space: nowrap; text-shadow: 0 2px 44px rgba(4, 32, 70, 0.5), 0 0 3px rgba(4, 32, 70, 0.28); pointer-events: none; }
 .start { position: absolute; top: 61%; left: 50%; width: max-content; translate: -50% 0; font: 400 clamp(18px, 1.4vw, 21px) / 1 var(--serif); text-shadow: 0 1px 2px #02141c, 0 0 6px #02141c, 0 0 18px rgba(2, 20, 28, 0.9); animation: start-breathe 2.8s ease-in-out infinite; }
 @keyframes start-breathe { 50% { transform: translateY(6px); } }
 @media (max-width: 699px) {
@@ -78,7 +78,7 @@ body:has(.fx-hero) .bw-line { visibility: hidden; }
 .fx-sky::after { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 24vh; background: linear-gradient(#0717b8 22%, rgba(7, 23, 184, 0)); pointer-events: none; }
 .sky-title { position: absolute; top: 46%; left: 50%; translate: -50% -50%; }
 .sky-go { z-index: 2; }
-.fx-sky h2 { text-shadow: 0 4px 44px rgba(10, 24, 150, 0.45); font: 400 clamp(110px, 17vw, 262px) / 0.86 var(--serif); letter-spacing: -0.012em; text-transform: uppercase; transform: scale(calc(0.9 + var(--t, 0) * 0.18)); }
+.fx-sky h2 { text-shadow: 0 4px 44px rgba(10, 24, 150, 0.45); font: 400 clamp(110px, 17vw, 262px) / 0.86 var(--serif); letter-spacing: -0.012em; text-transform: uppercase; }
 .orbit { position: absolute; top: -48%; right: -9%; width: clamp(92px, 11.5vw, 170px); height: auto; overflow: visible; animation: orbit 17s linear infinite; }
 .orbit text { fill: #fff; font: 500 15.5px / 1 var(--narrow); letter-spacing: 0.06em; }
 @keyframes orbit { to { transform: rotate(360deg); } }
@@ -92,7 +92,6 @@ body:has(.fx-hero) .bw-line { visibility: hidden; }
 
 /* ---- 3. Unseen Studio, The Symphony of Vines: through the gate ---- */
 .gate-light { position: absolute; inset: 0; background: radial-gradient(54% 70% at 36% 20%, rgba(255, 210, 150, 0.56), rgba(255, 210, 150, 0) 74%), radial-gradient(40% 46% at 66% 52%, rgba(255, 216, 160, 0.3), rgba(255, 216, 160, 0) 70%), radial-gradient(72% 82% at 2% 108%, rgba(4, 2, 1, 0.97) 0%, rgba(4, 2, 1, 0.82) 36%, rgba(4, 2, 1, 0) 72%), radial-gradient(130% 112% at 52% 40%, rgba(42, 24, 12, 0.06) 36%, rgba(24, 13, 6, 0.68) 76%, rgba(7, 4, 2, 0.95) 100%); }
-.gate-iron { position: absolute; top: 15vh; left: 50%; width: max(100vw, 140vh); max-width: none; height: auto; translate: -50% 0; transform-origin: 64.5% 58%; transform: scale(calc(1 + var(--t, 0) * var(--t, 0) * var(--t, 0) * 4.4)); opacity: calc((1 - var(--t, 0)) * 3.2); filter: drop-shadow(0 0 22px rgba(255, 205, 145, 0.28)); pointer-events: none; }
 .gate-rays { position: absolute; inset: -20%; background: linear-gradient(118deg, transparent 27%, rgba(255, 222, 172, 0.17) 33%, transparent 39%, transparent 44%, rgba(255, 222, 172, 0.12) 49%, transparent 55%, transparent 60%, rgba(255, 222, 172, 0.08) 63%, transparent 68%); filter: blur(16px); mix-blend-mode: screen; transform: translateX(calc(var(--t, 0) * 7%)); pointer-events: none; }
 .motes, .motes canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .gate-grain { position: absolute; inset: 0; opacity: 0.22; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
@@ -102,7 +101,6 @@ body:has(.fx-hero) .bw-line { visibility: hidden; }
 .gate-words p, .gate-go { display: none; }
 @media (max-width: 699px) {
   /* the master's phone screen: the gate behind, the title large in the middle, a line and an outlined pill */
-  .gate-iron { top: 17vh; left: 106vw; width: 132vh; translate: -64.5% 0; }
   .gate-words { top: 37%; bottom: auto; display: flex; flex-direction: column; align-items: center; padding: 0 28px; text-align: center; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.9), 0 0 4px rgba(0, 0, 0, 0.7); }
   .gate-words h2 { position: static; width: auto; max-width: 7.5em; translate: none; font-size: 46px; line-height: 0.98; letter-spacing: 0; }
   .gate-words h2 small { display: block; font: italic 400 32px / 1.1 var(--serif); text-transform: none; }
@@ -135,7 +133,7 @@ body:has(.fx-hero) .bw-line { visibility: hidden; }
 
 /* ---- 5. Green Chameleon, The Sea We Breathe: the sentence on the sky ---- */
 .fx-say::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 58, 128, 0.34), rgba(8, 58, 128, 0.12) 60%, rgba(4, 30, 46, 0.4)); }
-.say-box { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 24px; text-align: center; translate: 0 calc((1 - var(--o, 0)) * 28px); }
+.say-box { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 24px; text-align: center; }
 .say-kicker { margin: 0 0 30px !important; padding-left: 0.6em; font: 600 13px / 1 var(--narrow); letter-spacing: 0.6em; text-transform: uppercase; }
 .fx-say h2 { max-width: 19.5em; font: 300 clamp(30px, 3.5vw, 54px) / 1.1 var(--narrow); font-stretch: 75%; letter-spacing: 0.015em; text-transform: uppercase; text-wrap: balance; text-shadow: 0 2px 24px rgba(0, 40, 90, 0.35); }
 .say-go { text-shadow: 0 1px 10px rgba(0, 30, 70, 0.7); display: flex; align-items: center; min-height: 46px; margin-top: 42px; padding: 0 22px; color: #fff; font: 600 11px / 1 var(--narrow); letter-spacing: 0.24em; text-transform: uppercase; text-decoration: none; transition: padding 280ms ease-out;
@@ -207,7 +205,6 @@ body:has(.fx-hero) .bw-line { visibility: hidden; }
 .fly[data-still] .frame:nth-child(3) { transform: translate(-50%, -50%) translate(var(--x), 22vh); }
 .fly[data-still] .frame:nth-child(4) { transform: translate(-50%, -50%) translate(var(--x), 24vh); }
 .fly[data-still] .fx-gate { background: radial-gradient(52% 62% at 52% 42%, #caa273 0%, #7d5937 40%, #3a2414 74%, #0f0904 100%); }
-.fly[data-still] .gate-iron { transform: none; opacity: 1; }
 .fly[data-still] .fx-say { background: linear-gradient(180deg, #1a64b4, #6fb0e0); }
 @media (max-width: 699px) {
   .fly[data-still] .frame { width: 56vw; }
@@ -359,3 +356,59 @@ html[data-down] body:not(:has(.fly)) .bw-line { opacity: 0; }
   .fly:not([data-still]) .frame:nth-child(3) { transform: translate(-50%, -50%) translate3d(12vw, 27vh, var(--z)); }
   .fly:not([data-still]) .frame:nth-child(4) { transform: translate(-50%, -50%) translate3d(-34vw, -16vh, var(--z)); }
 }
+
+/* ======== the moves between the stops: the lens travels, nothing cross-fades. Each move is a number from 0 to 1 set by
+   the scroll: --u1 into the cloud, --u2 down to the gate, --u3 through the gate, --u4 the head tilting up ======== */
+.fly { --u1: 0; --u2: 0; --u3: 0; --u4: 0; --open: 0; --in: 0; --veil: 0; }
+.fly:not([data-still]) .fx-hero { z-index: 7; }
+.fly:not([data-still]) .fx-away { z-index: 2; }
+.fly:not([data-still]) .fx-gate { z-index: 3; }
+.fly:not([data-still]) .fx-sky { z-index: 4; }
+.fly:not([data-still]) .fx-say { z-index: 5; }
+
+/* 1. the name rushes at the lens, and the cloud takes the screen */
+/* the name is flown through: it grows past the lens and turns the blue of the sky as the cloud closes round it */
+.fly:not([data-still]) .hero-name { transform: scale(calc(1 + var(--u1) * var(--u1) * 13)); opacity: calc(2.9 - var(--u1) * 4.2); color: color-mix(in srgb, #2b45c2 calc(clamp(0, var(--u1) * 3.4 - 0.55, 1) * 100%), #fff); text-shadow: none; }
+.fly:not([data-still]) .fx-hero h1, .fly:not([data-still]) .start { translate: -50% calc(var(--u1) * -75vh); opacity: calc(1 - var(--u1) * 3.2); }
+.fly:not([data-still]) .fx-hero::before { opacity: calc(1 - var(--u1) * 1.8); }
+.veil { position: absolute; z-index: 6; inset: 0; overflow: hidden; opacity: var(--veil); pointer-events: none; background: radial-gradient(70% 62% at 50% 55%, #f6f8ff 0%, #cdd9fb 44%, #5873dc 100%); }
+.veil img { position: absolute; top: 50%; left: 50%; width: 90vw; max-width: none; height: auto; translate: -50% -50%; transform: scale(calc(0.45 + var(--u1) * 3.8)) translate(var(--vx), var(--vy)); }
+.veil img:nth-child(1) { --vx: -24vw; --vy: 10vh; }
+.veil img:nth-child(2) { --vx: 26vw; --vy: -13vh; }
+.veil img:nth-child(3) { --vx: 3vw; --vy: 24vh; }
+
+/* 2. out of the cloud the name of the chapter comes from far off; then the sky goes up and away as the lens dives */
+.fx-sky .wash { bottom: -45vh; background: linear-gradient(180deg, #0717b8 0%, #1736c8 16.5%, #4f6bd6 37%, #a9b8ec 55%, #eef1fd 69%, rgba(238, 241, 253, 0) 100%); }
+.fly:not([data-still]) .fx-sky { translate: 0 calc(var(--u2) * -150vh); }
+.fly:not([data-still]) .fx-sky .clouds { translate: 0 calc(var(--u2) * -35vh); }
+.fly:not([data-still]) .fx-sky .sky-title { scale: calc(0.2 + 0.8 * var(--in)); }
+.fly:not([data-still]) .fx-sky .sky-go { scale: var(--in); }
+
+/* 3. the gate comes up from below, swings open, and the lens goes between its leaves */
+.gate-set { position: absolute; top: 15vh; left: 50%; width: max(100vw, 140vh); aspect-ratio: 1536 / 1024; translate: -50% calc((1 - var(--u2)) * 75vh); transform-origin: 65.1% 56%; transform: scale(calc(1 + var(--u3) * var(--u3) * var(--u3) * 7.5)); pointer-events: none; }
+.gate-iron { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.gate-wall { clip-path: polygon(0 0, 45.7% 0, 45.7% 94.5%, 82.2% 94.5%, 82.2% 0, 100% 0, 100% 100%, 0 100%); }
+.gate-left { clip-path: polygon(45.7% 0, 65.15% 0, 65.15% 94.6%, 45.7% 94.6%); transform-origin: 45.7% 55%; transform: perspective(1500px) rotateY(calc(var(--open) * 78deg)); }
+.gate-right { clip-path: polygon(65.05% 0, 82.2% 0, 82.2% 94.6%, 65.05% 94.6%); transform-origin: 82.2% 55%; transform: perspective(1500px) rotateY(calc(var(--open) * -78deg)); }
+.gate-air { position: absolute; inset: 0; opacity: var(--u2); pointer-events: none; }
+.fly:not([data-still]) .gate-words { scale: calc(1 + var(--u3) * 1.4); opacity: calc((var(--u2) - 0.5) * 2 - var(--u3) * 3.5); }
+
+/* 4. past the last picture the head tilts up: the dusk sinks out of sight and the sentence comes down from the sky */
+.fly:not([data-still]) .fx-away .away-title { translate: -50% calc(var(--u4) * 110vh); }
+.fly:not([data-still]) .fx-away .away-space { translate: 0 calc(var(--u4) * 110vh); }
+.fly:not([data-still]) .fx-away .away-path { translate: 0 calc(var(--u4) * 70vh); }
+.fly:not([data-still]) .away-grade, .fly:not([data-still]) .away-bar { opacity: calc(1 - var(--u4)); }
+.fly:not([data-still]) .say-box { translate: 0 calc((1 - var(--u4)) * -95vh); }
+.fly:not([data-still]) .gauge { translate: 0 calc((1 - var(--u4)) * -70vh); }
+.fly:not([data-still]) .fx-say::before { opacity: var(--u4); }
+
+@media (max-width: 699px) {
+  .gate-set { top: 17vh; left: 106vw; width: 132vh; translate: calc(-65.1% - var(--open) * 56vw) calc((1 - var(--u2)) * 75vh); }
+  .veil img { width: 190vw; }
+}
+
+/* with reduced motion every stop stands where it arrives */
+.fly[data-still] .fx-gate { --u2: 1; }
+/* the last place's name leaves before the next place's count comes down over it */
+.fly:not([data-still]) .fx h2.away-title { opacity: calc(1 - var(--u4) * 5); }
+.fly[data-still] .veil { display: none; }
