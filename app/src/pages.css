@@ -46,16 +46,6 @@ body:has(.ab) #app { padding-top: 0; }
 
 /* the phone's tabs take the page's own ink */
 html body:has(.ab)::after, html body:has(.hw)::after { display: none; }
-html.gl[data-ink] body .tabbar { border: 0; background: rgba(34, 33, 32, 0.88); }
-html.gl[data-ink] body .tabbar > [aria-current], html.gl[data-ink] body .tabbar > .here { background: #f0ebe3; color: #222120; }
-html.gl body:has(.hw) .tabbar { border: 0; background: rgba(7, 28, 20, 0.88); }
-html.gl body:has(.hw) .tabbar > [aria-current], html.gl body:has(.hw) .tabbar > .here { background: #fff; color: #123a2c; }
-
-/* the orchard on a phone: the first tree is in sight under a short cover (until this page is rebuilt from its master) */
-@media (max-width: 699px) {
-  html body .page.world.orchard .cover { height: 40svh; min-height: 0; }
-  html body .page.world.orchard .cover .cue { display: none; }
-}
 
 /* ======== How it works: Shed. Four giant words on a flat deep ground, the picture of the one you point at beside them ======== */
 body:has(.hw) { background: #123a2c; }
@@ -108,3 +98,151 @@ body:has(.hw) #app { padding-top: 0; }
 
 /* the buttons on the proof and questions pages stand clear of the words above them (until both are rebuilt from their references) */
 html body main .check-body .actions, html body main.questions .asked + .actions, html body main.questions .asked > .actions { margin-top: 48px; }
+
+/* ======== The orchard: the Thyssen index. Names set huge, one to a line, each with its picture in the line ======== */
+body:has(.ot) { background: #f4f4f2; }
+body:has(.ot) #app { padding-top: 0; }
+html body:has(.ot)::after { display: none; }
+.ot { position: relative; z-index: 1; box-sizing: border-box; max-width: none; min-height: 100svh; margin: 0; padding: 116px 32px 130px; background: #f4f4f2; color: #0a0a0a; text-align: left; }
+.ot h1, .ot h2, .ot p, .ot ul { margin: 0; color: inherit; text-shadow: none; }
+.ot-bar { display: flex; align-items: center; gap: 12px clamp(18px, 6vw, 96px); min-height: 52px; border-top: 1px solid #0a0a0a; border-bottom: 1px solid rgba(10, 10, 10, 0.14); }
+.ot .ot-bar h1, .ot .ot-bar h2 { font: 600 15px / 1.2 var(--text); letter-spacing: 0; text-transform: uppercase; }
+.ot-bar p { font: 400 15px / 1.35 var(--text); }
+.ot-bar nav { display: flex; gap: clamp(20px, 4vw, 60px); margin-left: auto; }
+.ot .ot-bar nav a { display: flex; align-items: center; min-height: 44px; color: #0a0a0a; font: 500 15px / 1 var(--text); text-decoration: none; text-transform: uppercase; }
+.ot .ot-bar nav a:hover { text-decoration: underline; text-underline-offset: 6px; }
+.ot-list { padding: 0; list-style: none; }
+.ot .ot-list { margin-top: 56px; }
+.ot-row { margin: 0; }
+.ot .ot-row a { display: flex; align-items: center; gap: 18px; min-height: 160px; color: #0a0a0a; text-decoration: none; }
+.ot-name { min-width: 0; font: 300 clamp(44px, 9.4vw, 168px) / 1 var(--text); letter-spacing: -0.04em; overflow-wrap: anywhere; }
+.ot-fig { position: relative; flex: none; width: 17vw; transition: width 560ms cubic-bezier(0.7, 0, 0.2, 1); }
+.ot-row:nth-child(even) .ot-fig { order: -1; }
+.ot-pic { display: block; width: 100%; height: 9.9vw; overflow: hidden; background: #cfe0ee; }
+.ot-pic > * { display: block; width: 100%; height: 100%; margin: 0; border-radius: 0; aspect-ratio: auto; object-fit: cover; object-position: 50% 44%; transition: scale 700ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.ot-meta { position: absolute; bottom: 0; left: 0; padding: 6px 10px 5px; background: #f4f4f2; font: 500 12px / 1.3 var(--text); white-space: nowrap; opacity: 0; transition: opacity 260ms; }
+.ot-row a:hover .ot-fig, .ot-row a:focus-visible .ot-fig { width: 24vw; }
+.ot-row a:hover .ot-pic > *, .ot-row a:focus-visible .ot-pic > * { scale: 1.07; }
+.ot-row a:hover .ot-meta, .ot-row a:focus-visible .ot-meta, .on-table .ot-meta { opacity: 1; }
+.ot-more { margin-top: 48px; }
+.ot-more button { min-height: 48px; padding: 0 22px; border: 2px solid #0a0a0a; background: none; color: #0a0a0a; font: 600 14px / 1 var(--text); text-transform: uppercase; cursor: pointer; }
+.ot .on-table { margin: 110px 0 0; padding: 0; scroll-margin-top: 110px; }
+@media (max-width: 699px) {
+  .ot { padding: 88px 12px 130px; }
+  .ot-bar { flex-wrap: wrap; align-content: center; gap: 0 16px; padding: 8px 0; }
+  .ot-bar p { order: 3; width: 100%; padding-bottom: 4px; }
+  .ot-bar nav a:not(:first-child) { display: none; }
+  .ot .ot-list { margin-top: 26px; }
+  .ot .ot-row a { flex-direction: column; align-items: stretch; gap: 10px; min-height: 0; padding-bottom: 38px; }
+  .ot-name { font-size: 13.2vw; }
+  .ot-fig, .ot-row a:hover .ot-fig, .ot-row a:focus-visible .ot-fig { width: 100%; }
+  .ot-row:nth-child(even) .ot-fig { order: 0; }
+  .ot-pic { position: relative; height: 56.25vw; }
+  .ot-pic::after { content: ''; position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 56px; height: 56px; translate: -50% -50%; border: 1px solid #0a0a0a; border-radius: 50%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230a0a0a' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 8h12M9.5 3.5L14 8l-4.5 4.5'/%3E%3C/svg%3E") center / 24px no-repeat; }
+  .ot-meta { position: static; display: block; padding: 8px 0 0; background: none; white-space: normal; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ot-fig, .ot-pic > * { transition: none; }
+}
+
+/* ---- your garden: Studio D (Exo Ape). One screen a tree: landscape, large name left, framed picture right, a switch at
+   the foot left and a counter at the foot right ---- */
+html body:has(.gd)::after { display: none; }
+.gd { display: block; color: #fff; background: #12170f; }
+.gd-h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.gd-slides { display: block; margin: 0; padding: 0; list-style: none; }
+.gd-slide { position: sticky; top: var(--top, 0px); display: block; min-height: 100vh; min-height: max(620px, 100svh); overflow: hidden; }
+/* every slide sees the same valley from another side */
+.gd-land { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: calc(var(--turn, 0) * 33%) 50%; }
+.gd-slide:nth-child(even) .gd-land { transform: scaleX(-1); }
+.gd-slide::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(9, 13, 10, 0.5), rgba(9, 13, 10, 0.08) 52%, rgba(9, 13, 10, 0)), linear-gradient(rgba(9, 13, 10, 0.18), rgba(9, 13, 10, 0) 30%, rgba(9, 13, 10, 0) 70%, rgba(9, 13, 10, 0.5)); pointer-events: none; }
+.gd-words { position: absolute; z-index: 1; top: 50%; left: 8.33vw; display: flex; flex-direction: column; align-items: flex-start; width: min(46vw, 760px); translate: 0 -50%; }
+.gd-name { margin: 0; color: #fff; font: 400 clamp(52px, 7.5vw, 132px) / 0.92 var(--text); letter-spacing: -0.035em; text-wrap: balance; overflow-wrap: anywhere; }
+.gd-name a { color: inherit; text-decoration: none; }
+.gd-kicker { order: -1; margin: 0 0 26px; color: #fff; font: 500 15px / 1.4 var(--text); }
+.gd-facts { margin-top: 26px; }
+.gd-facts p { max-width: 38ch; margin: 0 0 6px; color: rgba(255, 255, 255, 0.9); font: 400 16px / 1.5 var(--text); }
+.gd-facts a, .gd-away a { color: inherit; text-underline-offset: 4px; }
+.gd-go { display: inline-flex; align-items: center; min-height: 48px; margin-top: 30px; padding: 0 26px; border: 0; border-radius: 99px; background: #fff; color: #14140f; font: 500 15px / 1 var(--text); text-decoration: none; cursor: pointer; }
+.gd-frame { position: absolute; z-index: 1; top: 50%; left: 56.7vw; width: min(29vw, 62vh); aspect-ratio: 29 / 30; overflow: hidden; translate: 0 -50%; background: linear-gradient(#5d9fe0, #cfe6f4 62%, #7fae62 62.5%, #3f6e38); }
+.gd-frame > *, .gd-frame .gd-open > * { display: block; width: 100%; height: 100%; margin: 0; border-radius: 0; object-fit: cover; object-position: 50% 74%; }
+.gd-frame .gd-open { transition: scale 600ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+.gd-frame .gd-open:hover { scale: 1.05; }
+.gd-foot { position: sticky; z-index: 4; bottom: 0; display: flex; align-items: flex-end; justify-content: space-between; height: 0; padding: 0 36px; pointer-events: none; }
+.gd-switch { display: flex; gap: 4px; margin-bottom: 30px; padding: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.82); backdrop-filter: blur(12px); pointer-events: auto; }
+.gd-switch button { min-height: 44px; padding: 0 22px; border: 0; border-radius: 99px; background: none; color: #14140f; font: 400 14.5px / 1 var(--text); cursor: pointer; }
+.gd-switch button[aria-pressed='true'] { background: #fff; }
+.gd-count { display: flex; align-items: center; gap: 4px; margin: 0 0 44px; color: #fff; font: 500 15px / 1 var(--text); }
+.gd-count i { width: 16px; height: 1.5px; background: currentColor; }
+
+/* all of them at once: the framed pictures side by side over the one landscape */
+.gd[data-all] .gd-slides { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 36px 22px; min-height: 100vh; padding: 130px 36px 120px; background: linear-gradient(rgba(9, 13, 10, 0.55), rgba(9, 13, 10, 0.8)), #1b2218; align-content: start; }
+.gd[data-all] .gd-slide { position: relative; top: 0; display: flex; flex-direction: column; min-height: 0; overflow: visible; }
+.gd[data-all] .gd-land, .gd[data-all] .gd-slide::after, .gd[data-all] .gd-facts, .gd[data-all] .gd-go { display: none; }
+.gd[data-all] .gd-words { position: static; order: 2; width: auto; margin-top: 14px; translate: none; }
+.gd[data-all] .gd-name { font-size: 34px; }
+.gd[data-all] .gd-kicker { order: 0; margin: 8px 0 0; }
+.gd[data-all] .gd-frame { position: relative; top: 0; left: 0; width: 100%; translate: none; }
+
+/* what happened while you were away: a plain list under the slides */
+.gd-away { position: relative; z-index: 2; display: grid; grid-template-columns: 5fr 7fr; gap: 40px; padding: 130px 8.33vw 160px; background: #f1efe8; color: #171713; }
+.gd-away h2 { margin: 0; font: 400 clamp(34px, 4vw, 64px) / 1 var(--text); letter-spacing: -0.025em; }
+.gd-away ul { margin: 0 0 28px; padding: 0; list-style: none; }
+.gd-away li { padding: 18px 0; border-top: 1px solid rgba(23, 23, 19, 0.2); font: 400 17px / 1.5 var(--text); }
+.gd-away p { max-width: 52ch; margin: 0 0 14px; font: 400 17px / 1.55 var(--text); }
+
+@media (max-width: 899px) {
+  .gd-slide { min-height: max(640px, 100svh); }
+  .gd-words { top: 17svh; right: 20px; left: 20px; width: auto; translate: none; }
+  .gd-name { font-size: clamp(46px, 14vw, 84px); }
+  .gd-kicker { margin-bottom: 16px; }
+  .gd-facts { margin-top: 16px; }
+  .gd-facts p { font-size: 15px; }
+  .gd-go { margin-top: 18px; }
+  .gd-frame { top: auto; right: 20px; bottom: calc(96px + env(safe-area-inset-bottom)); left: 20px; width: auto; height: min(calc(100vw - 40px), 42svh); aspect-ratio: auto; translate: none; }
+  .gd-foot { bottom: calc(76px + env(safe-area-inset-bottom)); justify-content: center; padding: 0; }
+  .gd-switch { margin-bottom: 12px; }
+  .gd-count { display: none; }
+  .gd[data-all] .gd-slides { grid-template-columns: 1fr 1fr; gap: 26px 12px; padding: 100px 16px 190px; }
+  .gd[data-all] .gd-frame { height: auto; aspect-ratio: 4 / 5; }
+  .gd[data-all] .gd-name { font-size: 22px; }
+  .gd-away { grid-template-columns: 1fr; gap: 22px; padding: 76px 20px 150px; }
+}
+
+/* ---- journeys: Fluid Glass (Exo Ape), the project index. Pale ground, a hairline at the top, label left, a large
+   sentence right with a square dark button, then thin rows that darken under the pointer ---- */
+html body:has(.jn)::after { display: none; }
+html body:has(.jn) { background: #f3f0eb; }
+.jn { display: block; min-height: 100vh; padding: 104px 36px 150px; background: #f3f0eb; color: #222325; }
+.jn-head { display: grid; grid-template-columns: 578fr 790fr; padding-top: 20px; border-top: 1px solid #c9c6c0; }
+.jn-label { display: flex; align-items: center; gap: 10px; align-self: start; margin: 0; font: 600 12.5px / 1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.jn-label::before { content: ''; width: 5px; height: 5px; background: currentColor; rotate: 45deg; }
+.jn-head h1 { max-width: 14.5em; margin: -8px 0 0; color: inherit; font: 400 clamp(36px, 3.95vw, 76px) / 1.02 var(--text); letter-spacing: -0.025em; text-shadow: none; text-wrap: balance; }
+.jn-go { display: inline-flex; align-items: center; min-height: 44px; margin-top: 28px; padding: 0 22px; border: 0; border-radius: 0; background: #0c1013; color: #fff; font: 600 12px / 1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
+.jn-go:hover { background: #2c3136; }
+.jn-rows { margin: 108px 0 0; padding: 0; border-top: 1px solid #ddd9d3; list-style: none; }
+.jn-rows li { border-bottom: 1px solid #ddd9d3; }
+.jn-rows a { position: relative; display: grid; grid-template-columns: 347px 1fr 60px; align-items: center; min-height: 69px; color: #6f6e6b; text-decoration: none; transition: color 220ms; }
+.jn-rows a:hover, .jn-rows a:focus-visible { color: #16171a; }
+.jn-name { font: 400 22px / 1.2 var(--text); letter-spacing: -0.005em; }
+.jn-tags { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0; }
+.jn-tags > span { padding: 5px 10px 4px; border: 1px solid #d8d4cd; border-radius: 99px; font: 500 10.5px / 1.3 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; transition: border-color 220ms; }
+.jn-rows a:hover .jn-tags > span, .jn-rows a:focus-visible .jn-tags > span { border-color: #6f6e6b; }
+.jn-tags > .jn-far { color: #16171a; border-color: #8e8a83; }
+.jn-arrow { justify-self: center; font: 400 17px / 1 var(--mono); }
+/* the tree itself comes up beside the row it belongs to */
+.jn-peek { position: absolute; z-index: 2; top: 50%; right: 90px; width: 168px; aspect-ratio: 4 / 5; overflow: hidden; background: #cfe2ee; opacity: 0; translate: 0 calc(-50% + 14px); pointer-events: none; transition: opacity 260ms, translate 420ms cubic-bezier(0.16, 1, 0.3, 1); }
+.jn-peek > * { display: block; width: 100%; height: 100%; margin: 0; object-fit: cover; object-position: 50% 72%; }
+@media (hover: hover) { .jn-rows a:hover .jn-peek { opacity: 1; translate: 0 -50%; } }
+.jn-rows a:focus-visible .jn-peek { opacity: 1; translate: 0 -50%; }
+.jn-note { margin-top: 80px; font: 400 18px / 1.5 var(--text); }
+
+@media (max-width: 899px) {
+  .jn { padding: 92px 20px 150px; }
+  .jn-head { grid-template-columns: 1fr; gap: 56px; }
+  .jn-head h1 { margin-top: 0; font-size: clamp(34px, 10.2vw, 64px); }
+  .jn-rows { margin-top: 58px; }
+  .jn-rows a { grid-template-columns: 1fr 44px; min-height: 82px; color: #222325; }
+  .jn-name { font-size: 24px; }
+  .jn-tags, .jn-peek { display: none; }
+}

@@ -1,5 +1,4 @@
-// The parts every screen shares: the header, its menu and the tabs of a phone, the foot of the first screen, the footer,
-// the wallet sheet.
+// The parts every screen shares: the header and its menu, the foot of the first screen, the footer, the wallet sheet.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Link, navigate } from './router.jsx';
 import { useBack } from './overlay.js';
@@ -38,6 +37,11 @@ export function Icon({ name }) {
   const paths = {
     check: 'M3 8.5l3.2 3.2L13 4.8',
     close: 'M3.5 3.5l9 9M12.5 3.5l-9 9',
+    // arrows are drawn, never typed: a typed one changes its shape and weight with the reader's fonts
+    out: 'M4 12l8-8M5.2 4H12v6.8',
+    up: 'M8 13.5v-11M3.5 7L8 2.5 12.5 7',
+    turn: 'M3.5 2.5v7h9M9 6l3.5 3.5L9 13',
+    down: 'M4 4l8 8M12 5.2V12H5.2',
   };
   return (
     <svg class="icon" viewBox="0 0 16 16" width="1em" height="1em" aria-hidden="true" focusable="false">
@@ -64,18 +68,9 @@ function currentOf(path, href) {
   return undefined;
 }
 
-/** The tabs at the foot of a phone and an upright tablet; the rest of the pages are under "More". */
-const TABS = [
-  ['/orchard', 'Orchard'],
-  ['/plant', 'Plant'],
-  ['/garden', 'Garden'],
-  ['/story', 'Story'],
-];
-const tabbed = (href) => (TABS.some(([t]) => t === href) ? 'true' : undefined);
-
 const pageLinks = (path, { onClick, keep, of = PAGES } = {}) =>
   of.map(([href, name]) => (
-    <Link key={href} class="navlink" href={href} aria-current={currentOf(path, href)} onClick={onClick} data-keep={keep} data-tab={tabbed(href)}>
+    <Link key={href} class="navlink" href={href} aria-current={currentOf(path, href)} onClick={onClick} data-keep={keep}>
       {name}
     </Link>
   ));
@@ -177,20 +172,12 @@ export function Header({ path }) {
           <button class="bw-wallet" type="button" onClick={connect} data-keep="box" data-wallet>
             <span class="wide">{label}</span>
             <span class="narrow">{short}</span>
-            <i aria-hidden="true" />
+            <i aria-hidden="true">
+              <Icon name="out" />
+            </i>
           </button>
         </div>
       </header>
-      <nav class="tabbar" aria-label="Sections">
-        {TABS.map(([href, name]) => (
-          <Link key={href} href={href} aria-current={currentOf(path, href)}>
-            {name}
-          </Link>
-        ))}
-        <button class={`menu-open${PAGES.some(([href]) => !tabbed(href) && currentOf(path, href)) ? ' here' : ''}`} type="button" aria-haspopup="dialog" onClick={() => setMenu(true)}>
-          More
-        </button>
-      </nav>
       <Menu open={menu} path={path} onClose={() => setMenu(false)} />
     </>
   );
@@ -308,7 +295,7 @@ function Night({ gl }) {
       idle(() => {
         Promise.all([import('./scene3d/engine.js'), import('./scene3d/night.js'), preload3D()]).then(
           ([{ engineFor }, { makeNight }]) => {
-            if (!alive) return;
+            if (!alive || !box.current) return; // the page may have been left while the scene was loading
             try {
               engine = engineFor('night');
               const hooks = {
@@ -402,11 +389,11 @@ export function Footer({ path, full = true }) {
           {full && seen && <Readout />}
         </nav>
         <Link class="fg-cta" href="/tree/4?pick=1">
-          <span aria-hidden="true">↳</span> Cut a branch
+          <Icon name="turn" /> Cut a branch
         </Link>
       </div>
       <button class="fg-up" type="button" aria-label="Back to the top" onClick={top}>
-        ↑
+        <Icon name="up" />
       </button>
       <div class="fg-base">
         <div class="fg-left">

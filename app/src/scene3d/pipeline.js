@@ -352,6 +352,23 @@ export function createPipeline(renderer, quality, look) {
     draw(m.final, null);
   }
 
+  // renderer.compileAsync, but it stops waiting for a program that was thrown away while it was being built (a tree
+  // replaced, a page left): asked about one, the browser warns in the console, and three's own wait never ends.
+  function compiled(...what) {
+    const waiting = renderer.compile(...what);
+    return new Promise((resolve) => {
+      const check = () => {
+        for (const material of waiting) {
+          const program = renderer.properties.get(material).currentProgram;
+          if (!program?.program || program.isReady()) waiting.delete(material);
+        }
+        if (waiting.size) setTimeout(check, 10);
+        else resolve();
+      };
+      setTimeout(check, 10);
+    });
+  }
+
   // The shadow pass draws with programs of its own, which compileAsync does not see: left alone they link inside the
   // first frame. Stand-ins that wear each caster's depth material as the shadow pass would set it make them ready too.
   const SHADOW_SIDE = { 0: 1, 1: 0, 2: 2 };
@@ -373,7 +390,7 @@ export function createPipeline(renderer, quality, look) {
     // the shadow pass sees the lights but no fog, and the fog is part of a program's identity
     const fog = scene.fog;
     scene.fog = null;
-    const ready = renderer.compileAsync(stand, camera, scene);
+    const ready = compiled(stand, camera, scene);
     scene.fog = fog;
     return ready;
   }
@@ -389,14 +406,14 @@ export function createPipeline(renderer, quality, look) {
     for (const [layer, to] of [[LAYER.far, rt.far], [LAYER.main, rt.main], ...(quality.near ? [[LAYER.near, rt.nearS]] : [])]) {
       camera.layers.set(layer);
       renderer.setRenderTarget(to);
-      waits.push(renderer.compileAsync(scene, camera));
+      waits.push(compiled(scene, camera));
     }
     camera.layers.set(LAYER.main);
     waits.push(shadows(scene, camera));
     for (const [mat, to] of [[m.blur, rt.farB], [m.bright, rt.bloom[0]], [m.down, rt.bloom[0]], [m.up, rt.bloom[0]], [m.final, null]]) {
       quad.material = mat;
       renderer.setRenderTarget(to);
-      waits.push(renderer.compileAsync(stage, flat));
+      waits.push(compiled(stage, flat));
     }
     renderer.setRenderTarget(null);
     return Promise.all(waits);

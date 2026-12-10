@@ -16,7 +16,6 @@ html[data-ink] .bw-head .logo-name { text-shadow: none; }
 .bw-pill button:hover { background: rgba(255, 255, 255, 0.14); }
 .bw-pill .bw-wallet { gap: 16px; padding-right: 5px; }
 .bw-pill .bw-wallet i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #fff; color: #12304f; font: 400 15px / 1 var(--text); transition: rotate 320ms cubic-bezier(0.2, 0.8, 0.2, 1); }
-.bw-pill .bw-wallet i::after { content: '↗'; }
 .bw-pill .bw-wallet:hover i { rotate: 45deg; }
 .bw-pill .narrow { display: none; }
 html[data-ink] .bw-head { color: #22221c; }
@@ -112,13 +111,21 @@ body:has(.fx-hero) .bw-line { visibility: hidden; }
 }
 
 /* ---- 4. Raw Materials, Seasats: pictures hung in the world ---- */
-.away-grade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(22, 46, 66, 0.78) 0%, rgba(80, 108, 130, 0.34) 34%, rgba(150, 160, 170, 0.14) 52%, rgba(16, 30, 40, 0.34) 76%, rgba(3, 8, 12, 0.82) 100%); }
+/* Seasats at dusk: slate above, a pale mauve haze on the horizon, near black at the reader's feet */
+.away-grade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(52, 78, 96, 0.92) 0%, rgba(120, 140, 156, 0.62) 28%, rgba(204, 192, 198, 0.6) 50%, rgba(120, 128, 142, 0.44) 62%, rgba(14, 26, 36, 0.7) 80%, rgba(2, 5, 9, 0.96) 100%); }
+.away-path { position: absolute; bottom: 0; left: 0; width: 100%; height: 36vh; pointer-events: none; filter: blur(1.2px); }
 .fx h2.away-title { position: absolute; top: calc(var(--head-top) + 20px); left: 50%; width: max-content; translate: -50% 0; font: 400 clamp(18px, 1.35vw, 20px) / 1 var(--serif); }
 .away-space { position: absolute; inset: 0; perspective: 1000px; perspective-origin: 50% 48%; }
 .frame { position: absolute; top: 50%; left: 50%; width: var(--w); opacity: 0; color: #1c2428; text-decoration: none; transform: translate(-50%, -50%) translate3d(var(--x), var(--y), var(--z)); }
 .frame img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 62%; box-shadow: 0 34px 70px rgba(2, 12, 20, 0.4); transition: filter 300ms; filter: saturate(0.82) contrast(0.96); }
 .frame:hover img { filter: none; }
-.frame span { position: absolute; bottom: 100%; left: 0; padding: 7px 11px 6px; background: #f2f0ea; font: 500 clamp(10px, 0.86vw, 13px) / 1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
+.frame span { position: absolute; bottom: 100%; left: 0; padding: 8px 12px 7px; background: #f2f0ea; font: 500 13px / 1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; scale: var(--k, 1); transform-origin: 0 100%; }
+/* a card on the left carries its label at its inner corner, so the screen's edge never cuts it */
+.frame:nth-child(even) span { right: 0; left: auto; transform-origin: 100% 100%; }
+@media (max-width: 699px) {
+  .frame span { width: max-content; max-width: 40vw; padding: 5px 7px; font-size: 10px; line-height: 1.35; white-space: normal; }
+  .frame:nth-child(even) span { right: auto; left: 0; transform-origin: 0 100%; }
+}
 .away-bar { position: absolute; top: 3%; right: 10px; bottom: 3%; width: 3px; border-radius: 3px; background: linear-gradient(#e6d3c8 0 26%, #bccdc3 26% 64%, #929d92 64% 83%, #42543a 83%); opacity: 0.85; }
 .away-bar::after { content: ''; position: absolute; top: calc(var(--t, 0) * 100%); right: 7px; border: 5px solid transparent; border-left-color: #e6d3c8; translate: 0 -50%; }
 @media (max-width: 699px) {
@@ -332,7 +339,7 @@ html[data-down] body:not(:has(.fly)) .bw-line { opacity: 0; }
 
 /* the flight has the whole phone to itself: Menu in the header leads everywhere */
 @media (max-width: 699px) {
-  html body:has(.fly) .tabbar { display: none; }
+
   html body:has(.fly) { padding-bottom: 0; }
   html body:has(.fly)::after { display: none; }
   .say-box { justify-content: flex-start; padding-top: 19svh; }
@@ -344,4 +351,11 @@ html[data-down] body:not(:has(.fly)) .bw-line { opacity: 0; }
 @media (max-width: 699px) {
   .fg-card .fg-small { flex-direction: row; flex-wrap: wrap; column-gap: 22px; }
   .fg-card .fg-small a { min-height: 44px; }
+}
+/* Seasats on a phone: the near card high on the right, one to the left in the middle, a small one low in the distance */
+@media (max-width: 699px) {
+  .fly:not([data-still]) .frame:nth-child(1) { transform: translate(-50%, -50%) translate3d(36vw, -15vh, var(--z)); }
+  .fly:not([data-still]) .frame:nth-child(2) { transform: translate(-50%, -50%) translate3d(-50vw, 0vh, var(--z)); }
+  .fly:not([data-still]) .frame:nth-child(3) { transform: translate(-50%, -50%) translate3d(12vw, 27vh, var(--z)); }
+  .fly:not([data-still]) .frame:nth-child(4) { transform: translate(-50%, -50%) translate3d(-34vw, -16vh, var(--z)); }
 }

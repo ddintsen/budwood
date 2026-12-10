@@ -1,19 +1,21 @@
-// Your garden: your trees, who took wood from them and what you took from others. Plain facts only.
+// Your garden, copied from Studio D's project slides (Exo Ape): each tree fills the screen over a landscape, with its
+// name large on the left and its portrait framed on the right; a switch at the foot turns the slides into the whole
+// list, and a counter says which one you are on.
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { chain } from '../boot.js';
 import { Link } from '../router.jsx';
 import { useAsync, useStore } from '../store.js';
 import { useBlock } from '../clock.js';
-import { PREVIEW } from '../config.js';
+import { CONFIG, PREVIEW } from '../config.js';
 import { MAX_AGE } from '../rules.js';
 import { walletStore, connect } from '../wallet/wallet.js';
 import { growTree, number, shortAddress } from '../trees.js';
 import { useTitle } from './common.jsx';
 import { namesOf, treesOf } from './data.js';
-import { Band, Drawing, Hero } from './parts.jsx';
-import { Steps } from './nursery.jsx';
-import { CONFIG } from '../config.js';
+import { Drawing, Plate, stillOf } from './parts.jsx';
 import { wishName } from '../wishes.js';
 import { Origin } from './cuttings.jsx';
+import land from '../assets/garden/land.webp';
 
 const SEEN = new Map();
 
@@ -29,28 +31,61 @@ function Trees({ list }) {
   ));
 }
 
-function Mine({ entry, height }) {
+/** The three things a grower does here, shown while the garden is still empty. */
+const WAYS = [
+  { kicker: 'One for each address', name: 'Raise a seedling', text: 'Name it, choose its blossom and leaf. It grows block by block, for seven generations.', pic: 'gen-3', to: '/how#raise' },
+  { kicker: 'From any tree', name: 'Graft a branch', text: 'Take a cutting and bind it onto your own tree. The limb keeps the blossom it came with.', pic: 'grafted', to: '/how#graft' },
+  { kicker: 'For a stranger', name: 'Leave a cutting', text: 'Put it on the table with one of eight wishes. Whoever comes next may take it.', pic: 'donor', to: '/how#leave' },
+];
+
+/** One screen: the landscape, the words on the left, the picture framed on the right. */
+function Slide({ as: Tag = 'li', turn = 0, children, picture }) {
+  return (
+    <Tag class="gd-slide" style={{ '--turn': turn }}>
+      <img class="gd-land" src={land} alt="" width="1536" height="1024" decoding="async" />
+      <div class="gd-words">{children}</div>
+      <div class="gd-frame">{picture}</div>
+    </Tag>
+  );
+}
+
+function Mine({ entry, height, turn }) {
   const { tree, donors, takers, parent, line } = entry;
   const offer = tree.offer;
   const grownFrom = line?.trees?.length ?? 0;
   const { grown, age } = growTree(tree, height);
+  const still = stillOf(tree, age);
   return (
-    <li>
-      <Drawing class="tile flat" grown={grown} />
-      <div class="stop">
-        <h2>
-          <Link href={`/tree/${tree.id}`}>{tree.name}</Link>
-        </h2>
-        <p>
-          Generation {age} of {MAX_AGE}.
-        </p>
+    <Slide
+      turn={turn}
+      picture={
+        <Link class="gd-open" href={`/tree/${tree.id}`} aria-label={`Open ${tree.name}`}>
+          {still ? <Plate id={still} /> : <Drawing class="gd-drawing" grown={grown} />}
+        </Link>
+      }
+    >
+      <h2 class="gd-name">
+        <Link href={`/tree/${tree.id}`}>{tree.name}</Link>
+      </h2>
+      <p class="gd-kicker">
+        Generation {age} of {MAX_AGE}.
+      </p>
+      <div class="gd-facts">
         {tree.parent > 0 && (
           <p>
             <Origin t={tree} parent={parent} />
           </p>
         )}
-        {donors.length > 0 && <p>Carries wood from <Trees list={donors} />.</p>}
-        {takers.length > 0 && <p>Its wood grows on <Trees list={takers} />.</p>}
+        {donors.length > 0 && (
+          <p>
+            Carries wood from <Trees list={donors} />.
+          </p>
+        )}
+        {takers.length > 0 && (
+          <p>
+            Its wood grows on <Trees list={takers} />.
+          </p>
+        )}
         {grownFrom > 0 && <p>{grownFrom === 1 ? 'One tree has' : `${grownFrom} trees have`} grown from it as cuttings.</p>}
         {offer && (
           <p>
@@ -58,7 +93,7 @@ function Mine({ entry, height }) {
           </p>
         )}
       </div>
-    </li>
+    </Slide>
   );
 }
 
@@ -100,71 +135,136 @@ export function Garden() {
 
   const current = ready && read.status === 'ok' && read.data.reader === wallet.address; // not what was read before the wallet connected
   const trees = current ? read.data.list : [];
-  const { grower, seen, now, away = [] } = current ? read.data : {};
+  const { grower, seen, away = [] } = current ? read.data : {};
   const none = current && trees.length === 0;
+  const failed = ready && read.status === 'error';
+
+  const [all, setAll] = useState(false);
+  const [at, setAt] = useState(1);
+  const slides = useRef(null);
+  const total = trees.length || (!ready || none ? WAYS.length + 1 : 1);
+
+  // which slide holds the middle of the screen; a slide taller than the screen sticks by its foot, not its head
+  useEffect(() => {
+    const run = () => {
+      const list = [...(slides.current?.querySelectorAll('.gd-slide') ?? [])];
+      let n = 1;
+      list.forEach((s, i) => {
+        s.style.setProperty('--top', `${Math.min(0, window.innerHeight - s.offsetHeight)}px`);
+        if (s.getBoundingClientRect().top < window.innerHeight / 2) n = i + 1;
+      });
+      setAt(n);
+    };
+    run();
+    window.addEventListener('scroll', run, { passive: true });
+    window.addEventListener('resize', run);
+    return () => {
+      window.removeEventListener('scroll', run);
+      window.removeEventListener('resize', run);
+    };
+  }, [trees.length, ready, none, all]);
+
+  const two = (n) => String(n).padStart(2, '0');
 
   return (
-    <main id="main" class="page garden" tabIndex={-1}>
-      <Hero
-        plate="garden"
-        title="Your garden."
-        list={trees.length > 0}
-        lead={
-          !ready
-            ? 'Your trees, and where their wood went.'
-            : none
-              ? 'No trees yet. Raise a seedling and it will be here.'
-              : read.status === 'error'
-                ? read.error?.message || 'The node did not answer.'
-                : trees.length
+    <main id="main" class="gd" data-all={all ? '' : undefined} tabIndex={-1}>
+      <div ref={slides}>
+        {trees.length > 0 ? (
+          <>
+            <h1 class="gd-h1">Your garden</h1>
+            <ul class="gd-slides mine" aria-label="Your trees">
+              {trees.map((entry, i) => (
+                <Mine key={entry.tree.id} entry={entry} height={height} turn={i} />
+              ))}
+            </ul>
+          </>
+        ) : (
+          <div class="gd-slides">
+            <Slide as="section" picture={<Plate id="young" />}>
+              <h1 class="gd-name">Your garden</h1>
+              <p class="gd-kicker">
+                {!ready
                   ? 'Your trees, and where their wood went.'
-                  : 'Reading your trees.'
-        }
-      >
-        {!ready && (
-          <div class="actions">
-            <button class="button primary" type="button" onClick={connect}>
-              {PREVIEW ? 'Connect wallet' : 'Connect Adena'}
+                  : none
+                    ? 'No trees yet. Raise a seedling and it will be here.'
+                    : failed
+                      ? read.error?.message || 'The node did not answer.'
+                      : 'Reading your trees.'}
+              </p>
+              {!ready && (
+                <button class="gd-go" type="button" onClick={connect}>
+                  {PREVIEW ? 'Connect wallet' : 'Connect Adena'}
+                </button>
+              )}
+              {none && (
+                <Link class="gd-go" href="/plant">
+                  Raise a seedling
+                </Link>
+              )}
+              {failed && (
+                <button class="gd-go" type="button" onClick={read.retry}>
+                  Try again
+                </button>
+              )}
+            </Slide>
+            {(!ready || none) &&
+              WAYS.map((w, i) => (
+                <Slide key={w.name} as="section" turn={i + 1} picture={<Plate id={w.pic} />}>
+                  <h2 class="gd-name">{w.name}</h2>
+                  <p class="gd-kicker">{w.kicker}</p>
+                  <div class="gd-facts">
+                    <p>{w.text}</p>
+                  </div>
+                  <Link class="gd-go" href={w.to}>
+                    How it works
+                  </Link>
+                </Slide>
+              ))}
+          </div>
+        )}
+      </div>
+
+      {total > 1 && (
+        <div class="gd-foot">
+          <div class="gd-switch" role="group" aria-label="How to show them">
+            <button type="button" aria-pressed={!all} onClick={() => setAll(false)}>
+              One by one
+            </button>
+            <button type="button" aria-pressed={all} onClick={() => setAll(true)}>
+              All
             </button>
           </div>
-        )}
-        {none && (
-          <div class="actions">
-            <Link class="button primary" href="/plant">
-              Raise a seedling
-            </Link>
-          </div>
-        )}
-        {ready && read.status === 'error' && (
-          <div class="actions">
-            <button class="button primary" type="button" onClick={read.retry}>
-              Try again
-            </button>
-          </div>
-        )}
-      </Hero>
-      <div class="below">
-        {(!ready || none) && <Steps title="What you can do here" />}
-        {ready && trees.length > 0 && (
-          <ul class="mine" aria-label="Your trees">
-            {trees.map((entry) => (
-              <Mine key={entry.tree.id} entry={entry} height={height} />
-            ))}
-          </ul>
-        )}
-        {ready && current && trees.length > 0 && (
-          <Band id="away" title="While you were away">
+          {!all && (
+            <p class="gd-count" aria-hidden="true">
+              {two(at)}
+              <i />
+              {two(total)}
+            </p>
+          )}
+        </div>
+      )}
+
+      {trees.length > 0 && (
+        <section class="gd-away" aria-labelledby="away">
+          <h2 id="away">While you were away</h2>
+          <div>
             {away.length > 0 ? (
-              <ul class="away" aria-label="What happened to your wood">
+              <ul aria-label="What happened to your wood">
                 {away.map(({ c, mine }) => (
                   <li key={c.id}>
                     {shortAddress(c.owner)}{' '}
                     {c.parent !== mine.id ? (
-                      <>took a cutting from tree {c.parent}, which carries the wood of <Link href={`/tree/${mine.id}`}>{mine.name}</Link>, </>
+                      <>
+                        took a cutting from tree {c.parent}, which carries the wood of <Link href={`/tree/${mine.id}`}>{mine.name}</Link>,{' '}
+                      </>
                     ) : c.how === 'gift' ? (
-                      <>accepted your cutting of <Link href={`/tree/${mine.id}`}>{mine.name}</Link>, with the wish “{wishName(c.wish)}”, </>
+                      <>
+                        accepted your cutting of <Link href={`/tree/${mine.id}`}>{mine.name}</Link>, with the wish “{wishName(c.wish)}”,{' '}
+                      </>
                     ) : (
-                      <>took a cutting of <Link href={`/tree/${mine.id}`}>{mine.name}</Link>, </>
+                      <>
+                        took a cutting of <Link href={`/tree/${mine.id}`}>{mine.name}</Link>,{' '}
+                      </>
                     )}
                     at block {number(c.born)}. <Link href={`/tree/${c.id}`}>See tree {c.id}</Link>.
                   </li>
@@ -173,16 +273,10 @@ export function Garden() {
             ) : (
               <p>{seen ? `Nothing has grown from your wood since block ${number(seen)}.` : 'This is your first look here. What happens to your wood while you are away will be listed on your next visit.'}</p>
             )}
-            {grower && (
-              <p>
-                {grower.mayTakeFromTable
-                  ? 'You can accept a cutting from the table now.'
-                  : 'Take one, leave one: you can accept from the table again once someone accepts a cutting of yours.'}
-              </p>
-            )}
-          </Band>
-        )}
-      </div>
+            {grower && <p>{grower.mayTakeFromTable ? 'You can accept a cutting from the table now.' : 'Take one, leave one: you can accept from the table again once someone accepts a cutting of yours.'}</p>}
+          </div>
+        </section>
+      )}
     </main>
   );
 }
