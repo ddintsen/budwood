@@ -7,7 +7,7 @@
 | At a glance | |
 | --- | --- |
 | Live app | https://budwood.click ([how to check it](https://budwood.click/entry.html)) |
-| Story film | [2 min 23 s, on the About page](https://budwood.click/about#film) ([the file](https://budwood.click/media/budwood-story.mp4), [its captions](https://budwood.click/media/budwood-story.vtt)). A synthetic voice reads it. The scenes that plant and graft are filmed in the preview build and say so on the screen; the rest is the live site and gno.land's own pages of the realm. |
+| Story film | [2 min 23 s, on the About page](https://budwood.click/about#film) ([the file](https://budwood.click/media/budwood-story.mp4), [its captions](https://budwood.click/media/budwood-story.vtt)). A synthetic voice reads it over light music that the repository's own code generates. The scenes that plant and graft are filmed in the preview build and say so on the screen; the rest is the live site and gno.land's own pages of the realm. |
 | Realm | [`gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard`](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard), [a tree the realm draws](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/1) |
 | Tests | 81 Gno tests pass (12 growth, 69 orchard); `gno test -v .` in each package |
 | On chain, 10 December 2026 | 8 founder trees; no visitor transaction yet |
