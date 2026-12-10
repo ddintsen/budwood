@@ -43,15 +43,27 @@ Gnome Tavern hackathon entry, built on Gno.land (Onyx testnet, chain id onyx-1).
 - 6 trees per address, 2,000 trees in the orchard.
 - Not yet checked on real phones, Safari or Firefox.
 
+## Who it is for and how it grows
+
+- Who: People who would rather give than trade: a cutting with a wish, sent as a link, that grows on in someone else’s garden. Communities and events that want a keepsake which keeps growing after the day itself. Gno developers who want a realm that draws its own pages and a growth package they can import.
+- How they arrive: By a link: a cutting set aside for one address, or one left on the table for whoever comes next. Every tree has its own page on gno.land, drawn by the realm, and every cutting has a link in the app, so the gift can be seen before any wallet is connected. From the fourth quarter, a grove brings a whole community at once.
+- What we will measure and publish every month: These are targets for a mainnet orchard cleared by the first-quarter review, counted from the winners announcement. The first four are the Builder Retention Prize thresholds.
+- Unique growers (addresses that planted, took or accepted a cutting): 50 by month 3, 100 by month 6.
+- Transactions calling the realm: 500 by month 3, 1,500 by month 6.
+- Monthly active addresses: 20 by month 3, 50 by month 6.
+- Community followers or members: 200 by month 3, 500 by month 6.
+- Cuttings left and cuttings accepted, and the longest line of gifts, all read from the realm itself.
+- One other realm showing a grower’s tree through Mark, by month 6.
+
 ## What grows next
 
-Plans, in the order we mean to build them. None of this is on chain yet.
+Plans for 2027, in the order we mean to build them. None of this is on chain yet. Quarter by quarter, with the evidence each step will leave: [the roadmap](https://github.com/ddintsen/budwood/blob/main/ROADMAP.md). After the first season Budwood grows from one orchard into a way to see the chain itself, an explorer in the form of a game.
 
-- Seasons: The orchard already keeps its time in blocks. Next the block clock turns the seasons: blossom, fruit, leaf fall, rest. The same tree looks different each time you come back.
-- New varieties: A tree that carries two blossoms can set seed: a new variety the contract works out from both lines and names after both growers. Still no token and no price.
-- The orchard reads the chain: The same world becomes a living picture of Gno.land: a block is a day, a busy hour is wind in the crowns, a new contract is a seedling at the orchard’s edge, and the packages it builds on are limbs grafted onto its tree. You walk through what the chain is doing instead of reading a table.
-- Groves for others: A project, a community or an event plants a grove of its own: its members’ trees and the cuttings they passed to each other, drawn by the contract.
-- By quarter, with the evidence each step will leave: [the roadmap](https://github.com/ddintsen/budwood/blob/main/ROADMAP.md). Updates: [milestones on DoraHacks](https://dorahacks.io/buidl/53997/milestones)
+- First quarter: strangers at the table: Cuttings left by people outside the team and accepted by others, checks on phones and in other browsers, and the decision on a mainnet orchard.
+- Second quarter: seasons: The orchard already keeps its time in blocks. Next the block clock turns the seasons: blossom, fruit, leaf fall, rest. The same tree looks different each time you come back. One other realm shows a grower’s tree through Mark.
+- Third quarter: new varieties: A tree that carries two blossoms can set seed: a new variety the contract works out from both lines and names after both growers. Still no token and no price.
+- Fourth quarter: the orchard reads the chain: The same world becomes a living picture of Gno.land: a block is a day, a busy hour is wind in the crowns, a new contract is a seedling at the orchard’s edge, and the packages it builds on are limbs grafted onto its tree. You walk through what the chain is doing instead of reading a table. And groves for others: a project, a community or an event plants a grove of its own.
+- [Roadmap updates](https://dorahacks.io/buidl/53997/milestones), [source release](https://github.com/ddintsen/budwood/releases/tag/gnome-tavern-2026), [contract reference](https://github.com/ddintsen/budwood/blob/main/realm/README.md), [how it works](https://budwood.click/how)
 
 ## By the same builder, in the same hackathon
 
