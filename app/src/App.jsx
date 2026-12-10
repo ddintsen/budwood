@@ -64,7 +64,7 @@ export function App() {
       <Header path={path} />
       {screen}
       {/* a screen that is a tool ends on the label alone; the story has just said the closing words itself */}
-      <Footer path={path} full={!/^\/(tree|cutting|plant|graft|story)(\/|$)/.test(path)} />
+      <Footer path={path} />
       <WalletSheet />
     </>
   );

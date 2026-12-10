@@ -306,8 +306,8 @@ function Flight() {
           <div class="say-box">
             <p class="say-kicker">Pass it on</p>
             <h2 id="goes-on">A cutting you give away keeps growing in someone else’s hands.</h2>
-            <Link class="say-go" href="/story">
-              See the story
+            <Link class="say-go" href="/how">
+              See how it works
             </Link>
           </div>
           <div class="gauge">

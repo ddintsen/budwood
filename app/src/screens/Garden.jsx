@@ -15,7 +15,8 @@ import { namesOf, treesOf } from './data.js';
 import { Drawing, Plate, stillOf } from './parts.jsx';
 import { wishName } from '../wishes.js';
 import { Origin } from './cuttings.jsx';
-import land from '../assets/garden/land.webp';
+import landWide from '../assets/plates/garden-wide.webp';
+import landTall from '../assets/plates/garden-tall.webp';
 
 const SEEN = new Map();
 
@@ -42,7 +43,10 @@ const WAYS = [
 function Slide({ as: Tag = 'li', turn = 0, children, picture }) {
   return (
     <Tag class="gd-slide" style={{ '--turn': turn }}>
-      <img class="gd-land" src={land} alt="" width="1536" height="1024" decoding="async" />
+      <picture>
+        <source media="(max-width: 699px)" srcSet={landTall} />
+        <img class="gd-land" src={landWide} alt="" width="1920" height="1080" decoding="async" />
+      </picture>
       <div class="gd-words">{children}</div>
       <div class="gd-frame">{picture}</div>
     </Tag>
@@ -60,7 +64,7 @@ function Mine({ entry, height, turn }) {
       turn={turn}
       picture={
         <Link class="gd-open" href={`/tree/${tree.id}`} aria-label={`Open ${tree.name}`}>
-          {still ? <Plate id={still} /> : <Drawing class="gd-drawing" grown={grown} />}
+          {still ? <Plate id={still} eager={turn === 0} /> : <Drawing class="gd-drawing" grown={grown} />}
         </Link>
       }
     >
@@ -180,7 +184,7 @@ export function Garden() {
           </>
         ) : (
           <div class="gd-slides">
-            <Slide as="section" picture={<Plate id="young" />}>
+            <Slide as="section" picture={<Plate id="young" eager />}>
               <h1 class="gd-name">Your garden</h1>
               <p class="gd-kicker">
                 {!ready
@@ -209,7 +213,7 @@ export function Garden() {
             </Slide>
             {(!ready || none) &&
               WAYS.map((w, i) => (
-                <Slide key={w.name} as="section" turn={i + 1} picture={<Plate id={w.pic} />}>
+                <Slide key={w.name} as="section" turn={i + 1} picture={<Plate id={w.pic} eager={i === 0} />}>
                   <h2 class="gd-name">{w.name}</h2>
                   <p class="gd-kicker">{w.kicker}</p>
                   <div class="gd-facts">

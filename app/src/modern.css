@@ -26,7 +26,6 @@ h1, h2, h3, dt { font-weight: 400; }
    scrolling for each chapter; the words rise out of a blur and leave upward. ---- */
 
 /* without the scene, or with reduced motion: chapters one under another, on paper */
-.journey:not([data-pinned]) { display: block; padding: clamp(72px, 9vw, 140px) var(--edge) 0; color: var(--ink); background: #f4e7c4; text-align: center; }
 
 /* the lens flies over bright blossom: a soft shade at the edges keeps the words readable, without a plate */
 
@@ -80,8 +79,6 @@ html.gl .secondary:hover:not(:disabled), html.gl .below .secondary:hover:not(:di
 @keyframes marquee { to { translate: -50% 0; } }
 
 /* the scene of the home page stays on the screen while the journey flies through it; what hung on the first screen fades as it leaves */
-
-.journey { position: relative; z-index: 1; }
 
 /* ---- the story: no plates behind words. Legibility comes from where the words stand (open sky, to the shots' composition),
    from the grade, and from the type itself: a large serif that rises out of a mask word by word, a mono index with a

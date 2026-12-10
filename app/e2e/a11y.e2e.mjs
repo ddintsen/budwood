@@ -168,24 +168,3 @@ test('phone: every control is at least 44 px tall and nothing runs off the side'
   }
   await page.close();
 });
-
-test('phone: the lines at the foot of a first screen sit below the buttons that stand in the ground band', async () => {
-  const page = await browser.newPage({ viewport: { width: 375, height: 812 } });
-  for (const path of ['/tree/1', '/tree/1?pick=1', '/plant', '/variety/1', '/nowhere']) {
-    await page.goto(`${base}${path}`);
-    await page.waitForSelector('html[data-ready]');
-    const gap = await page.evaluate(() => {
-      const actions = document.querySelector('.actions')?.getBoundingClientRect();
-      const range = document.createRange();
-      const lines = [...document.querySelectorAll('.strip p, .strip button')].flatMap((e) => (range.selectNodeContents(e), [...range.getClientRects()].map((r) => r.top)));
-      const words = Math.max(...[...document.querySelectorAll('.screen [data-keep="text"]')].map((e) => e.getBoundingClientRect().bottom));
-      return { actionsBottom: actions?.bottom ?? 0, firstLine: Math.min(...lines), stripTop: document.querySelector('.strip').getBoundingClientRect().top, actionsTop: actions?.top ?? 0, words, form: !!document.querySelector('.screen.form') };
-    });
-    assert.ok(gap.firstLine >= gap.actionsBottom - 1, `${path}: the foot starts at ${gap.firstLine}, buttons end at ${gap.actionsBottom}`);
-    if (!gap.form) {
-      assert.ok(gap.actionsTop >= gap.stripTop, `${path}: buttons start above the ground band`);
-      assert.ok(gap.actionsTop - gap.words >= 24, `${path}: only ${gap.actionsTop - gap.words}px between the words and the buttons`);
-    }
-  }
-  await page.close();
-});

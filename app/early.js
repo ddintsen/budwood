@@ -41,7 +41,7 @@ export function early() {
           }),
         ];
         const probe = asset('assets/r7/probe.bin');
-        const fonts = files.filter((f) => f.type === 'asset' && /(instrument-serif-latin-400|hanken-grotesk-latin-wght|geist-mono-latin-wght)-(normal|italic)(-[\w-]+)?\.woff2$/.test(f.fileName)).map(url);
+        const fonts = files.filter((f) => f.type === 'asset' && /(instrument-serif-latin-400|hanken-grotesk-latin-wght)-(normal|italic)(-[\w-]+)?\.woff2$/.test(f.fileName)).map(url);
         const still = (kind) => asset(`assets/stills/poster-${kind}.webp`);
         const data = { wide: still('wide'), tall: still('tall'), phone: still('phone'), code, full: art(false), small: art(true), probe };
 
@@ -49,7 +49,7 @@ export function early() {
 function ask(rel,href,as,cors){var l=d.createElement('link');l.rel=rel;if(as)l.as=as;if(cors)l.crossOrigin='anonymous';l.href=href;h.appendChild(l)}
 if(/[?&]flat(=1)?(&|$)/.test(location.search)||!window.WebGL2RenderingContext)return;
 if(p===${JSON.stringify(base)})ask('preload',d.documentElement.clientWidth<700?f.phone:matchMedia('(orientation: portrait)').matches?f.tall:f.wide,'image');
-if(p.indexOf(${JSON.stringify(`${base}story`)})===0)return;
+if(!/^($|tree[/]|plant|graft|cutting[/])/.test(p.slice(${base.length})))return;
 f.code.forEach(function(u){ask('modulepreload',u)});
 var safari=/^((?!chrome|android).)*safari/i.test(navigator.userAgent);
 (d.documentElement.clientWidth<700?f.small:f.full).forEach(function(u){ask('preload',u,safari?'image':'fetch',true)});

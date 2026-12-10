@@ -352,17 +352,27 @@ export function createPipeline(renderer, quality, look) {
     draw(m.final, null);
   }
 
-  // renderer.compileAsync, but it stops waiting for a program that was thrown away while it was being built (a tree
-  // replaced, a page left): asked about one, the browser warns in the console, and three's own wait never ends.
+  // The browser keeps asking a program how far its build has got until it is done. One thrown away before that (a tree
+  // replaced, a page left) would make every such ask warn in the console, so it is deleted only once it is built.
+  const gl = renderer.getContext();
+  const parallel = gl.getExtension('KHR_parallel_shader_compile');
+  if (parallel) {
+    const drop = gl.deleteProgram.bind(gl);
+    gl.deleteProgram = (program) => {
+      const when = () => (gl.isContextLost() || gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR) ? drop(program) : setTimeout(when, 20));
+      when();
+    };
+  }
+
+  // renderer.compileAsync, but it stops waiting for a program that was thrown away while it was being built: three's
+  // own wait never ends for one.
   function compiled(...what) {
     const waiting = renderer.compile(...what);
-    const gl = renderer.getContext();
     return new Promise((resolve) => {
       const check = () => {
         for (const material of waiting) {
           const program = renderer.properties.get(material).currentProgram;
-          // isProgram asks quietly whether it still exists; asking such a program how far it has got would warn
-          if (!program?.program || !gl.isProgram(program.program) || program.isReady()) waiting.delete(material);
+          if (!program?.program || program.isReady()) waiting.delete(material);
         }
         if (waiting.size) setTimeout(check, 10);
         else resolve();

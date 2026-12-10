@@ -25,7 +25,6 @@ import seedling from './assets/plates/gen-3-tile.webp';
 import young from './assets/plates/young-tile.webp';
 import old from './assets/plates/gen-7-tile.webp';
 import grafted from './assets/plates/grafted-tile.webp';
-import nightTall from './assets/nursery/night-tall.webp';
 import painting from './assets/flight/wish-tree.webp';
 
 // the night orchard as a still, rendered from the same 3D scene (scripts/pictures.mjs night): what a browser without 3D
@@ -41,6 +40,7 @@ export function Icon({ name }) {
     out: 'M4 12l8-8M5.2 4H12v6.8',
     up: 'M8 13.5v-11M3.5 7L8 2.5 12.5 7',
     turn: 'M3.5 2.5v7h9M9 6l3.5 3.5L9 13',
+    right: 'M2.5 8h11M9 3.5L13.5 8 9 12.5',
     down: 'M4 4l8 8M12 5.2V12H5.2',
   };
   return (
@@ -52,7 +52,6 @@ export function Icon({ name }) {
 
 /** The pages of the site, in the order of the header, the menu and the footer. */
 export const PAGES = [
-  ['/story', 'Story'],
   ['/orchard', 'Orchard'],
   ['/journeys', 'Journeys'],
   ['/garden', 'Garden'],
@@ -81,7 +80,6 @@ const COVERS = [
   ['/orchard', 'Orchard', 'pair', [founder1, founder3], 'Eight founders'],
   ['/plant', 'Plant', 'trio', [seedling, young, old], 'One seedling each'],
   ['/garden', 'My garden', 'solo', [grafted], 'Your trees'],
-  ['/story', 'Story', 'pair', [nightTall, founder2], 'While you were away'],
   ['/journeys', 'Journeys', 'solo', [founder5], 'Where the wood went'],
   ['/how', 'How it works', 'trio', [young, grafted, old], 'Cut, bind, grow'],
   ['/about', 'About', 'solo', [painting], 'Why it exists'],
@@ -298,8 +296,9 @@ function Night({ gl }) {
             if (!alive || !box.current) return; // the page may have been left while the scene was loading
             try {
               engine = engineFor('night');
+              const stage = box.current; // kept: a last frame may be drawn after the page has let go of it
               const hooks = {
-                size: () => [box.current.clientWidth, box.current.clientHeight],
+                size: () => [stage.clientWidth || window.innerWidth, stage.clientHeight || window.innerHeight],
                 ready: () => alive && setLive(true),
                 progress() {
                   const r = el.getBoundingClientRect();
@@ -307,7 +306,7 @@ function Night({ gl }) {
                 },
               };
               const host = { onLost: () => alive && setLive(false) };
-              handle = engine.direct(box.current, host, (pieces) => makeNight(pieces, hooks));
+              handle = engine.direct(stage, host, (pieces) => makeNight(pieces, hooks));
               apply();
             } catch (error) {
               console.warn('the night orchard is unavailable', error);
@@ -346,17 +345,24 @@ function Night({ gl }) {
   );
 }
 
-/**
- * The end of every page, copied from Exo Ape's Fluid Glass: the scene fills the screen (the orchard at night), the mark
- * stands at the top, one dark card in the middle holds every way out, the name runs huge and faint along the bottom.
- * Screens that are a tool (a tree, a cutting, the planting bench) keep the card and the line under it.
- */
-export function Footer({ path, full = true }) {
+/** The story reads in one order; every page ends by leading to the next chapter. */
+const CHAPTERS = [
+  [/^\/($|story)/, '/how', 'How it works'],
+  [/^\/how/, '/orchard', 'The orchard'],
+  [/^\/(orchard|tree|cutting)/, '/plant', 'Plant your tree'],
+  [/^\/(plant|graft)/, '/garden', 'Your garden'],
+  [/^\/garden/, '/journeys', 'Journeys'],
+  [/^\/(journeys|variety)/, '/about', 'About Budwood'],
+  [/^\/about/, '/proof', 'What is real'],
+  [/^\/proof/, '/questions', 'Questions'],
+  [/./, '/orchard', 'The orchard'],
+];
+
+export function Footer({ path }) {
   const ref = useRef(null);
   const seen = useSeen(ref);
   const { gl } = useStore(worldStore);
   useEffect(() => {
-    if (!full) return undefined;
     const run = () => document.documentElement.toggleAttribute('data-foot', !!ref.current && ref.current.getBoundingClientRect().top < 90);
     run();
     window.addEventListener('scroll', run, { passive: true });
@@ -366,35 +372,22 @@ export function Footer({ path, full = true }) {
       window.removeEventListener('scroll', run);
       window.removeEventListener('resize', run);
     };
-  }, [full, path]);
-  const top = () => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }, [path]);
+  const [, href, name] = CHAPTERS.find(([at]) => at.test(path));
   return (
-    <footer class={`fg${full ? '' : ' fg-short'}`} ref={ref}>
-      {full && (
-        <>
-          <Night gl={gl} />
-          <div class="fg-mark" aria-hidden="true">
-            <Wordmark />
-          </div>
-          <div class="fg-name" aria-hidden="true">
-            Budwood
-          </div>
-        </>
-      )}
-      <div class="fg-card">
-        <span class="fg-label">Menu</span>
-        <nav aria-label="Footer">
-          <div class="fg-big">{pageLinks(path, { of: PAGES.slice(0, 5) })}</div>
-          <div class="fg-small">{pageLinks(path, { of: PAGES.slice(5) })}</div>
-          {full && seen && <Readout />}
-        </nav>
-        <Link class="fg-cta" href="/tree/4?pick=1">
-          <Icon name="turn" /> Cut a branch
-        </Link>
+    <footer class="fg" ref={ref}>
+      <Night gl={gl} />
+      <div class="fg-name" aria-hidden="true">
+        Budwood
       </div>
-      <button class="fg-up" type="button" aria-label="Back to the top" onClick={top}>
-        <Icon name="up" />
-      </button>
+      <nav class="fg-next" aria-label="Next chapter">
+        <p class="fg-label">Next chapter</p>
+        <p class="fg-title">{name}</p>
+        <Link class="fg-cta" href={href}>
+          Continue <Icon name="right" />
+        </Link>
+        {seen && <Readout />}
+      </nav>
       <div class="fg-base">
         <div class="fg-left">
           <span>©2026, Budwood</span>
@@ -414,6 +407,33 @@ export function Footer({ path, full = true }) {
     </footer>
   );
 }
+
+/* a loose pen drawing of a tree: a trunk gone over a few times, then a crown of loops (the same every time) */
+const SCRIBBLE = (() => {
+  let seed = 7;
+  const r = (a, b) => a + ((seed = (seed * 16807) % 2147483647) / 2147483647) * (b - a);
+  let d = 'M300 610';
+  for (let i = 0; i < 9; i++) d += `Q${r(255, 345).toFixed(0)} ${r(430, 560).toFixed(0)} ${r(272, 328).toFixed(0)} ${(i % 2 ? r(580, 610) : r(300, 360)).toFixed(0)}`;
+  for (let i = 0; i < 64; i++) {
+    const t = i * 0.9;
+    const far = r(70, 190);
+    d += `Q${(300 + Math.cos(t) * far * 1.5 + r(-60, 60)).toFixed(0)} ${(230 + Math.sin(t) * far + r(-60, 60)).toFixed(0)} ${(300 + Math.cos(t + 0.9) * far).toFixed(0)} ${(230 + Math.sin(t + 0.9) * far * 0.85).toFixed(0)}`;
+  }
+  return d;
+})();
+
+const Feast = ({ words }) => (
+  <div class="feast" aria-hidden="true">
+    <svg viewBox="0 0 600 640" focusable="false">
+      <path d={SCRIBBLE} pathLength="1" />
+    </svg>
+    {words.map((w, i) => (
+      <b key={w} style={{ '--i': i }}>
+        {w}
+      </b>
+    ))}
+  </div>
+);
 
 function sheetView(w, tx, approval) {
   const intent = getIntent();
@@ -445,6 +465,7 @@ function sheetView(w, tx, approval) {
       return {
         id: 'confirmed',
         title: 'Done',
+        feast: { plant: ['Your', 'tree', 'is', 'planted'], graft: ['The', 'graft', 'is', 'bound'] }[intent?.kind] ?? null,
         line: done.line ?? 'It is in the orchard.',
         detail: PREVIEW ? 'A preview change, kept in this browser.' : `Transaction ${tx.hash}, block ${tx.height}`,
         action: { label: done.action ?? 'Close', href, onClick: href ? undefined : closeSheet, closes: true },
@@ -559,21 +580,39 @@ export function WalletSheet() {
     );
 
   return (
-    <section class="sheet" role="dialog" aria-modal="false" aria-labelledby="sheet-title" data-state={view.id} data-fail={view.fail ? 'true' : 'false'}>
-      <div aria-live="polite" aria-atomic="true">
-        <h2 id="sheet-title" tabIndex={-1} ref={act ? null : first}>
-          {view.title}
-        </h2>
-        <p class="line">{view.line}</p>
-        {view.message && w.phase === 'idle' && <p class="line">{view.message}</p>}
-        {view.detail && <p class="detail">{view.detail}</p>}
-      </div>
-      {(act || view.secondary) && (
-        <div class="sheet-actions">
-          {act && button(act, 'primary', first)}
-          {view.secondary && button(view.secondary, 'secondary')}
+    <>
+      <div class="sheet-veil" aria-hidden="true" />
+      <section class="sheet" role="dialog" aria-modal="false" aria-labelledby="sheet-title" data-state={view.id} data-fail={view.fail ? 'true' : 'false'} data-feast={view.feast ? 'true' : undefined}>
+        {view.feast && <Feast words={view.feast} />}
+        <div class="sheet-who">
+          <i aria-hidden="true">
+            <img src={seedling} alt="" />
+          </i>
+          <p>
+            <b>{PREVIEW ? 'Preview wallet' : 'Adena'}</b>
+            <span>{PREVIEW ? 'A stand-in, nothing is sent' : 'Onyx testnet'}</span>
+          </p>
         </div>
-      )}
-    </section>
+        <button class="sheet-x" type="button" aria-label="Hide this panel" onClick={closeSheet}>
+          <Icon name="close" />
+        </button>
+        <div class="sheet-says" aria-live="polite" aria-atomic="true">
+          <div class="bubble">
+            <h2 id="sheet-title" tabIndex={-1} ref={act ? null : first}>
+              {view.title}
+            </h2>
+            <p class="line">{view.line}</p>
+          </div>
+          {view.message && w.phase === 'idle' && <p class="bubble line">{view.message}</p>}
+          {view.detail && <p class="bubble detail">{view.detail}</p>}
+        </div>
+        {(act || view.secondary) && (
+          <div class="sheet-actions">
+            {act && button(act, 'primary', first)}
+            {view.secondary && button(view.secondary, 'secondary')}
+          </div>
+        )}
+      </section>
+    </>
   );
 }

@@ -1,5 +1,6 @@
-// Plant: the grower's workshop for the one seedling. Shape, blossom and leaf are chosen by their pictures, the tree
-// answers each choice, and the years can be looked ahead. The tree shown is one of that kind;
+// Plant, copied from Akaru's contact page: one huge word top left with the picture framed on the right, a hairline, a
+// round arrow with one sentence, then the steps numbered 01 to 03. The picture is the tree being chosen, and it stays
+// in sight. Shape, blossom and leaf are chosen by their pictures and the years can be looked ahead. The tree shown is one of that kind;
 // its exact shape is set by the block it is planted in, not by anything on this page.
 import { useMemo, useState } from 'preact/hooks';
 import { Scene } from '../scene/Scene.jsx';
@@ -9,8 +10,8 @@ import { chain } from '../boot.js';
 import { Link } from '../router.jsx';
 import { motionStore, useAsync, useStore } from '../store.js';
 import { walletStore, submit } from '../wallet/wallet.js';
-import { Screen, useTitle } from './common.jsx';
-import { Burst, FULL, Stages, Wardrobe, other, suggestName, useNarrow } from './studio.jsx';
+import { Empty, useInk, useTitle } from './common.jsx';
+import { Burst, FULL, Stages, Wardrobe, other, suggestName } from './studio.jsx';
 
 const EXAMPLE_SEED = 9137;
 
@@ -26,6 +27,7 @@ function nameProblem(name) {
 
 export function PlantPage() {
   useTitle('Plant your tree');
+  useInk();
   const [name, setName] = useState('');
   const [habit, setHabit] = useState(1);
   const [blossom, setBlossom] = useState(3);
@@ -66,7 +68,6 @@ export function PlantPage() {
     setLeaf(other(leaf, LEAVES.length));
     changed('carry');
   };
-  const phone = useNarrow();
   const problem = nameProblem(name);
   const wallet = useStore(walletStore);
   // an address raises one seedling; after that wood comes as cuttings
@@ -88,36 +89,45 @@ export function PlantPage() {
 
   if (seedling) {
     return (
-      <>
-        <Scene grown={grown} label="A tree of the kind you raised, grown." />
-        <Screen>
-          <h1 data-keep="text">You have raised your seedling</h1>
-          <p data-keep="text">Each address raises one. From here, wood comes as cuttings.</p>
-          <div class="actions" data-ground>
-            <Link class="button primary" href="/orchard" data-keep="box">
-              See the orchard
-            </Link>
-            <Link class="button secondary" href={`/tree/${seedling}`} data-keep="box">
-              Open your seedling
-            </Link>
-          </div>
-        </Screen>
-      </>
+      <Empty word="ONE EACH" title="You have raised your seedling" line="Each address raises one. From here, wood comes as cuttings.">
+        <Link class="button primary" href="/orchard">
+          See the orchard
+        </Link>
+        <Link class="button secondary" href={`/tree/${seedling}`}>
+          Open your seedling
+        </Link>
+      </Empty>
     );
   }
 
   const kind = `A ${BLOSSOMS[blossom]}-blossom ${HABITS[habit].name} tree, ${age === FULL ? 'grown' : `at generation ${age}`}: an example of the kind you are choosing.`;
-  const tree = <Scene grown={grown} frame={full} label={kind} animKey={`${habit}-${blossom}-${leaf}-${epoch}`} />;
   return (
-    <>
-      {!phone && tree}
-      <Screen class="form studio">
-        {phone && <div class="tree-room">{tree}</div>}
-        <h1 data-keep="text">Plant your tree</h1>
-        <form onSubmit={plant} noValidate data-keep="box" aria-label="Your tree">
-          <div class="field">
-            <label for="tree-name">Name</label>
-            <div class="named">
+    <main id="main" class="pl" tabIndex={-1}>
+      <div class="pl-head">
+        <h1>Plant</h1>
+        <p>One seedling for each address</p>
+      </div>
+      <div class="pl-side">
+        <div class="pl-view tree-room">
+          <Scene grown={grown} frame={full} label={kind} animKey={`${habit}-${blossom}-${leaf}-${epoch}`} />
+          <Burst at={burst} color={BLOSSOM_HEX[blossom]} />
+        </div>
+      </div>
+      <div class="pl-lead">
+        <button type="button" class="pl-down" aria-label="To the first step" onClick={() => document.getElementById('tree-name')?.focus()}>
+          <svg viewBox="0 0 40 48" aria-hidden="true" focusable="false">
+            <path d="M20 2v42M3 27l17 17 17-17" fill="none" stroke="currentColor" stroke-width="2.4" />
+          </svg>
+        </button>
+        <p>Three small choices, and it grows by itself.</p>
+      </div>
+      <form class="pl-steps" onSubmit={plant} noValidate aria-label="Your tree">
+        <div class="pl-step">
+          <span aria-hidden="true">01</span>
+          <div>
+            <h2>Name it</h2>
+            <div class="pl-named">
+              <label for="tree-name">Name</label>
               <input
                 id="tree-name"
                 type="text"
@@ -129,33 +139,36 @@ export function PlantPage() {
                 onInput={(e) => setName(e.currentTarget.value)}
                 onBlur={() => setTouched(true)}
               />
-              <button
-                class="button secondary suggest"
-                type="button"
-                aria-label="Suggest a name"
-                title="Suggest a name"
-                onClick={() => setName(suggestName())}
-              >
+              <button class="pl-quiet suggest" type="button" aria-label="Suggest a name" title="Suggest a name" onClick={() => setName(suggestName())}>
                 Suggest
               </button>
             </div>
-            <p id="name-help" class="help" aria-live="polite">
+            <p id="name-help" class="pl-help" aria-live="polite">
               {touched && problem ? problem : ''}
             </p>
           </div>
-          <Wardrobe habit={habit} blossom={blossom} leaf={leaf} seed={EXAMPLE_SEED} pick={pick} />
-          <div class="actions" data-ground>
-            <button class="button primary" type="submit" data-keep="box">
-              Plant
-            </button>
-            <button class="button secondary surprise" type="button" onClick={surprise} data-keep="box">
+        </div>
+        <div class="pl-step">
+          <span aria-hidden="true">02</span>
+          <div>
+            <h2>Shape it</h2>
+            <Wardrobe habit={habit} blossom={blossom} leaf={leaf} seed={EXAMPLE_SEED} pick={pick} />
+            <button class="pl-quiet surprise" type="button" onClick={surprise}>
               Surprise me
             </button>
           </div>
-        </form>
-        <Stages age={age} setAge={toAge} />
-        <Burst at={burst} color={BLOSSOM_HEX[blossom]} />
-      </Screen>
-    </>
+        </div>
+        <div class="pl-step">
+          <span aria-hidden="true">03</span>
+          <div>
+            <h2>Plant it</h2>
+            <Stages age={age} setAge={toAge} />
+            <button class="pl-go" type="submit">
+              Plant
+            </button>
+          </div>
+        </div>
+      </form>
+    </main>
   );
 }

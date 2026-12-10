@@ -21,8 +21,8 @@ export function About() {
             Budwood is the wood <img class="ab-snap ab-snap-a" src={hands} alt="" width="300" height="220" /> a grower <em>cuts buds</em> from, so one tree can <em>live on</em> in many{' '}
             <img class="ab-snap ab-snap-b" src={family} alt="" width="220" height="300" /> other hands.
           </h1>
-          <Link class="ab-oval" href="/story">
-            Our story
+          <Link class="ab-oval" href="/how">
+            How it works
           </Link>
         </section>
         <section class="ab-big" aria-labelledby="ab-living">

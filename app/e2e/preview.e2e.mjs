@@ -61,7 +61,7 @@ test('plant, wait for a cutting, graft from a founder, prune: every state on the
   const { page, log } = await fresh('/plant?blockms=120');
   await page.fill('#tree-name', 'Test tree');
   await page.getByRole('tab', { name: 'Blossom' }).click();
-  await page.getByRole('radio', { name: 'Violet' }).check({ force: true });
+  await page.getByRole('radio', { name: 'Violet' }).check();
   await page.getByRole('button', { name: 'Plant', exact: true }).click();
   // not connected yet: the wallet connects first and the request goes on by itself
   await sheet(page).getByRole('heading', { name: 'Approve in the preview wallet' }).waitFor();
@@ -72,7 +72,7 @@ test('plant, wait for a cutting, graft from a founder, prune: every state on the
   await sheet(page).getByRole('link', { name: 'Open your tree' }).click();
   await page.waitForURL(/\/tree\/9$/);
   await page.locator('h1', { hasText: 'Test tree' }).waitFor(); // the page reads the chain first
-  assert.equal(await page.locator('h1').innerText(), 'Test tree');
+  assert.equal(await page.locator('h1').textContent(), 'Test tree'); // set in capitals on the page
   assert.match(await page.locator('main').innerText(), /Your tree/);
 
   // a sapling cannot graft: it reaches generation 3 after eight blocks (about a second at this speed)
@@ -157,13 +157,13 @@ test('a gift between two growers: leave with a wish, accept by link, the table r
   await page.getByRole('button', { name: 'Leave a cutting' }).click();
   await page.locator('.ring .hit').nth(2).click();
   assert.equal(await page.getByRole('button', { name: 'Leave the cutting' }).isDisabled(), true, 'a wish is needed');
-  await page.getByRole('radio', { name: 'Courage' }).check({ force: true });
-  await page.getByRole('radio', { name: 'One address' }).check({ force: true });
+  await page.getByRole('radio', { name: 'Courage' }).check();
+  await page.getByRole('radio', { name: 'One address' }).check();
   await page.fill('#leave-to', 'not an address');
   await page.getByRole('button', { name: 'Leave the cutting' }).click();
   assert.match(await page.locator('#leave-help').innerText(), /not an address/);
   assert.equal(await sheet(page).count(), 0, 'a bad address never reaches the wallet');
-  await page.getByRole('radio', { name: 'Whoever comes next' }).check({ force: true });
+  await page.getByRole('radio', { name: 'Whoever comes next' }).check();
   await page.getByRole('button', { name: 'Leave the cutting' }).click();
   await approve(/Leave branch \d+ of Giver on the table, with the wish “courage”/);
   await sheet(page).getByRole('link', { name: 'Open the cutting' }).click();
@@ -199,7 +199,7 @@ test('a gift between two growers: leave with a wish, accept by link, the table r
   await page.goto(`${base}/tree/9?blockms=100`);
   await page.getByRole('button', { name: 'Leave a cutting' }).click();
   await page.locator('.ring .hit').nth(3).click();
-  await page.getByRole('radio', { name: 'Patience' }).check({ force: true });
+  await page.getByRole('radio', { name: 'Patience' }).check();
   await page.getByRole('button', { name: 'Leave the cutting' }).click();
   await approve();
   await sheet(page).getByRole('link', { name: 'Open the cutting' }).click();
@@ -272,6 +272,12 @@ for (const [standin, title] of [
 }
 
 // ---- every page of the site, wide and phone: once with the 3D world and its stills, once drawn flat
+// the foot of each page is not a second menu: it names the next chapter and gives one way on to it
+const NEXT = {
+  '/': 'How it works', '/story': 'How it works', '/how': 'The orchard', '/orchard': 'Plant your tree', '/tree/4': 'Plant your tree', '/tree/4?pick=1': 'Plant your tree',
+  '/plant': 'Your garden', '/graft': 'Your garden', '/garden': 'Journeys', '/journeys': 'About Budwood', '/variety/4': 'About Budwood', '/about': 'What is real',
+  '/proof': 'Questions', '/questions': 'The orchard', '/nowhere': 'The orchard',
+};
 const ROUTES = [
   ['/', 'Budwood'],
   ['/story', 'Leave something that keeps growing · Budwood'],
@@ -320,7 +326,8 @@ for (const world of ['3d', 'flat']) {
           gl: document.documentElement.classList.contains('gl'),
           canvas: !!document.querySelector('canvas'),
           side: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-          links: [...document.querySelectorAll('footer nav a')].map((a) => a.textContent),
+          links: document.querySelectorAll('footer nav a').length,
+          next: [...document.querySelectorAll('footer .fg-title')].map((e) => e.textContent),
           // a page that is only its scene says these at the foot of the picture, every other page in the footer
           foot: [...document.querySelectorAll('.strip, footer')].map((e) => e.innerText).join('\n'),
         }));
@@ -328,7 +335,7 @@ for (const world of ['3d', 'flat']) {
         assert.equal(seen.gl, true, path);
         if (world === 'flat') assert.equal(seen.canvas, false, path);
         assert.ok(seen.side <= 0, `${path}: ${seen.side}px of sideways scroll`);
-        assert.deepEqual(seen.links, ['Story', 'Orchard', 'Journeys', 'Garden', 'How it works', 'About', 'Proof', 'Questions'], path);
+        assert.deepEqual([seen.next, seen.links], [[NEXT[path]], 1], path);
         // a phone says the same in fewer words
         const entry = width < 700 ? /Gnome Tavern entry/ : /Gnome Tavern hackathon entry on DoraHacks/;
         for (const line of [/Preview(?: build)?: /, /Start over/, entry]) assert.match(seen.foot, line, path);
@@ -344,7 +351,7 @@ test('wide: the header opens the menu of covers, which marks the page you are on
   await page.locator('header .menu-open').click();
   const menu = page.getByRole('dialog', { name: 'Menu' });
   await menu.waitFor();
-  assert.deepEqual(await menu.locator('nav a').evaluateAll((list) => list.map((a) => a.getAttribute('aria-label'))), ['Orchard', 'Plant', 'My garden', 'Story', 'Journeys', 'How it works', 'About', 'Proof', 'Questions']);
+  assert.deepEqual(await menu.locator('nav a').evaluateAll((list) => list.map((a) => a.getAttribute('aria-label'))), ['Orchard', 'Plant', 'My garden', 'Journeys', 'How it works', 'About', 'Proof', 'Questions']);
   assert.equal(await menu.locator('nav a[aria-current="page"]').getAttribute('aria-label'), 'How it works');
   await menu.getByRole('link', { name: 'Proof', exact: true }).click();
   await page.waitForURL(/\/proof$/);

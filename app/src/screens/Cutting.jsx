@@ -1,5 +1,5 @@
-// One cutting that has been left: the page its link opens. It is drawn as the tree it will become, with who left it, the wish,
-// and what the person standing here may do: accept it, share it, take it back, or read why they cannot.
+// One cutting that has been left: the page its link opens, copied from 14islands' Cartier case: short columns of facts high
+// on a white page, the name enormous under them, and the picture (the tree it will become) coming up from the fold.
 import { chain } from '../boot.js';
 import { Link } from '../router.jsx';
 import { useAsync, useStore } from '../store.js';
@@ -9,7 +9,7 @@ import { Scene } from '../scene/Scene.jsx';
 import { wishName } from '../wishes.js';
 import { walletStore, submit, connect } from '../wallet/wallet.js';
 import { growTree, blossomName, shortAddress, number } from '../trees.js';
-import { Bare, ReadFailed, Reading, Screen, useTitle } from './common.jsx';
+import { Empty, ReadFailed, Reading, useInk, useTitle } from './common.jsx';
 import { CopyLink, asTree, forWhom, ordinal } from './cuttings.jsx';
 
 export function CuttingPage({ id }) {
@@ -25,6 +25,7 @@ export function CuttingPage({ id }) {
   const grower = useAsync(() => (ready ? chain.grower(wallet.address) : Promise.resolve(null)), [ready, wallet.address, read.data?.offer.state]);
 
   useTitle(read.status === 'ok' ? `A cutting of ${read.data.offer.name}` : 'A cutting');
+  useInk();
   if (read.status === 'loading') return <Reading what="Reading the cutting" />;
   if (read.status === 'error') {
     const missing = /no cutting|no offer/i.test(read.error?.message ?? '');
@@ -85,41 +86,59 @@ export function CuttingPage({ id }) {
         label={`A cutting of ${o.name}: a ${blossomName(o.blossom)}-blossom tree in its ${ordinal(o.gen)} generation, as it will be when it is accepted.`}
         animKey={`c${o.id}`}
       />
-      <Screen>
-        <h1 data-keep="text">A cutting of {o.name}</h1>
-        <p data-keep="text">
-          {lead} {open || o.state === 'accepted' ? `Its wish: “${wishName(o.wish)}”.` : ''}
-        </p>
-        {reason && <p data-keep="text">{reason}</p>}
-        <div class="actions" data-ground>
-          {open && own ? (
-            <>
-              <CopyLink id={o.id} secondary={false} />
-              <button class="button secondary" type="button" onClick={withdraw} data-keep="box">
-                Withdraw the cutting
-              </button>
-            </>
-          ) : open && !forOther ? (
-            ready ? (
-              <button class="button primary" type="button" onClick={accept} disabled={waiting || !g} data-keep="box">
-                Accept the cutting
-              </button>
-            ) : (
-              <button class="button primary" type="button" onClick={connect} data-keep="box">
-                {PREVIEW ? 'Connect to accept' : 'Connect Adena to accept'}
-              </button>
-            )
-          ) : null}
-          {o.state === 'accepted' && (
-            <Link class="button primary" href={`/tree/${o.taken}`} data-keep="box">
-              Open the tree it became
+      <main id="main" class="ct" tabIndex={-1}>
+        <div class="ct-first">
+          <h1>A cutting of {o.name}</h1>
+          <div class="ct-meta">
+            <div>
+              <p class="ct-label">The cutting</p>
+              <p>{lead}</p>
+              {reason && <p>{reason}</p>}
+            </div>
+            <div>
+              {(open || o.state === 'accepted') && (
+                <>
+                  <p class="ct-label">Its wish</p>
+                  <p>“{wishName(o.wish)}”</p>
+                </>
+              )}
+              <p class="ct-label">Its wood</p>
+              <p>
+                Branch {o.branch} of tree {o.tree}, {blossomName(o.blossom)} blossom, {ordinal(o.gen)} generation
+              </p>
+            </div>
+          </div>
+          <div class="ct-acts">
+            {open && own ? (
+              <>
+                <CopyLink id={o.id} secondary={false} />
+                <button class="button secondary" type="button" onClick={withdraw}>
+                  Withdraw the cutting
+                </button>
+              </>
+            ) : open && !forOther ? (
+              ready ? (
+                <button class="button primary" type="button" onClick={accept} disabled={waiting || !g}>
+                  Accept the cutting
+                </button>
+              ) : (
+                <button class="button primary" type="button" onClick={connect}>
+                  {PREVIEW ? 'Connect to accept' : 'Connect Adena to accept'}
+                </button>
+              )
+            ) : null}
+            {o.state === 'accepted' && (
+              <Link class="button primary" href={`/tree/${o.taken}`}>
+                Open the tree it became
+              </Link>
+            )}
+            <Link class="button secondary" href={`/tree/${o.tree}`}>
+              The tree it was cut from
             </Link>
-          )}
-          <Link class="button secondary" href={`/tree/${o.tree}`} data-keep="box">
-            The tree it was cut from
-          </Link>
+          </div>
         </div>
-      </Screen>
+        <div class="ct-room" aria-hidden="true" />
+      </main>
     </>
   );
 }
@@ -127,17 +146,10 @@ export function CuttingPage({ id }) {
 export function NoCutting({ id }) {
   useTitle('No such cutting');
   return (
-    <>
-      <Bare label="A bare tree: there is no cutting with that number" />
-      <Screen>
-        <h1 data-keep="text">There is no cutting {id}</h1>
-        <p data-keep="text">Nobody has left a cutting with that number. Check the link, or see what lies on the table.</p>
-        <div class="actions" data-ground>
-          <Link class="button primary" href="/orchard" data-keep="box">
-            See the orchard
-          </Link>
-        </div>
-      </Screen>
-    </>
+    <Empty word="NO CUTTING" title={`There is no cutting ${id}`} line="Nobody has left a cutting with that number. Check the link, or see what lies on the table.">
+      <Link class="button primary" href="/orchard">
+        See the orchard
+      </Link>
+    </Empty>
   );
 }
