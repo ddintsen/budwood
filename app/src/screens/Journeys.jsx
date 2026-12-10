@@ -1,12 +1,12 @@
 // Every variety in the orchard that a person can follow: the founders first, then the visitor's own trees.
 import { chain } from '../boot.js';
-import { Link } from '../router.jsx';
 import { useAsync } from '../store.js';
 import { useBlock } from '../clock.js';
 import { LIMITS } from '../chain/sim.js';
 import { growTree } from '../trees.js';
 import { useTitle } from './common.jsx';
-import { Drawing, Hero, Plate } from './parts.jsx';
+import { Drawing, Plate } from './parts.jsx';
+import { Card, Cards, Cover } from './world.jsx';
 import { woodWords } from './cuttings.jsx';
 
 const FOUNDERS = 8;
@@ -32,14 +32,19 @@ function Twine({ stats }) {
 
 function Variety({ tree, stats, height }) {
   return (
-    <li>
-      <Link href={`/variety/${tree.id}`}>
-        {tree.founder ? <Plate id={`founder-${tree.id}`} /> : <Drawing class="tile flat" grown={growTree(tree, height).grown} />}
-        <h2>{tree.name}</h2>
-        <Twine stats={stats} />
-        {spread(stats) && <span class="spread">{spread(stats)}</span>}
-      </Link>
-    </li>
+    <Card
+      to={`/variety/${tree.id}`}
+      label={tree.name}
+      name={tree.name}
+      meta={
+        <>
+          <Twine stats={stats} />
+          {spread(stats)}
+        </>
+      }
+    >
+      {tree.founder ? <Plate id={`founder-${tree.id}`} /> : <Drawing class="tile flat" grown={growTree(tree, height).grown} />}
+    </Card>
   );
 }
 
@@ -61,9 +66,16 @@ export function Journeys() {
   }, []);
 
   return (
-    <main id="main" class="page journeys" tabIndex={-1}>
-      <Hero plate="journeys" title="Where each variety went." lead="A variety keeps its name wherever its wood grows." list />
-      <div class="below">
+    <main id="main" class="page world journeys" tabIndex={-1}>
+      <Cover plate="journeys" title="Where each variety went." lead="A variety keeps its name wherever its wood grows." />
+      {read.status === 'ok' && (
+        <Cards label="Varieties" kind="varieties">
+          {read.data.map(({ tree, stats }) => (
+            <Variety key={tree.id} tree={tree} stats={stats} height={height} />
+          ))}
+        </Cards>
+      )}
+      <div class="world-below">
         {read.status === 'loading' && <p class="note">Reading the varieties.</p>}
         {read.status === 'error' && (
           <div class="note" role="alert">
@@ -74,13 +86,6 @@ export function Journeys() {
               </button>
             </div>
           </div>
-        )}
-        {read.status === 'ok' && (
-          <ul class="varieties" aria-label="Varieties">
-            {read.data.map(({ tree, stats }) => (
-              <Variety key={tree.id} tree={tree} stats={stats} height={height} />
-            ))}
-          </ul>
         )}
       </div>
     </main>

@@ -1,5 +1,5 @@
 // Plant: the grower's workshop for the one seedling. Shape, blossom and leaf are chosen by their pictures, the tree
-// answers each choice, the keeper stands by, and the years can be looked ahead. The tree shown is one of that kind;
+// answers each choice, and the years can be looked ahead. The tree shown is one of that kind;
 // its exact shape is set by the block it is planted in, not by anything on this page.
 import { useMemo, useState } from 'preact/hooks';
 import { Scene } from '../scene/Scene.jsx';
@@ -33,7 +33,6 @@ export function PlantPage() {
   const [touched, setTouched] = useState(false);
   const [age, setAge] = useState(FULL);
   const [epoch, setEpoch] = useState(0); // going back in the years starts the tree again
-  const [pose, setPose] = useState('read');
   const [burst, setBurst] = useState(0);
   const full = useMemo(() => grow({ seed: EXAMPLE_SEED, habit, blossom, leaf, age: FULL, grafts: [] }), [habit, blossom, leaf]);
   const grown = useMemo(() => (age === FULL ? full : grow({ seed: EXAMPLE_SEED, habit, blossom, leaf, age, grafts: [] })), [full, age]);
@@ -43,8 +42,7 @@ export function PlantPage() {
   };
   // a new shape comes up out of the ground; a new colour is thrown into the air
   const sprout = () => motionStore.set({ kind: 'plant', tree: 0 });
-  const changed = (stance) => {
-    setPose(stance);
+  const changed = () => {
     setAge(FULL);
     setBurst((n) => n + 1);
   };
@@ -109,7 +107,7 @@ export function PlantPage() {
   }
 
   const kind = `A ${BLOSSOMS[blossom]}-blossom ${HABITS[habit].name} tree, ${age === FULL ? 'grown' : `at generation ${age}`}: an example of the kind you are choosing.`;
-  const tree = <Scene grown={grown} frame={full} companion={pose} label={kind} animKey={`${habit}-${blossom}-${leaf}-${epoch}`} />;
+  const tree = <Scene grown={grown} frame={full} label={kind} animKey={`${habit}-${blossom}-${leaf}-${epoch}`} />;
   return (
     <>
       {!phone && tree}
@@ -136,10 +134,7 @@ export function PlantPage() {
                 type="button"
                 aria-label="Suggest a name"
                 title="Suggest a name"
-                onClick={() => {
-                  setName(suggestName());
-                  setPose('read');
-                }}
+                onClick={() => setName(suggestName())}
               >
                 Suggest
               </button>

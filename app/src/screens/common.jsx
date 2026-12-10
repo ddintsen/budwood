@@ -12,6 +12,14 @@ export function useTitle(title) {
   }, [title]);
 }
 
+/** The page under the header is pale: the header is set in ink. */
+export function useInk() {
+  useEffect(() => {
+    document.documentElement.setAttribute('data-ink', '');
+    return () => document.documentElement.removeAttribute('data-ink');
+  }, []);
+}
+
 const silhouette = growTree(SAMPLE, 0).grown;
 
 /** A bare ink tree where a real one is not yet known. */

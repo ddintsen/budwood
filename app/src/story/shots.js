@@ -1,10 +1,10 @@
 // The six shots of the story, as numbers. Each is composed in fractions of the screen: where the keeper's feet are
-// (kx, ky), how tall he stands upright (kh, share of the height) and where the horizon runs (py). The lens is level, so
-// the camera follows from those: no pitch, trunks upright, the same ground under every scene. World places are [x, z].
-import { KEEPER_UPRIGHT } from './keeper-poses.js';
+// (kx, ky), how tall he stands upright (kh, share of the height) and where the horizon runs (py). The
+// lens is level, so the camera follows from those: no pitch, trunks upright, the same ground under every scene. World
+// places are [x, z].
 
 const DEG = Math.PI / 180;
-export const KEEPER_UNITS = 2.3; // his upright height in world units (keeper.js)
+export const KEEPER_UNITS = 2.3; // his upright height in world units (gnome.js)
 const GROWN = 10.3; // a grown tree's height in world units
 
 export const DONOR = [0, 0]; // the grown sample tree the cutting comes from
@@ -33,8 +33,8 @@ const NARROW = [
 export const shotsFor = (narrow) => (narrow ? NARROW : WIDE);
 export const isNarrow = (W, H) => W < 700 || H > W;
 
-/** The lens of one shot on a W x H screen: { eye, px, py, f, fov, distance }. dpr keeps the keeper within 1.3x. */
-export function lensOf(shot, W, H, narrow, dpr = 1) {
+/** The lens of one shot on a W x H screen: { eye, px, py, f, fov, distance }. */
+export function lensOf(shot, W, H, narrow) {
   const fov = narrow ? 36 : 30;
   const f = H / 2 / Math.tan((fov / 2) * DEG);
   if (shot.camera) {
@@ -48,8 +48,7 @@ export function lensOf(shot, W, H, narrow, dpr = 1) {
     return { eye: [t.at[0] - ((t.x - 0.5) * W) / per, ((t.base - t.py) * H) / per, t.at[1] + distance], px: W / 2, py: t.py * H, f, fov, distance };
   }
   const { kx, ky, kh, py } = shot.frame;
-  const tall = Math.min(kh * H, (KEEPER_UPRIGHT * 1.3) / dpr);
-  const distance = (f * KEEPER_UNITS) / tall;
+  const distance = (f * KEEPER_UNITS) / (kh * H);
   const [x, z] = shot.keeper.at;
   return { eye: [x - ((kx - 0.5) * W * distance) / f, ((ky - py) * H * distance) / f, z + distance], px: W / 2, py: py * H, f, fov, distance };
 }
@@ -65,7 +64,7 @@ const mixes = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
 /** The lens and light of one shot held still (the launch pictures frame their own). */
 export function viewOf(shot, W, H, dpr) {
   const narrow = isNarrow(W, H);
-  const l = lensOf(shot, W, H, narrow, dpr);
+  const l = lensOf(shot, W, H, narrow);
   return { W, H, narrow, eye: l.eye, px: l.px, py: l.py, f: l.f, fov: (2 * Math.atan(H / 2 / l.f)) / DEG, distance: l.distance, key: [...shot.key], pool: [...shot.pool], exposure: shot.exposure };
 }
 
@@ -77,8 +76,8 @@ export function viewAt(s, W, H, dpr) {
   const t = smooth(0, 1, s - i);
   const a = shots[i];
   const b = shots[i + 1];
-  const la = lensOf(a, W, H, narrow, dpr);
-  const lb = lensOf(b, W, H, narrow, dpr);
+  const la = lensOf(a, W, H, narrow);
+  const lb = lensOf(b, W, H, narrow);
   const dip = (c) => Math.max(0, 1 - Math.abs(s - c) / 0.24);
   const f = mix(la.f, lb.f, t);
   return {
@@ -100,18 +99,18 @@ export function viewAt(s, W, H, dpr) {
 
 const window4 = (s, a, b, c, d) => smooth(a, b, s) * (1 - smooth(c, d, s));
 
-/** Where the keeper is at s: { pose, at, opacity, bob } or null. Only ever one of him. */
+/** Where the keeper is at s: { pose, at, opacity, step, walking } or null. Only ever one of him. */
 export function keeperAt(s, narrow) {
   const shots = shotsFor(narrow);
   const at = (i) => shots[i].keeper?.at;
-  const one = (pose, place, opacity, bob = 0) => (place && opacity > 0.002 ? { pose, at: place, opacity, bob } : null);
+  const one = (pose, place, opacity, step = 0, walking = 0) => (place && opacity > 0.002 ? { pose, at: place, opacity, step, walking } : null);
   if (s < 0.5) return one('read', at(0), 1 - smooth(0.28, 0.48, s));
   if (s < 1.45) return one('cut', at(1), window4(s, 0.52, 0.72, 1.28, 1.44));
   if (s < 2.5) {
     // he walks the last stretch to the new tree, once the lens has nearly arrived, so he never crosses the words
     const k = smooth(1.6, 2, s);
     const place = mixes(mixes(at(1), at(2), 0.55), at(2), k);
-    return one('carry', place, window4(s, 1.62, 1.82, 2.36, 2.49), Math.abs(Math.sin(k * 15)) * 0.06 * Math.sin(Math.PI * k));
+    return one('carry', place, window4(s, 1.62, 1.82, 2.36, 2.49), k * 15, Math.sin(Math.PI * k));
   }
   if (s < 3.5) return one('tie', at(3), window4(s, 2.51, 2.7, 3.3, 3.46));
   if (s < 4.5) return one('carry', at(4), window4(s, 3.7, 3.9, 4.2, 4.4));

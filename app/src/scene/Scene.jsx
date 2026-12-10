@@ -213,7 +213,7 @@ export function Scene(props) {
     }
     let live = true;
     // the composed first screen builds once its still is being shown
-    Promise.all([preload3D(), props.stage ? lifting : null]).then(
+    Promise.all([preload3D(), props.stage && !props.bare ? lifting : null]).then(
       ([component]) =>
         requestAnimationFrame(() =>
           requestAnimationFrame(() => {
@@ -239,7 +239,7 @@ export function Scene(props) {
     <>
       {!props.stage && !(gl && flatGone) && <FlatScene {...props} pick={gl ? null : props.pick} deep />}
       {/* the composed first screen shows a still of its own scene while that scene is built, or for good */}
-      {props.stage && !(gl && flatGone) && <Still tags={Three ? null : props.tags} onShown={arrive} />}
+      {props.stage && !props.bare && !(gl && flatGone) && <Still tags={Three ? null : props.tags} onShown={arrive} />}
       {Three && (
         <Three
           {...props}

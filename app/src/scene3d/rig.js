@@ -8,8 +8,35 @@ const FROM = 29 / 25.64; // the arrival begins this much farther off
 const PAUSE = 12000;
 const ease = (k) => 1 - (1 - k) ** 3;
 
+/** Where the lens stands as the page scrolls, by screens: [screens, dolly (of the first screen's distance), lift, turn in
+ * degrees, shift]. The home page's flight: in toward the tree, up into the cloud, down to the gate, through it, out
+ * wide to glide past the hung pictures, then low and looking up at the sky for the one sentence. */
+export const PATH = [
+  [0, 1, 0, 0, 0],
+  [0.8, 0.84, 0.55, 0, 0],
+  [1.6, 0.74, 1.5, -12, 0],
+  [2.5, 0.94, 0.3, 14, 0],
+  [3.8, 0.52, 0.35, -10, 0],
+  [4.5, 1.08, 0.75, -22, 0],
+  [6.0, 1.18, 0.95, 22, 0],
+  [6.9, 1.9, 0.1, 5, 0, 3.9],
+  [8.2, 1.9, 0.1, -5, 0, 3.9],
+];
+export const JOURNEY_END = 8.2;
+const mix = (a, b, t) => a + (b - a) * t;
+const soft = (t) => t * t * (3 - 2 * t);
+/** The lens for a scroll position: eased between the two places it lies between. */
+export function along(k) {
+  let i = 0;
+  while (i < PATH.length - 2 && k > PATH[i + 1][0]) i++;
+  const a = PATH[i];
+  const b = PATH[i + 1];
+  const t = soft(Math.max(0, Math.min(1, (k - a[0]) / (b[0] - a[0]))));
+  return { dolly: mix(a[1], b[1], t), lift: mix(a[2], b[2], t), turn: mix(a[3], b[3], t) * DEG, shift: mix(a[4], b[4], t), tilt: mix(a[5] ?? 0, b[5] ?? 0, t) };
+}
+
 export function createRig({ calm }) {
-  const s = { yaw: 0, vel: 0, drag: false, lastX: 0, touched: false, lastInput: 0, limit: 40 * DEG, intro: -1, px: 0, py: 0, sx: 0, sy: 0, sway: 0, born: 0, stir: 0, gale: 0, dip: 0, dipTo: 0, out: { yaw: 0, dolly: 1, lift: 0 }, changed: true };
+  const s = { yaw: 0, vel: 0, drag: false, lastX: 0, touched: false, lastInput: 0, limit: 40 * DEG, intro: -1, px: 0, py: 0, sx: 0, sy: 0, sway: 0, born: 0, stir: 0, gale: 0, dip: 0, dipTo: 0, out: { yaw: 0, dolly: 1, lift: 0, shift: 0 }, changed: true };
   return {
     s,
     arrive(now) {
@@ -58,9 +85,9 @@ export function createRig({ calm }) {
       s.px = nx;
       s.py = ny;
     },
-    /** How far the first screen has been scrolled away (0 to 1): the lens walks in toward the tree. */
+    /** How far the page has been scrolled, in screens (0 = the first screen): the lens walks in, then flies the journey. */
     scroll(k) {
-      s.dipTo = Math.max(0, Math.min(1, k));
+      s.dipTo = Math.max(0, Math.min(JOURNEY_END, k));
       s.changed = true;
     },
     /** One frame: returns { yaw, dolly, lift } for the lens and whether it moved. */
@@ -88,13 +115,14 @@ export function createRig({ calm }) {
       const yaw = s.yaw + s.sway * Math.sin((t * Math.PI * 2) / 18) * 3.5 * DEG - s.sx * 4 * DEG * lean;
       s.stir *= Math.exp(-1.7 * dt);
       s.gale += ((calm ? 0 : s.stir) - s.gale) * Math.min(1, dt * 4);
-      s.dip += ((calm ? 0 : s.dipTo) - s.dip) * Math.min(1, dt * 7);
-      const dolly = (1 + (FROM - 1) * (1 - intro)) * (1 - 0.17 * s.dip);
-      const lift = s.sy * 0.16 * lean + 0.7 * s.dip;
-      s.out = { yaw, dolly, lift };
-      const moved = s.changed || Math.abs(yaw - before.yaw) > 1e-6 || Math.abs(dolly - before.dolly) > 1e-6 || Math.abs(lift - before.lift) > 1e-6;
+      s.dip += ((calm ? 0 : s.dipTo) - s.dip) * Math.min(1, dt * 5);
+      const way = along(s.dip);
+      const dolly = (1 + (FROM - 1) * (1 - intro)) * way.dolly;
+      const lift = s.sy * 0.16 * lean + way.lift;
+      s.out = { yaw: yaw + way.turn, dolly, lift, shift: way.shift };
+      const moved = s.changed || Math.abs(s.dip - s.dipTo) > 1e-4 || Math.abs(yaw + way.turn - before.yaw) > 1e-6 || Math.abs(dolly - before.dolly) > 1e-6 || Math.abs(lift - before.lift) > 1e-6;
       s.changed = false;
-      return { yaw, dolly, lift, gale: s.gale, moved };
+      return { yaw: yaw + way.turn, dolly, lift, shift: calm ? 0 : way.shift, tilt: calm ? 0 : way.tilt, gale: s.gale, moved, k: calm ? 0 : s.dip };
     },
   };
 }

@@ -72,7 +72,7 @@ test('keyboard: the whole plant flow works without a pointer, and focus is alway
   }
   const names = stops.map((s) => s.name.trim());
   assert.equal(names[0], 'Skip to the content');
-  assert.ok(names.includes('Budwood') && names.includes('Orchard') && names.includes('Connect wallet'), names.join(' | '));
+  assert.ok(names.includes('Budwood') && names.includes('Menu') && names.includes('Connect wallet'), names.join(' | '));
   assert.ok(stops.every((s) => s.outline), `a stop without a visible focus: ${JSON.stringify(stops.find((s) => !s.outline))}`);
   // type a name, pick with the keyboard, plant with Enter, approve with Enter
   await page.fill('#tree-name', 'Keys');
@@ -171,7 +171,7 @@ test('phone: every control is at least 44 px tall and nothing runs off the side'
 
 test('phone: the lines at the foot of a first screen sit below the buttons that stand in the ground band', async () => {
   const page = await browser.newPage({ viewport: { width: 375, height: 812 } });
-  for (const path of ['/', '/tree/1', '/tree/1?pick=1', '/plant', '/variety/1', '/nowhere']) {
+  for (const path of ['/tree/1', '/tree/1?pick=1', '/plant', '/variety/1', '/nowhere']) {
     await page.goto(`${base}${path}`);
     await page.waitForSelector('html[data-ready]');
     const gap = await page.evaluate(() => {
