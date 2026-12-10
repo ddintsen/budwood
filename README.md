@@ -108,6 +108,8 @@ The direction: Budwood grows from one orchard into a way to see the chain itself
 - **The orchard reads the chain.** The same world becomes a living picture of Gno.land: a block is a day, a busy hour is wind in the crowns, a new contract is a seedling at the orchard’s edge, and the packages it builds on are limbs grafted onto its tree. You walk through what the chain is doing instead of reading a table.
 - **Groves for others.** A project, a community or an event plants a grove of its own: its members’ trees and the cuttings they passed to each other, drawn by the contract.
 
+The same plans by quarter, with the evidence each step will leave: [ROADMAP.md](ROADMAP.md). Updates are posted as [milestones on DoraHacks](https://dorahacks.io/buidl/53997/milestones).
+
 ## Credits
 
 Typefaces: Instrument Serif and Hanken Grotesk (SIL Open Font License, via Fontsource). 3D: three.js. Interface: Preact. Build: Vite. The painted surfaces of the 3D world (cloud bands, hills, bark, a petal, the meadow floor) and the night picture were made for this project with image generation tools; the trees, the gnomes and the light are built by the code.
