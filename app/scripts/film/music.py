@@ -1,4 +1,7 @@
-"""Light music for the story film, made by this code alone: no samples, no recording, nobody else's rights.
+"""The film's earlier score, written by this code alone. No longer used: since 10 December 2026 the film plays a
+ready-made piece (MUSIC.txt and bed.sh beside this file). Kept for the record; running it overwrites <work>/music.wav.
+
+Light music for the story film, made by this code alone: no samples, no recording, nobody else's rights.
 
 A warm held chord, a soft electric piano in broken chords and a small bell melody, in D major, about 70 beats
 a minute. Five rounds of eight bars, then one last chord that rings while the film's last picture fades.
