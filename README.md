@@ -7,7 +7,7 @@
 | At a glance | |
 | --- | --- |
 | Live app | https://budwood.click ([how to check it](https://budwood.click/entry.html)) |
-| Story film | [2 min 23 s, on the About page](https://budwood.click/about#film) ([the file](https://budwood.click/media/budwood-story.mp4), [its captions](https://budwood.click/media/budwood-story.vtt)). A synthetic voice reads it over light music that the repository's own code generates. The scenes that plant and graft are filmed in the preview build and say so on the screen; the rest is the live site and gno.land's own pages of the realm. |
+| Story film | [2 min 23 s, on the About page](https://budwood.click/about#film) ([the file](https://budwood.click/media/budwood-story.mp4), [its captions](https://budwood.click/media/budwood-story.vtt)). A synthetic voice reads it over light music: "Daybreak" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The scenes that plant and graft are filmed in the preview build and say so on the screen; the rest is the live site and gno.land's own pages of the realm. |
 | Realm | [`gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard`](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard), [a tree the realm draws](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/1) |
 | Tests | 81 Gno tests pass (12 growth, 69 orchard); `gno test -v .` in each package |
 | On chain, 10 December 2026 | 8 founder trees, and [tree 9](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/9), planted through the live site from the author's own wallet at block 1,760,652; nothing from a stranger yet |
@@ -112,7 +112,7 @@ Updates are posted as [milestones on DoraHacks](https://dorahacks.io/buidl/53997
 
 ## Credits
 
-Typefaces: Instrument Serif and Hanken Grotesk (SIL Open Font License, via Fontsource). 3D: three.js. Interface: Preact. Build: Vite. The painted surfaces of the 3D world (cloud bands, hills, bark, a petal, the meadow floor) and the night picture were made for this project with image generation tools; the trees, the gnomes and the light are built by the code.
+Typefaces: Instrument Serif and Hanken Grotesk (SIL Open Font License, via Fontsource). 3D: three.js. Interface: Preact. Build: Vite. The painted surfaces of the 3D world (cloud bands, hills, bark, a petal, the meadow floor) and the night picture were made for this project with image generation tools; the trees, the gnomes and the light are built by the code. The film's music is "Daybreak" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), licensed under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/); its voice is synthetic.
 
 ## License
 

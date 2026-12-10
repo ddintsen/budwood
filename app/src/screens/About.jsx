@@ -37,7 +37,7 @@ function Film() {
   );
 }
 
-const FILM_NOTE = 'About two and a half minutes, read by a synthetic voice. The scenes that plant and graft are filmed in the preview, and say so on the screen.';
+const FILM_NOTE = 'About two and a half minutes, read by a synthetic voice. The scenes that plant and graft are filmed in the preview, and say so on the screen. Music: “Daybreak” by Kevin MacLeod (incompetech.com), CC BY 4.0.';
 
 // What is planned, in the order it is meant to be built. None of it exists yet, and the page says so.
 const NEXT = [
