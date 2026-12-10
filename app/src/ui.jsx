@@ -8,7 +8,7 @@ import { useAsync, useStore } from './store.js';
 import { approvals, previewName } from './wallet/preview-wallet.js';
 import { walletStore, txStore, sheetStore, connect, switchNetwork, switchPreviewAccount, canSwitchAccount, closeSheet, retry, getIntent } from './wallet/wallet.js';
 import { number, shortAddress } from './trees.js';
-import { toHost } from './base.js';
+import { here, toHost } from './base.js';
 import { chain } from './boot.js';
 import { clockReady, useBlock } from './clock.js';
 import { worldStore } from './world.js';
@@ -324,6 +324,13 @@ const CHAPTERS = [
   [/./, '/orchard', 'The orchard'],
 ];
 
+/** On the about page itself the link to the film only scrolls to it. */
+const toFilm = (e) => {
+  if (here().replace(/\/+$/, '') !== '/about') return;
+  e.preventDefault();
+  document.getElementById('film')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+};
+
 export function Footer({ path }) {
   const ref = useRef(null);
   const seen = useSeen(ref);
@@ -384,6 +391,9 @@ export function Footer({ path }) {
           <a href={CONFIG.source} target="_blank" rel="noreferrer">
             Source on GitHub
           </a>
+          <Link href="/about#film" onClick={toFilm}>
+            The film
+          </Link>
           <Entry />
         </div>
         {PREVIEW ? (

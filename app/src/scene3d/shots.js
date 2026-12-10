@@ -19,7 +19,8 @@ const HOME = [
   // 02 While you were away: down in the meadow, and the scroll grows the tree
   // (the lens starts low by the lantern and backs away and up as the wood rises)
   s(3.6, { dolly: 0.55, lift: -1.2, turn: -30, tilt: 0.2, grow: 0 }),
-  s(5.4, { dolly: 1.2, lift: 0.5, turn: -6, tilt: 0.55, grow: 1 }),
+  // (far enough, and low enough in the frame, for the grown crown to stand under the chapter's words, not behind them)
+  s(5.4, { dolly: 1.5, lift: 0.5, turn: -6, tilt: 1.5, grow: 1 }),
   // 03 The orchard: low over the grass, past the tree and in among the founders
   s(6.3, { dolly: 1.1, lift: -1.3, turn: -4, tilt: 3.1, cx: 8, cz: -30, soft: 0.1 }),
   s(7.1, { dolly: 1.0, lift: -1.5, turn: -8, tilt: 3.0, cx: 10, cz: -40, soft: 0.1 }),
@@ -45,7 +46,7 @@ export const SHOTS = {
   // the gnomes of the flight change where nobody sees it (up in the crown, behind the two clouds): the keeper by his
   // lantern; then he sleeps while the tree grows, others walk the orchard and two pass a cutting on; then the keeper
   // under the wish tree
-  home: { hour: 'day', stage: true, unit: 'screens', path: HOME, cast: [[0, 'keeper'], [1, ''], [3.04, 'away'], [9.2, 'wishes']] },
+  home: { hour: 'day', stage: true, unit: 'screens', path: HOME, cast: [[0, 'keeper'], [1, ''], [3.04, 'away'], [6.9, 'pass'], [9.2, 'wishes']] },
   how: { hour: 'morning', stage: true, path: [s(0, { dolly: 1.9, lift: 0.5, turn: -30, tilt: 3.7 }), s(1, { dolly: 0.92, lift: 0.9, turn: 26, tilt: 0.2 })], cast: KEEPER },
   orchard: { hour: 'noon', path: [s(0, { turn: 18 }), s(1, { dolly: 1.12, lift: 0.5, turn: -8 })] },
   tree: { hour: 'gold', path: [s(0), s(1, { dolly: 1.2, lift: 1.6, turn: -14, tilt: -1.2 })] },
