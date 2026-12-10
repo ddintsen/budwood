@@ -42,14 +42,15 @@ test('the home page tells the truth about itself in its footer', async () => {
   await page.close();
 });
 
-test('the home page is one flight: five stops, five marks on the rail, the eight wishes as focusable dots', async () => {
+test('the home page is one flight: the first screen and five chapters, five marks on the rail, the eight wishes by name', async () => {
   const { page, log } = await fresh('/');
-  assert.equal(await page.locator('.fly .fx').count(), 5);
-  assert.equal(await page.locator('.fly h2').count(), 4, 'the clouds, the gate, the pictures, the sentence');
+  assert.equal(await page.locator('.fly .fx').count(), 6);
+  assert.equal(await page.locator('.fly h2').count(), 5, 'one headline for each chapter');
   assert.equal(await page.locator('nav.rail a').count(), 5);
-  assert.equal(await page.locator('.whyte-dots li').count(), 8);
-  assert.equal(await page.locator('.whyte-dots li[tabindex="0"]').count(), 8, 'each wish can be reached by keyboard and by tap');
-  assert.equal(await page.locator('a.frame[href^="/how"]').count(), 4, 'every picture leads to its words');
+  assert.match(await page.locator('.fx-hero').innerText(), /Eight trees were planted on the Gno\.land chain, and nobody owns them\. Take a cutting, or leave one for a stranger with a wish\./, 'the first screen says what this is');
+  assert.equal(await page.locator('.fx .fx-plain').count(), 3, 'a plain line under the chapters that need one');
+  // the eight wishes hang on the tree of the last chapter; the same eight are a named list for whoever does not see it
+  assert.equal(await page.getByRole('list', { name: 'The eight wishes' }).locator('li').count(), 8);
   // a keyboard that reaches a link further along the flight is carried there
   await page.locator('.say-go').focus();
   await page.waitForFunction(() => Number(getComputedStyle(document.querySelector('.fx-say')).opacity) > 0.9, null, { timeout: 5000 });
@@ -274,13 +275,12 @@ for (const [standin, title] of [
 // ---- every page of the site, wide and phone: once with the 3D world and its stills, once drawn flat
 // the foot of each page is not a second menu: it names the next chapter and gives one way on to it
 const NEXT = {
-  '/': 'How it works', '/story': 'How it works', '/how': 'The orchard', '/orchard': 'Plant your tree', '/tree/4': 'Plant your tree', '/tree/4?pick=1': 'Plant your tree',
+  '/': 'How it works', '/how': 'The orchard', '/orchard': 'Plant your tree', '/tree/4': 'Plant your tree', '/tree/4?pick=1': 'Plant your tree',
   '/plant': 'Your garden', '/graft': 'Your garden', '/garden': 'Journeys', '/journeys': 'About Budwood', '/variety/4': 'About Budwood', '/about': 'What is real',
   '/proof': 'Questions', '/questions': 'The orchard', '/nowhere': 'The orchard',
 };
 const ROUTES = [
   ['/', 'Budwood'],
-  ['/story', 'Leave something that keeps growing · Budwood'],
   ['/about', 'About · Budwood'],
   ['/how', 'How it works · Budwood'],
   ['/journeys', 'Journeys · Budwood'],
@@ -346,7 +346,15 @@ for (const world of ['3d', 'flat']) {
   }
 }
 
-test('wide: the header opens the menu of covers, which marks the page you are on and leads to the others', async () => {
+test('the retired story page leads home', async () => {
+  const { page, log } = await fresh('/story');
+  await page.waitForURL(/\/$/);
+  assert.equal(await page.locator('.fly').count(), 1);
+  assert.deepEqual(log, []);
+  await page.close();
+});
+
+test('wide: the header opens the menu, which marks the page you are on and leads to the others', async () => {
   const { page, log } = await fresh('/how');
   await page.locator('header .menu-open').click();
   const menu = page.getByRole('dialog', { name: 'Menu' });
@@ -411,90 +419,6 @@ test('phone: "Menu" opens the menu as a modal, holds the focus; Escape, the clos
   await page.waitForURL(/\/about$/);
   assert.deepEqual(log, []);
   await ctx.close();
-});
-
-const GPU = ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'];
-
-/** Scrolls the story to one of its six screens. */
-const screen = (page, i) => page.evaluate((k) => scrollTo({ top: document.querySelectorAll('.chapter')[k].getBoundingClientRect().top + scrollY, behavior: 'instant' }), i);
-
-for (const [width, height] of [
-  [1440, 900],
-  [375, 812],
-]) {
-  test(`the story at ${width}: one scene in 3D with reduced motion, six screens, the generations by keyboard, a clean console`, async (t) => {
-    const gpu = await chromium.launch({ channel: 'chrome', headless: true, args: GPU });
-    t.after(() => gpu.close());
-    const ctx = await gpu.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
-    const page = await ctx.newPage();
-    const log = watch(page);
-    await page.goto(`${base}/story`);
-    await page.waitForSelector('main[data-stage=ready]', { timeout: 40000 });
-    assert.equal(await page.title(), 'Leave something that keeps growing · Budwood');
-    assert.equal(await page.locator('.chapter').count(), 6);
-    assert.equal(await page.locator('canvas').count(), 1, 'one canvas, the keeper inside it');
-    assert.equal(await page.locator('main img').count(), 0, 'no picture laid over the scene');
-    assert.equal(await page.locator('.hung-wishes li').count(), 8);
-    assert.equal(await page.locator('.hung-wishes li').first().evaluate((e) => getComputedStyle(e).animationName), 'none');
-    await screen(page, 2);
-    const range = page.locator('.ch-rise input[type=range]');
-    await range.focus();
-    assert.equal(await range.inputValue(), '7', 'reduced motion shows the grown tree');
-    await page.keyboard.press('ArrowLeft');
-    await page.keyboard.press('ArrowLeft');
-    await page.locator('.ch-rise').getByText('Generation 5 of 7').waitFor();
-    assert.match(await page.locator('.ch-rise').innerText(), /Reached 100 blocks after planting[\s\S]*Preview chain, computed in this browser, now at block [\d,]+\./);
-    for (let i = 0; i < 6; i++) {
-      await screen(page, i);
-      await page.waitForTimeout(500);
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `screen ${i}: sideways scroll`);
-    }
-    // nobody has planted in a fresh preview: no act is claimed, and nothing of the visitor's is shown
-    assert.equal(await page.locator('.acts li').count(), 0);
-    assert.match(await page.locator('.ch-night').innerText(), /No one has planted or grafted in this preview yet./);
-    assert.match(await page.locator('.ch-away').innerText(), /Nothing of yours grows here yet./);
-    assert.equal(await page.locator('.story-end .primary').getAttribute('href'), '/tree/4?pick=1');
-    assert.deepEqual(log, []);
-  });
-
-  test(`the story at ${width} without 3D: a still of the scene on every screen, the same words`, async () => {
-    const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
-    const page = await ctx.newPage();
-    const log = watch(page);
-    await page.goto(`${base}/story?flat=1`);
-    await page.waitForSelector('html[data-ready]');
-    assert.equal(await page.locator('canvas').count(), 0);
-    assert.equal(await page.locator('.chapter .still img').count(), 6);
-    for (let i = 0; i < 6; i++) {
-      await screen(page, i);
-      await page.waitForFunction((k) => document.querySelectorAll('.chapter .still img')[k].naturalWidth > 0, i, { timeout: 10000 });
-    }
-    const kind = width < 700 ? 'narrow' : 'wide';
-    await screen(page, 2);
-    await page.locator('.ch-rise input[type=range]').focus();
-    await page.keyboard.press('Home');
-    await page.waitForFunction((k) => document.querySelector('.ch-rise .still img').currentSrc.includes(`${k}-2-1`), kind);
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    assert.deepEqual(log, []);
-    await ctx.close();
-  });
-}
-
-test('the story keeps its record: a planting shows as an act, and the tree is the visitor’s on the last screen', async () => {
-  const { page, log } = await fresh('/plant?blockms=120&flat=1');
-  await page.fill('#tree-name', 'Story tree');
-  await page.getByRole('button', { name: 'Plant', exact: true }).click();
-  await sheet(page).getByRole('button', { name: 'Approve' }).click();
-  await sheet(page).getByText('Done', { exact: true }).waitFor();
-  await page.keyboard.press('Escape');
-  await page.waitForFunction(() => !history.state?.over); // the sheet's own step back has arrived
-  await page.goto(`${base}/story?blockms=120&flat=1`);
-  await page.waitForSelector('html[data-ready]');
-  await page.locator('.ch-night .acts li').first().waitFor();
-  assert.match(await page.locator('.ch-night .acts li').first().innerText(), /Block [\d,]+[\s\S]*Story tree was planted/);
-  assert.match(await page.locator('.ch-away').innerText(), /Story tree, planted at block [\d,]+/);
-  assert.deepEqual(log, []);
-  await page.close();
 });
 
 test('phone: the menu leads to the orchard, a tree can be picked at once, and Back ends the picking', async () => {

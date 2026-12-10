@@ -1,7 +1,7 @@
 // The motion of growth as times, in milliseconds, for each segment: [start, end, from], where `from` is the share
 // of the segment that already stood. The same three events as the flat drawing's motion: a planted tree rises from
 // the ground, a bound cutting seats and is wound, and wood that is new or longer than a moment ago grows on.
-export const TIMING = { rise: 1900, limb: 560, seat: 420, wind: 620, grow: 700 };
+export const TIMING = { rise: 1900, limb: 560, seat: 420, wind: 620, grow: 700, life: 4200 };
 
 const keyOf = (s) => `${s.wood}.${s.id}`;
 const chord = (s) => Math.hypot(s.x1 - s.x0, s.y1 - s.y0);
@@ -10,7 +10,7 @@ const chord = (s) => Math.hypot(s.x1 - s.x0, s.y1 - s.y0);
 export const memory = (grown) => grown.segments.map((s) => [keyOf(s), chord(s)]);
 
 /**
- * plan: { mode: 'plant' } | { mode: 'graft', graft } | { mode: 'grow', prev: memory(earlier) } | null
+ * plan: { mode: 'plant' } | { mode: 'life' } | { mode: 'graft', graft } | { mode: 'grow', prev: memory(earlier) } | null
  * Returns { segment(i) -> [start, end, from] | null, cord(unionIndex) -> [start, end] | null, total } or null.
  */
 export function growthFor(grown, plan) {
@@ -31,6 +31,22 @@ export function growthFor(grown, plan) {
     });
     grown.unions.forEach((u, k) => cords.set(k, [TIMING.rise, TIMING.rise + TIMING.wind]));
     total = Math.max(total, grown.unions.length ? TIMING.rise + TIMING.wind : TIMING.rise);
+  } else if (plan.mode === 'life') {
+    // A whole life, to be played as slowly as a page is scrolled: every generation has its own stretch of the time, and
+    // wood only ever goes on from wood that already stands, so nothing hangs in the air at any moment of it. A cutting
+    // appears in the generation it was bound in, and its cord is wound as it seats.
+    const max = Math.max(1, ...seg.map((s) => s.step));
+    const span = TIMING.life / (max + 1);
+    seg.forEach((s, i) => {
+      const parent = s.parent >= 0 ? times[s.parent] : null;
+      const start = Math.max(s.step * span, parent ? parent[1] : 0);
+      set(i, start, start + span);
+    });
+    grown.unions.forEach((u, k) => {
+      const t = times[u.scion];
+      if (t) cords.set(k, [t[0] + span * 0.4, t[1] + span * 0.4]);
+    });
+    grown.unions.forEach((u, k) => (total = Math.max(total, cords.get(k)?.[1] ?? 0)));
   } else if (plan.mode === 'graft') {
     const union = grown.unions.findIndex((u) => u.graft === plan.graft);
     if (union < 0) return null;

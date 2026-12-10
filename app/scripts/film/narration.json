@@ -1,0 +1,16 @@
+{
+  "voice": "en-GB-SoniaNeural",
+  "rate": "-6%",
+  "note": "The story film's spoken words, one entry per scene. Every sentence is a fact of the contract or of the site (docs/design/WORLD.md, the tale). voice.py speaks them; capture.mjs films a scene for as long as its words last.",
+  "scenes": [
+    { "id": "01-once", "say": "Once, eight trees were planted on a blockchain. Nobody owns them. This is Budwood, an orchard that lives on Gno.land." },
+    { "id": "02-graft", "say": "Nothing here is bought. You cut a branch from one tree and bind it to another. The limb keeps the blossom it came with, and the chain remembers whose tree it came from." },
+    { "id": "03-grow", "say": "The orchard keeps its time in blocks. With each block a tree grows a little, for seven generations, whether you are there or not. Nobody has to tend it. The contract works out its shape from the blocks that have passed." },
+    { "id": "04-orchard", "say": "Every tree has a page of its own: its variety, its generation, and every hand its wood has passed through." },
+    { "id": "05-plant", "say": "To join, you plant a seedling. Three small choices, a name, and one signature from your wallet." },
+    { "id": "06-cutting", "say": "Then open any tree, choose a branch, and take a cutting. Graft it onto your own tree, and it carries that tree's blossom from then on." },
+    { "id": "07-pass", "say": "Or leave a cutting for a stranger, with one of eight wishes. A long spring. Good company. Courage. Whoever takes it grows a tree that remembers who gave it." },
+    { "id": "08-chain", "say": "All of this is one contract on Gno.land's Onyx testnet, open for anyone to read. No token. No price. No market." },
+    { "id": "09-end", "say": "Budwood. Leave something that keeps growing." }
+  ]
+}

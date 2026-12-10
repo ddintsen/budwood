@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { match, navigate, useLocation } from './router.jsx';
 import { Footer, Header, WalletSheet } from './ui.jsx';
 import { startOver } from './boot.js';
@@ -17,13 +17,37 @@ import { Garden } from './screens/Garden.jsx';
 import { Proof } from './screens/Proof.jsx';
 import { Questions } from './screens/Questions.jsx';
 import { NotFound } from './screens/NotFound.jsx';
-import { Story } from './screens/Story.jsx';
 
-const PAGES = { '/story': Story, '/about': About, '/how': How, '/journeys': Journeys, '/garden': Garden, '/proof': Proof, '/questions': Questions };
+const PAGES = { '/about': About, '/how': How, '/journeys': Journeys, '/garden': Garden, '/proof': Proof, '/questions': Questions };
+
+/** Which place of the orchard a path is (scene3d/shots.js), and which of the two layouts its page has. */
+const PLACES = [
+  [/^\/$/, 'home', 'flight'],
+  [/^\/orchard$/, 'orchard', 'bench'],
+  [/^\/tree\//, 'tree', 'bench'],
+  [/^\/variety\//, 'variety', 'bench'],
+  [/^\/cutting\//, 'cutting', 'bench'],
+  [/^\/plant$/, 'plant', 'bench'],
+  [/^\/graft$/, 'graft', 'bench'],
+  [/^\/garden$/, 'garden', 'bench'],
+  [/^\/(how|about|journeys|proof|questions)$/, null, 'chapter'],
+  [/./, 'lost', 'chapter'],
+];
 
 export function App() {
-  const { path, query } = useLocation();
+  const { path: asked, query } = useLocation();
+  // the old night story is told by the home page now
+  const path = asked === '/story' ? '/' : asked;
   const first = useRef(true);
+
+  useLayoutEffect(() => {
+    const [at, place, layout] = PLACES.find(([test]) => test.test(path));
+    document.documentElement.dataset.place = place ?? path.match(at)[1];
+    document.documentElement.dataset.layout = layout;
+  }, [path]);
+  useEffect(() => {
+    if (asked === '/story') navigate('/', { replace: true });
+  }, [asked]);
 
   useEffect(() => {
     if (first.current) {
@@ -61,6 +85,7 @@ export function App() {
       <a class="skip" href="#main">
         Skip to the content
       </a>
+      <div class="depth" aria-hidden="true" />
       <Header path={path} />
       {screen}
       {/* a screen that is a tool ends on the label alone; the story has just said the closing words itself */}

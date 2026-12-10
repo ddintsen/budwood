@@ -109,7 +109,7 @@ export function makeNight(pieces, hooks) {
   function frame(now, dt) {
     const [W, H] = hooks.size();
     if (!W || !H) return null;
-    const narrow = W < 700 || H > W;
+    const narrow = H > W || (W < 700 && H >= W); // a narrow window on its side takes the wide picture
     const p = calm ? 0.5 : clamp(hooks.progress());
     const sig = `${W}x${H}|${narrow}|${calm ? 0 : Math.round(p * 400)}`;
     if (calm && !dirty && sig === last) return null;

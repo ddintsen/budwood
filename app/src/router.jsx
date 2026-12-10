@@ -1,29 +1,45 @@
 // Addresses are real paths (/tree/12), so a tree can be shared; the host serves index.html for every path.
 import { useEffect, useReducer } from 'preact/hooks';
-import { driven } from './arrival.js';
 import { here, toHost } from './base.js';
 import { leaveOverlays } from './overlay.js';
+import { canFly, fly } from './flight.js';
 
 const listeners = new Set();
-const notify = () => listeners.forEach((f) => f());
-if (typeof window !== 'undefined') window.addEventListener('popstate', notify);
+let shown = typeof location !== 'undefined' ? location.pathname : '/'; // the page that is on the screen
+const notify = () => {
+  shown = location.pathname;
+  listeners.forEach((f) => f());
+};
+if (typeof window !== 'undefined') {
+  // Back and Forward fly too: the page changes in the haze, and opens at its top
+  history.scrollRestoration = 'manual';
+  window.addEventListener('popstate', () => {
+    if (location.pathname === shown) return notify(); // a sheet or the menu took a step of its own
+    if (!canFly()) {
+      notify();
+      window.scrollTo(0, 0);
+      return;
+    }
+    fly(() => {
+      notify();
+      window.scrollTo(0, 0);
+    }, -1);
+  });
+}
 
 export function navigate(url, { replace = false } = {}) {
-  const from = location.pathname;
-  // from an open sheet or menu the new page takes that step's place, so Back leads to the page before
-  history[replace || history.state?.over ? 'replaceState' : 'pushState'](null, '', toHost(url));
+  const to = new URL(toHost(url), location.href).pathname;
   leaveOverlays();
   const show = () => {
+    // from an open sheet or menu the new page takes that step's place, so Back leads to the page before
+    history[replace || history.state?.over ? 'replaceState' : 'pushState'](null, '', toHost(url));
+    leaveOverlays();
     notify();
     window.scrollTo(0, 0);
   };
-  // one screen passes into the next, as in an app, where the browser can do it and motion is welcome
-  if (driven || location.pathname === from || !document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return show();
-  const passing = document.startViewTransition(() => {
-    show();
-    return new Promise((r) => setTimeout(r, 60)); // the new screen lays itself out before it is pictured
-  });
-  passing.ready.catch(() => {}); // a hidden tab skips the picture; the screen has changed all the same
+  // every page is a place in the one orchard, and a link is a flight to it (flight.js)
+  if (to === location.pathname || !canFly()) return show();
+  fly(show);
 }
 
 export function useLocation() {

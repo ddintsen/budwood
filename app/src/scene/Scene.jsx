@@ -11,6 +11,7 @@ import { Still } from './Still.jsx';
 import { loseWorld, worldStore } from '../world.js';
 import { arrive, lifting } from '../arrival.js';
 import { preload3D } from '../scene3d/preload.js';
+import { shotOf } from '../scene3d/shots.js';
 
 /**
  * The markup of the tree and the motion that goes with it. Things move when the chain changes something: a planted
@@ -57,7 +58,7 @@ function useStage(grown, animKey, motion) {
 
 function FlatScene({ grown, silhouette = false, label, tags = [], pick = null, animKey = '', className = '', motion = null, deep = false, frame: shape = null }) {
   const stage = useStage(grown, animKey, motion);
-  const [view, setView] = useState({ W: 1440, H: 900, fit: null, tags: [] });
+  const [view, setView] = useState({ W: 1440, H: 900, phone: false, fit: null, tags: [] });
   const tagRefs = useRef([]);
   const tagKey = tags.map((t) => `${t.union}|${t.name}|${t.origin}`).join(';');
 
@@ -72,7 +73,7 @@ function FlatScene({ grown, silhouette = false, label, tags = [], pick = null, a
         const fit = fitTree(shape || grown, env);
         const sizes = tags.map((_, i) => ({ w: tagRefs.current[i]?.offsetWidth || 200, h: tagRefs.current[i]?.offsetHeight || 60 }));
         const placed = placeTags(grown, tags.map((t) => ({ ...t })), fit, env, sizes);
-        setView({ W: env.W, H: env.H, fit, tags: placed });
+        setView({ W: env.W, H: env.H, phone: env.phone, fit, tags: placed });
         // on a phone the words come down toward a short tree: set it, and measure again with the words in place
         if (fit.sink !== undefined && Math.abs(fit.sink - env.sink) > 1) {
           document.documentElement.style.setProperty('--sink', `${fit.sink}px`);
@@ -125,7 +126,7 @@ function FlatScene({ grown, silhouette = false, label, tags = [], pick = null, a
     <>
       <div class={`scene${silhouette ? ' silhouette' : ''}${className ? ` ${className}` : ''}`}>
         <svg id="tree" role="img" aria-label={label} viewBox={`0 0 ${view.W} ${view.H}`} preserveAspectRatio="xMinYMin meet">
-          <Distance W={view.W} groundLine={fit?.groundLine ?? view.H - (view.W < 700 ? 144 : 56)} phone={view.W < 700} />
+          <Distance W={view.W} groundLine={fit?.groundLine ?? view.H - (view.phone ? 144 : 56)} phone={view.phone} />
           {grown && fit && (
             <g transform={`translate(${fit.x.toFixed(1)} ${fit.groundLine}) scale(${fit.scale.toFixed(5)})`}>
               <g key={animKey} class={stage.plan?.mode === 'plant' || stage.plan?.mode === 'graft' ? 'intro' : 'arrive'} dangerouslySetInnerHTML={{ __html: stage.html }} />
@@ -201,6 +202,8 @@ let warm = false; // it has drawn at least once, so a new screen need not stand 
  */
 export function Scene(props) {
   const { gl } = useStore(worldStore);
+  const home = props.shot === 'home';
+  const staged = !!shotOf(props.shot).stage;
   const [mod, setMod] = useState(() => loaded);
   const [ready, setReady] = useState(() => warm);
   const [flatGone, setFlatGone] = useState(() => warm);
@@ -213,7 +216,7 @@ export function Scene(props) {
     }
     let live = true;
     // the composed first screen builds once its still is being shown
-    Promise.all([preload3D(), props.stage && !props.bare ? lifting : null]).then(
+    Promise.all([preload3D(), home ? lifting : null]).then(
       ([component]) =>
         requestAnimationFrame(() =>
           requestAnimationFrame(() => {
@@ -237,9 +240,10 @@ export function Scene(props) {
   // the composed first screen waits on its own sky: a flat tree standing elsewhere would jump when the scene arrives
   return (
     <>
-      {!props.stage && !(gl && flatGone) && <FlatScene {...props} pick={gl ? null : props.pick} deep />}
-      {/* the composed first screen shows a still of its own scene while that scene is built, or for good */}
-      {props.stage && !props.bare && !(gl && flatGone) && <Still tags={Three ? null : props.tags} onShown={arrive} />}
+      {/* a page whose words decide where the tree stands draws it flat until the orchard is there, or for good */}
+      {!staged && !(gl && flatGone) && <FlatScene {...props} pick={gl ? null : props.pick} deep />}
+      {/* the first screen shows a still of its own scene while that scene is built, or for good */}
+      {home && !(gl && flatGone) && <Still tags={Three ? null : props.tags} onShown={arrive} />}
       {Three && (
         <Three
           {...props}

@@ -1,10 +1,11 @@
-// Questions, copied from Daniel Spatzek's FAQ: one flat blue wall with a quiet pattern, the word very large at the top
-// left, then ruled rows (a number, the question, and who asked it at the far end), and one framed picture hung so that
-// the first rules cross it. A row opens to its answer.
+// Questions: the word on the first screen, then ruled rows on the centre axis of the orchard under an overcast sky:
+// the question, who asked it at the far end, and the answer when the row is opened.
 import { Link } from '../router.jsx';
 import { CONFIG, PREVIEW } from '../config.js';
+import { Scene } from '../scene/Scene.jsx';
+import { SAMPLE_GROWN, SAMPLE_LABEL } from '../trees.js';
 import { useTitle } from './common.jsx';
-import portrait from '../assets/plates/founder-4-tile.webp';
+import { Icon } from '../ui.jsx';
 
 const faucet = (
   <a href={CONFIG.faucet} target="_blank" rel="noreferrer">
@@ -32,30 +33,32 @@ const QUESTIONS = [
 export function Questions() {
   useTitle('Questions');
   return (
-    <main id="main" class="qa" tabIndex={-1}>
-      <h1>FAQ</h1>
-      <figure class="qa-frame">
-        <img src={portrait} alt="One of the founder trees, in a dark wooden frame." width="720" height="900" />
-      </figure>
-      <ol class="qa-rows">
-        {QUESTIONS.map(([id, q, a, who], i) => (
-          <li key={id}>
-            <details>
-              <summary>
-                <span class="qa-n" aria-hidden="true">
-                  {String(i + 1).padStart(2, '0')}.
-                </span>
-                <h2 id={`q-${id}`}>{q}</h2>
-                <span class="qa-who">(asked by {who})</span>
-              </summary>
-              <p>{a}</p>
-            </details>
-          </li>
-        ))}
-      </ol>
-      <p class="qa-end">
-        <Link href="/plant">Raise a seedling</Link>
-      </p>
-    </main>
+    <>
+      <Scene grown={SAMPLE_GROWN} shot="questions" label={SAMPLE_LABEL} />
+      <main id="main" class="page chapter" tabIndex={-1}>
+        <header class="open short">
+          <h1 class="rise">Questions</h1>
+        </header>
+        <ul class="asks">
+          {QUESTIONS.map(([id, q, a, who]) => (
+            <li key={id}>
+              <details>
+                <summary>
+                  <h2 id={`q-${id}`}>{q}</h2>
+                  <span class="asks-who">(asked by {who})</span>
+                  <Icon name="plus" />
+                </summary>
+                <p>{a}</p>
+              </details>
+            </li>
+          ))}
+        </ul>
+        <div class="actions end">
+          <Link class="button primary" href="/plant">
+            Raise a seedling
+          </Link>
+        </div>
+      </main>
+    </>
   );
 }

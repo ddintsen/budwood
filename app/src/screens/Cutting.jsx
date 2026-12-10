@@ -1,5 +1,5 @@
-// One cutting that has been left: the page its link opens, copied from 14islands' Cartier case: short columns of facts high
-// on a white page, the name enormous under them, and the picture (the tree it will become) coming up from the fold.
+// One cutting that has been left: the page its link opens. Its facts stand on the left, and the tree it will become
+// lives in the orchard to the right.
 import { chain } from '../boot.js';
 import { Link } from '../router.jsx';
 import { useAsync, useStore } from '../store.js';
@@ -9,7 +9,7 @@ import { Scene } from '../scene/Scene.jsx';
 import { wishName } from '../wishes.js';
 import { walletStore, submit, connect } from '../wallet/wallet.js';
 import { growTree, blossomName, shortAddress, number } from '../trees.js';
-import { Empty, ReadFailed, Reading, useInk, useTitle } from './common.jsx';
+import { Empty, ReadFailed, Reading, useTitle } from './common.jsx';
 import { CopyLink, asTree, forWhom, ordinal } from './cuttings.jsx';
 
 export function CuttingPage({ id }) {
@@ -25,7 +25,6 @@ export function CuttingPage({ id }) {
   const grower = useAsync(() => (ready ? chain.grower(wallet.address) : Promise.resolve(null)), [ready, wallet.address, read.data?.offer.state]);
 
   useTitle(read.status === 'ok' ? `A cutting of ${read.data.offer.name}` : 'A cutting');
-  useInk();
   if (read.status === 'loading') return <Reading what="Reading the cutting" />;
   if (read.status === 'error') {
     const missing = /no cutting|no offer/i.test(read.error?.message ?? '');
@@ -83,61 +82,65 @@ export function CuttingPage({ id }) {
     <>
       <Scene
         grown={grown}
+        shot="cutting"
         label={`A cutting of ${o.name}: a ${blossomName(o.blossom)}-blossom tree in its ${ordinal(o.gen)} generation, as it will be when it is accepted.`}
         animKey={`c${o.id}`}
       />
-      <main id="main" class="ct" tabIndex={-1}>
-        <div class="ct-first">
-          <h1>A cutting of {o.name}</h1>
-          <div class="ct-meta">
-            <div>
-              <p class="ct-label">The cutting</p>
-              <p>{lead}</p>
-              {reason && <p>{reason}</p>}
-            </div>
-            <div>
+      <main id="main" class="page bench" tabIndex={-1}>
+        <div class="first">
+          <div class="words" data-keep>
+            <h1 class="long">A cutting of {o.name}</h1>
+            <dl class="facts">
+              <div>
+                <dt>The cutting</dt>
+                <dd>
+                  <p>{lead}</p>
+                  {reason && <p>{reason}</p>}
+                </dd>
+              </div>
               {(open || o.state === 'accepted') && (
-                <>
-                  <p class="ct-label">Its wish</p>
-                  <p>“{wishName(o.wish)}”</p>
-                </>
+                <div>
+                  <dt>Its wish</dt>
+                  <dd>“{wishName(o.wish)}”</dd>
+                </div>
               )}
-              <p class="ct-label">Its wood</p>
-              <p>
-                Branch {o.branch} of tree {o.tree}, {blossomName(o.blossom)} blossom, {ordinal(o.gen)} generation
-              </p>
-            </div>
-          </div>
-          <div class="ct-acts">
-            {open && own ? (
-              <>
-                <CopyLink id={o.id} secondary={false} />
-                <button class="button secondary" type="button" onClick={withdraw}>
-                  Withdraw the cutting
-                </button>
-              </>
-            ) : open && !forOther ? (
-              ready ? (
-                <button class="button primary" type="button" onClick={accept} disabled={waiting || !g}>
-                  Accept the cutting
-                </button>
-              ) : (
-                <button class="button primary" type="button" onClick={connect}>
-                  {PREVIEW ? 'Connect to accept' : 'Connect Adena to accept'}
-                </button>
-              )
-            ) : null}
-            {o.state === 'accepted' && (
-              <Link class="button primary" href={`/tree/${o.taken}`}>
-                Open the tree it became
+              <div>
+                <dt>Its wood</dt>
+                <dd>
+                  Branch {o.branch} of tree {o.tree}, {blossomName(o.blossom)} blossom, {ordinal(o.gen)} generation
+                </dd>
+              </div>
+            </dl>
+            <div class="actions">
+              {open && own ? (
+                <>
+                  <CopyLink id={o.id} secondary={false} />
+                  <button class="button secondary" type="button" onClick={withdraw}>
+                    Withdraw the cutting
+                  </button>
+                </>
+              ) : open && !forOther ? (
+                ready ? (
+                  <button class="button primary" type="button" onClick={accept} disabled={waiting || !g}>
+                    Accept the cutting
+                  </button>
+                ) : (
+                  <button class="button primary" type="button" onClick={connect}>
+                    {PREVIEW ? 'Connect to accept' : 'Connect Adena to accept'}
+                  </button>
+                )
+              ) : null}
+              {o.state === 'accepted' && (
+                <Link class="button primary" href={`/tree/${o.taken}`}>
+                  Open the tree it became
+                </Link>
+              )}
+              <Link class="button secondary" href={`/tree/${o.tree}`}>
+                The tree it was cut from
               </Link>
-            )}
-            <Link class="button secondary" href={`/tree/${o.tree}`}>
-              The tree it was cut from
-            </Link>
+            </div>
           </div>
         </div>
-        <div class="ct-room" aria-hidden="true" />
       </main>
     </>
   );

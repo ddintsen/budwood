@@ -17,9 +17,11 @@ for (const [name, scale] of [['wide', 1.25], ['tall', 1.25], ['phone', 2]]) {
   await page.goto('http://127.0.0.1:4617/');
   await page.waitForFunction(() => document.querySelector('.scene3d:not(.ghost)'), null, { timeout: 90000 });
   await page.waitForTimeout(4000);
-  await page.addStyleTag({ content: `:root { --hero: ${height}px !important } body * { visibility: hidden !important } .scene3d canvas { visibility: visible !important } .scene3d::after { display: none !important }` });
+  // the orchard is one canvas behind every page (#world); the keeper has to have come up by his lantern
+  await page.waitForFunction(() => globalThis.__scene?.cast?.().scene === 'keeper', null, { timeout: 30000 });
+  await page.addStyleTag({ content: `:root { --hero: ${height}px !important } body * { visibility: hidden !important } #world, #world canvas { visibility: visible !important; opacity: 1 !important }` });
   await page.waitForTimeout(1500);
-  await page.locator('.scene3d canvas').screenshot({ path: `${out}/poster-${name}.png` });
+  await page.locator('#world canvas').screenshot({ path: `${out}/poster-${name}.png` });
   console.log(name, 'done');
   await page.close();
 }

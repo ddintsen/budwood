@@ -1,6 +1,6 @@
-// Graft, copied from Terminal's calculator (Rejouice): the facts as underlined fields on white at the left, and at the
-// right a deep green card that answers them, with the person's own tree in it. The cutting is chosen already (a branch
-// of another tree); here they choose where it goes.
+// Graft: the facts and the two choices down the left of the screen, and the person's own tree living in the orchard to
+// the right, a ring on each branch that takes the cutting now. The cutting is chosen already (a branch of another
+// tree); here they choose where it goes.
 import { useEffect, useState } from 'preact/hooks';
 import { chain } from '../boot.js';
 import { Link } from '../router.jsx';
@@ -11,12 +11,11 @@ import { stockIds } from '../chain/sim.js';
 import { HABITS, MAX_AGE, MAX_GRAFTS } from '../rules.js';
 import { walletStore, submit, connect } from '../wallet/wallet.js';
 import { growTree, blossomName, cap, blocksToNext, wait, isMine } from '../trees.js';
-import { Empty, ReadFailed, Reading, useInk, useTitle } from './common.jsx';
+import { Empty, ReadFailed, Reading, useTitle } from './common.jsx';
 import { treesOf } from './data.js';
 
 export function GraftPage({ query }) {
   useTitle('Graft a cutting');
-  useInk();
   const height = useBlock();
   const wallet = useStore(walletStore);
   const donorId = Number(query.get('donor')) || 0;
@@ -57,8 +56,8 @@ export function GraftPage({ query }) {
 
   if (!ready || !target) {
     const why = !ready
-      ? { word: 'CONNECT', title: 'Connect to choose your tree', line: `${cutting} is waiting for your tree.`, action: <button class="button primary" type="button" onClick={connect}>Connect to continue</button> }
-      : { word: 'NO TREE', title: 'You have no tree yet', line: `${cutting} needs a tree of yours. A new one takes a graft after about half a minute.`, action: <Link class="button primary" href="/plant">Plant your tree</Link> };
+      ? { title: 'Connect to choose your tree', line: `${cutting} is waiting for your tree.`, action: <button class="button primary" type="button" onClick={connect}>Connect to continue</button> }
+      : { title: 'You have no tree yet', line: `${cutting} needs a tree of yours. A new one takes a graft after about half a minute.`, action: <Link class="button primary" href="/plant">Plant your tree</Link> };
     return (
       <Empty title={why.title} line={why.line}>
         {why.action}
@@ -93,80 +92,76 @@ export function GraftPage({ query }) {
   const after = target.grafts.length + (stock ? 1 : 0);
 
   return (
-    <main id="main" class="gf" tabIndex={-1}>
-      <div class="gf-fields">
-        <p class="gf-kicker">Graft</p>
-        <h1>Graft a cutting</h1>
-        <p class="gf-what">
-          A {blossomName(donor.blossom)} cutting from {donor.name}.
-        </p>
-        <div class="gf-field gf-wide">
-          <label for="onto">Your tree</label>
-          <select id="onto" value={ontoId} onChange={(e) => setOntoId(Number(e.currentTarget.value))}>
-            {mine.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div class="gf-field">
-          <span>Cutting from</span>
-          <b>{donor.name}</b>
-        </div>
-        <div class="gf-field">
-          <span>Branch of that tree</span>
-          <b>{branch}</b>
-        </div>
-        <div class="gf-field">
-          <span>Its blossom</span>
-          <b>{cap(blossomName(donor.blossom))}</b>
-        </div>
-        <div class="gf-field">
-          <span>Your tree's shape</span>
-          <b>{cap(HABITS[target.habit].name)}</b>
-        </div>
-        <div class="gf-field gf-wide">
-          <label for="stock">Branch it goes on</label>
-          <select id="stock" value={stock ?? ''} disabled={young || full} onChange={(e) => setStock(e.currentTarget.value ? Number(e.currentTarget.value) : null)}>
-            <option value="">Choose one here or on the tree</option>
-            {[...ids].map((i) => (
-              <option key={i} value={i}>
-                Branch {i}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div class="gf-grown">
-          <span>How far {target.name} has grown</span>
-          <i style={{ '--done': `${(age / MAX_AGE) * 100}%` }} />
-          <small>
-            Generation {age} of {MAX_AGE}
-          </small>
-        </div>
-      </div>
-      <div class="gf-card">
-        <p class="gf-say">
-          With this graft <span>your tree carries</span>
-        </p>
-        <p class="gf-big">
-          {after} {after === 1 ? 'cutting' : 'cuttings'}
-        </p>
-        <div class="gf-tree tree-room">
-          <Scene grown={grown} label={`${target.name}, your tree, with a ring on each branch that takes the cutting`} pick={pick} animKey={`g${target.id}`} />
-        </div>
-        <div class="gf-sign">
-          <p role="status">{note}</p>
-          <div>
-            <button class="gf-go" type="button" onClick={graft} disabled={!stock}>
-              Graft
-            </button>
-            <Link class="gf-other" href={`/tree/${donor.id}?for=${target.id}`}>
-              Another branch
-            </Link>
+    <>
+      <Scene grown={grown} shot="graft" name={target.name} label={`${target.name}, your tree, with a ring on each branch that takes the cutting`} pick={pick} animKey={`g${target.id}`} />
+      <main id="main" class="page bench" tabIndex={-1}>
+        <div class="first top">
+          <div class="words" data-keep>
+            <p class="over">Graft</p>
+            <h1 class="long">Graft a cutting</h1>
+            <p class="lead">
+              A {blossomName(donor.blossom)} cutting from {donor.name}.
+            </p>
+            <div class="field">
+              <label for="onto">Your tree</label>
+              <select id="onto" value={ontoId} onChange={(e) => setOntoId(Number(e.currentTarget.value))}>
+                {mine.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <dl class="facts">
+              <div>
+                <dt>Cutting from</dt>
+                <dd>{donor.name}</dd>
+              </div>
+              <div>
+                <dt>Branch of that tree</dt>
+                <dd>{branch}</dd>
+              </div>
+              <div>
+                <dt>Its blossom</dt>
+                <dd>{cap(blossomName(donor.blossom))}</dd>
+              </div>
+              <div>
+                <dt>Your tree's shape</dt>
+                <dd>{cap(HABITS[target.habit].name)}</dd>
+              </div>
+              <div>
+                <dt>How far {target.name} has grown</dt>
+                <dd>
+                  Generation {age} of {MAX_AGE}
+                </dd>
+              </div>
+            </dl>
+            <div class="field">
+              <label for="stock">Branch it goes on</label>
+              <select id="stock" value={stock ?? ''} disabled={young || full} onChange={(e) => setStock(e.currentTarget.value ? Number(e.currentTarget.value) : null)}>
+                <option value="">Choose one here or on the tree</option>
+                {[...ids].map((i) => (
+                  <option key={i} value={i}>
+                    Branch {i}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <p class="say-now">
+              With this graft your tree carries {after} {after === 1 ? 'cutting' : 'cuttings'}.
+            </p>
+            <p role="status">{note}</p>
+            <div class="actions">
+              <button class="button primary" type="button" onClick={graft} disabled={!stock}>
+                Graft
+              </button>
+              <Link class="button secondary" href={`/tree/${donor.id}?for=${target.id}`}>
+                Another branch
+              </Link>
+            </div>
           </div>
         </div>
-      </div>
-    </main>
+      </main>
+    </>
   );
 }

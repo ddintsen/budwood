@@ -13,19 +13,6 @@ import { chain } from './boot.js';
 import { clockReady, useBlock } from './clock.js';
 import { worldStore } from './world.js';
 import { preload3D } from './scene3d/preload.js';
-import founder1 from './assets/plates/founder-1-tile.webp';
-import founder2 from './assets/plates/founder-2-tile.webp';
-import founder3 from './assets/plates/founder-3-tile.webp';
-import founder4 from './assets/plates/founder-4-tile.webp';
-import founder5 from './assets/plates/founder-5-tile.webp';
-import founder6 from './assets/plates/founder-6-tile.webp';
-import founder7 from './assets/plates/founder-7-tile.webp';
-import founder8 from './assets/plates/founder-8-tile.webp';
-import seedling from './assets/plates/gen-3-tile.webp';
-import young from './assets/plates/young-tile.webp';
-import old from './assets/plates/gen-7-tile.webp';
-import grafted from './assets/plates/grafted-tile.webp';
-import painting from './assets/flight/wish-tree.webp';
 
 // the night orchard as a still, rendered from the same 3D scene (scripts/pictures.mjs night): what a browser without 3D
 // shows, and what stands in while the scene is built
@@ -42,6 +29,7 @@ export function Icon({ name }) {
     turn: 'M3.5 2.5v7h9M9 6l3.5 3.5L9 13',
     right: 'M2.5 8h11M9 3.5L13.5 8 9 12.5',
     down: 'M4 4l8 8M12 5.2V12H5.2',
+    plus: 'M8 3v10M3 8h10',
   };
   return (
     <svg class="icon" viewBox="0 0 16 16" width="1em" height="1em" aria-hidden="true" focusable="false">
@@ -74,36 +62,27 @@ const pageLinks = (path, { onClick, keep, of = PAGES } = {}) =>
     </Link>
   ));
 
-/* Brandon Yasin's menu: the pages as magazine covers side by side.
-   [address, name, how the pictures lie on the cover, the pictures, the small label over them] */
-const COVERS = [
-  ['/orchard', 'Orchard', 'pair', [founder1, founder3], 'Eight founders'],
-  ['/plant', 'Plant', 'trio', [seedling, young, old], 'One seedling each'],
-  ['/garden', 'My garden', 'solo', [grafted], 'Your trees'],
-  ['/journeys', 'Journeys', 'solo', [founder5], 'Where the wood went'],
-  ['/how', 'How it works', 'trio', [young, grafted, old], 'Cut, bind, grow'],
-  ['/about', 'About', 'solo', [painting], 'Why it exists'],
-  ['/proof', 'Proof', 'pair', [founder7, founder4], 'On the chain'],
-  ['/questions', 'Questions', 'trio', [founder6, founder8, founder2], 'Asked before'],
+/* The menu: a glass sheet over the live orchard, the pages named large in reading order, each with what it holds. */
+const MENU = [
+  ['/orchard', 'Orchard', 'Eight founders'],
+  ['/plant', 'Plant', 'One seedling each'],
+  ['/garden', 'My garden', 'Your trees'],
+  ['/journeys', 'Journeys', 'Where the wood went'],
+  ['/how', 'How it works', 'Cut, bind, grow'],
+  ['/about', 'About', 'Why it exists'],
+  ['/proof', 'Proof', 'On the chain'],
+  ['/questions', 'Questions', 'Asked before'],
 ];
 
 function Menu({ open, path, onClose }) {
   const ref = useRef(null);
   useEffect(() => {
     const d = ref.current;
-    if (open && !d.open) {
-      d.showModal();
-      const row = d.querySelector('.mn-row');
-      const here = row.querySelector('[aria-current]');
-      row.scrollLeft = here ? here.offsetLeft - (row.clientWidth - here.offsetWidth) / 2 : 0;
-    } else if (!open && d.open) d.close();
+    if (open && !d.open) d.showModal();
+    else if (!open && d.open) d.close();
   }, [open]);
   const close = () => ref.current?.close();
   useBack(open, close);
-  // the wheel turns the covers sideways
-  const turn = (e) => {
-    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) e.currentTarget.scrollLeft += e.deltaY;
-  };
   return (
     <dialog ref={ref} class="mn" aria-label="Menu" onClose={onClose}>
       <div class="mn-head">
@@ -114,25 +93,12 @@ function Menu({ open, path, onClose }) {
           Close
         </button>
       </div>
-      <nav class="mn-row" aria-label="Menu pages" onWheel={turn}>
-        {COVERS.map(([href, name, lie, pictures, note], i) => (
-          <Link key={href} class={`mn-card mn-${lie}`} href={href} aria-label={name} aria-current={currentOf(path, href)} onClick={close} style={{ '--i': i }}>
-            <span class="mn-brand" aria-hidden="true">
-              Bud
-              <br />
-              wood
-            </span>
-            <span class="mn-mark" aria-hidden="true">
-              <Wordmark />
-            </span>
+      <nav class="mn-list" aria-label="Menu pages">
+        {MENU.map(([href, name, note], i) => (
+          <Link key={href} href={href} aria-label={name} aria-current={currentOf(path, href)} onClick={close} style={{ '--i': i }}>
             <span class="mn-name">{name}</span>
             <span class="mn-note" aria-hidden="true">
               {note}
-            </span>
-            <span class="mn-pics" aria-hidden="true">
-              {pictures.map((src, n) => (
-                <img key={n} src={src} alt="" loading="lazy" decoding="async" />
-              ))}
             </span>
           </Link>
         ))}
@@ -156,7 +122,6 @@ export function Header({ path }) {
   }, [path]);
   return (
     <>
-      <div class="bw-veil" aria-hidden="true" />
       <header class="bw-head">
         <Link class="home-link" href="/" aria-label="Budwood" data-keep="box">
           <Wordmark />
@@ -272,15 +237,15 @@ function Readout() {
 
 /**
  * The night orchard of the page's end, drawn live by a second engine of its own once the footer is near, and held while
- * it is out of sight. Without 3D, or until it is ready, its still stands there.
+ * it is out of sight. Without 3D, or until it is ready, its still stands there. It does not ride up with the footer: it
+ * stands over the whole window and comes up through the place as night falls there (Footer, `--night`).
  */
-function Night({ gl }) {
-  const root = useRef(null);
+function Night({ gl, foot }) {
   const box = useRef(null);
   const [live, setLive] = useState(false);
   useEffect(() => {
-    if (!gl || !root.current || typeof IntersectionObserver !== 'function') return undefined;
-    const el = root.current;
+    const el = foot.current;
+    if (!gl || !el || typeof IntersectionObserver !== 'function') return undefined;
     let alive = true;
     let handle = null;
     let engine = null;
@@ -334,10 +299,10 @@ function Night({ gl }) {
   const wide = night('wide');
   const tall = night('tall');
   return (
-    <div class={`night${live ? ' live' : ''}`} ref={root}>
+    <div class={`night${live ? ' live' : ''}`}>
       {wide && (
         <picture class="night-still">
-          {tall && <source media="(max-width: 699px)" srcSet={tall} />}
+          {tall && <source media="(max-width: 699px) and (orientation: portrait)" srcSet={tall} />}
           <img src={wide} width="1600" height="900" loading="lazy" decoding="async" alt="" />
         </picture>
       )}
@@ -363,13 +328,37 @@ export function Footer({ path }) {
   const ref = useRef(null);
   const seen = useSeen(ref);
   const { gl } = useStore(worldStore);
+  // The end of a page is not a panel that slides over it: night falls where the page stands. `--night` says how far the
+  // footer has come into the window (0 at its foot, 1 at its head): the world's own light goes down through dusk in the
+  // first part of that way (engine.js, nightfall), and the lit orchard of the night comes up through it in the second.
   useEffect(() => {
-    const run = () => document.documentElement.toggleAttribute('data-foot', !!ref.current && ref.current.getBoundingClientRect().top < 90);
+    const root = document.documentElement;
+    let was = -1;
+    const run = () => {
+      const top = ref.current ? ref.current.getBoundingClientRect().top : Infinity;
+      const high = Math.max(window.innerHeight, 1);
+      const n = Math.min(Math.max((high - top) / high, 0), 1);
+      root.toggleAttribute('data-foot', top < 90);
+      if (n === was) return;
+      was = n;
+      root.style.setProperty('--night', n.toFixed(3));
+      root.toggleAttribute('data-night', n > 0);
+      root.toggleAttribute('data-dark', n > 0.3);
+      globalThis.__scene?.nightfall?.(n / 0.5);
+    };
     run();
     window.addEventListener('scroll', run, { passive: true });
     window.addEventListener('resize', run);
+    // a page that grows after it has opened (its trees arrive) moves the footer without a scroll: measure again
+    const grown = typeof ResizeObserver === 'function' ? new ResizeObserver(run) : null;
+    grown?.observe(document.body);
     return () => {
-      document.documentElement.removeAttribute('data-foot');
+      grown?.disconnect();
+      root.removeAttribute('data-foot');
+      root.removeAttribute('data-night');
+      root.removeAttribute('data-dark');
+      root.style.removeProperty('--night');
+      globalThis.__scene?.nightfall?.(0);
       window.removeEventListener('scroll', run);
       window.removeEventListener('resize', run);
     };
@@ -377,14 +366,14 @@ export function Footer({ path }) {
   const [, href, name] = CHAPTERS.find(([at]) => at.test(path));
   return (
     <footer class="fg" ref={ref}>
-      <Night gl={gl} />
+      <Night gl={gl} foot={ref} />
       <div class="fg-name" aria-hidden="true">
         Budwood
       </div>
       <nav class="fg-next" aria-label="Next chapter">
         <p class="fg-label">Next chapter</p>
         <p class="fg-title">{name}</p>
-        <Link class="fg-cta" href={href}>
+        <Link class="button primary fg-cta" href={href}>
           Continue <Icon name="right" />
         </Link>
         {seen && <Readout />}
@@ -569,9 +558,6 @@ export function WalletSheet() {
       <section class="sheet" role="dialog" aria-modal="false" aria-labelledby="sheet-title" data-state={view.id} data-fail={view.fail ? 'true' : 'false'} data-feast={view.feast ? 'true' : undefined}>
         {view.feast && <Feast words={view.feast} />}
         <div class="sheet-who">
-          <i aria-hidden="true">
-            <img src={seedling} alt="" />
-          </i>
           <p>
             <b>{PREVIEW ? 'Preview wallet' : 'Adena'}</b>
             <span>{PREVIEW ? 'A stand-in, nothing is sent' : 'Onyx testnet'}</span>

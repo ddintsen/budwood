@@ -16,7 +16,10 @@ export const STILL = {
   phone: { W: 690, H: 1312, px: 348, py: 800 },
 };
 
-export const stillKind = ({ W, H }) => (W < 700 ? 'phone' : H > W ? 'tall' : 'wide');
+/** A narrow window standing upright: the phone's design (a narrow one on its side takes the wide one). */
+const upright = ({ W, H }) => W < 700 && H >= W;
+
+export const stillKind = (env) => (upright(env) ? 'phone' : env.H > env.W ? 'tall' : 'wide');
 
 /**
  * The composed first screen: the design frame (wide, or tall for a phone and anything upright) scaled to fit and held
@@ -24,7 +27,7 @@ export const stillKind = ({ W, H }) => (W < 700 ? 'phone' : H > W ? 'tall' : 'wi
  */
 export function stageFor(env) {
   const { W, H } = env;
-  const narrow = W < 700 || H > W;
+  const narrow = upright(env) || H > W;
   const d = narrow ? STAGE.phone : STAGE.wide;
   // the still's render asks for the design at its own size, in the middle of a larger frame
   const still = window.__stillRender ? STILL[stillKind(env)] : null;
