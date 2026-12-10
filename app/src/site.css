@@ -223,7 +223,7 @@ html[data-foot] .rail { opacity: 0; pointer-events: none; }
 .reel > * { grid-area: 1 / 1; }
 .reel video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .reel > .button.primary { z-index: 1; }
-.reel-note { max-width: 58ch; color: var(--quiet); font: 400 14px/1.45 var(--sans); text-wrap: balance; }
+.reel-note, .band-note { max-width: 58ch; color: var(--quiet); font: 400 14px/1.45 var(--sans); text-wrap: balance; }
 .part, .band { display: grid; justify-items: center; gap: var(--s6); width: 100%; max-width: 920px; padding: 9vh 0; }
 .part > h2 { font: 400 var(--title) / 1 var(--serif); letter-spacing: -0.012em; text-align: center; }
 .band > h2 { font: 400 var(--say) / 1.15 var(--serif); text-align: center; }

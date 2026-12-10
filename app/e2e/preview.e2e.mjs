@@ -190,6 +190,8 @@ test('a gift between two growers: leave with a wish, accept by link, the table r
   await approve(/Accept branch \d+ of Giver, with the wish “courage”/);
   await sheet(page).getByRole('link', { name: 'Open your tree' }).click();
   await page.waitForURL(/\/tree\/10$/);
+  // the page first says it is reading the tree: wait for the tree itself (on a busy machine the next line could come too early)
+  await page.waitForFunction(() => /Your tree/.test(document.querySelector('main')?.innerText ?? ''));
   assert.match(await page.locator('main').innerText(), /Your tree[\s\S]*A gift from preview-wallet[\s\S]*“courage”/);
   await page.goto(`${base}/cutting/1?blockms=100`);
   await page.getByText(/ccepted at block/).waitFor();

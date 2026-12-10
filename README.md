@@ -99,6 +99,15 @@ Realm tests need a Gno 1.8 toolchain: run `gno test -v .` in `realm/p/growth` an
 
 To point the app at a realm, build with `VITE_REALM_PATH=gno.land/r/<namespace>/orchard`. The sources use placeholder paths; `node tools/pack-realm.mjs --ns <namespace>` rewrites them for the upload.
 
+## Roadmap
+
+The direction: Budwood grows from one orchard into a way to see the chain itself, an explorer in the form of a game. Plans, in the order we mean to build them. None of this is on chain yet.
+
+- **Seasons.** The orchard already keeps its time in blocks. Next the block clock turns the seasons: blossom, fruit, leaf fall, rest. The same tree looks different each time you come back.
+- **New varieties.** A tree that carries two blossoms can set seed: a new variety the contract works out from both lines and names after both growers. Still no token and no price.
+- **The orchard reads the chain.** The same world becomes a living picture of Gno.land: a block is a day, a busy hour is wind in the crowns, a new contract is a seedling at the orchard’s edge, and the packages it builds on are limbs grafted onto its tree. You walk through what the chain is doing instead of reading a table.
+- **Groves for others.** A project, a community or an event plants a grove of its own: its members’ trees and the cuttings they passed to each other, drawn by the contract.
+
 ## Credits
 
 Typefaces: Instrument Serif and Hanken Grotesk (SIL Open Font License, via Fontsource). 3D: three.js. Interface: Preact. Build: Vite. The painted surfaces of the 3D world (cloud bands, hills, bark, a petal, the meadow floor) and the night picture were made for this project with image generation tools; the trees, the gnomes and the light are built by the code.
