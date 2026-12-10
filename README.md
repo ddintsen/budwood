@@ -101,14 +101,14 @@ To point the app at a realm, build with `VITE_REALM_PATH=gno.land/r/<namespace>/
 
 ## Roadmap
 
-The direction: Budwood grows from one orchard into a way to see the chain itself, an explorer in the form of a game. Plans, in the order we mean to build them. None of this is on chain yet.
+The direction: Budwood grows from one orchard into a way to see the chain itself, an explorer in the form of a game. Plans for 2027, in the order we mean to build them. None of this is on chain yet. Quarter by quarter, with the evidence each step will leave: [ROADMAP.md](ROADMAP.md).
 
-- **Seasons.** The orchard already keeps its time in blocks. Next the block clock turns the seasons: blossom, fruit, leaf fall, rest. The same tree looks different each time you come back.
-- **New varieties.** A tree that carries two blossoms can set seed: a new variety the contract works out from both lines and names after both growers. Still no token and no price.
-- **The orchard reads the chain.** The same world becomes a living picture of Gno.land: a block is a day, a busy hour is wind in the crowns, a new contract is a seedling at the orchard’s edge, and the packages it builds on are limbs grafted onto its tree. You walk through what the chain is doing instead of reading a table.
-- **Groves for others.** A project, a community or an event plants a grove of its own: its members’ trees and the cuttings they passed to each other, drawn by the contract.
+- **First quarter: strangers at the table.** Cuttings left by people outside the team and accepted by others, checks on phones and in other browsers, and the decision on a mainnet orchard.
+- **Second quarter: seasons.** The orchard already keeps its time in blocks. Next the block clock turns the seasons: blossom, fruit, leaf fall, rest. The same tree looks different each time you come back. One other realm shows a grower’s tree through `Mark`.
+- **Third quarter: new varieties.** A tree that carries two blossoms can set seed: a new variety the contract works out from both lines and names after both growers. Still no token and no price.
+- **Fourth quarter: the orchard reads the chain.** The same world becomes a living picture of Gno.land: a block is a day, a busy hour is wind in the crowns, a new contract is a seedling at the orchard’s edge, and the packages it builds on are limbs grafted onto its tree. You walk through what the chain is doing instead of reading a table. And groves for others: a project, a community or an event plants a grove of its own.
 
-The same plans by quarter, with the evidence each step will leave: [ROADMAP.md](ROADMAP.md). Updates are posted as [milestones on DoraHacks](https://dorahacks.io/buidl/53997/milestones).
+Updates are posted as [milestones on DoraHacks](https://dorahacks.io/buidl/53997/milestones). The source as submitted: [release `gnome-tavern-2026`](https://github.com/ddintsen/budwood/releases/tag/gnome-tavern-2026).
 
 ## Credits
 
