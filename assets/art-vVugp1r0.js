@@ -1,0 +1,1 @@
+export{t as artFor}from"./art-DvuYBFSL.js";

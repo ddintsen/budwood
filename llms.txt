@@ -8,22 +8,22 @@ Gnome Tavern hackathon entry, built on Gno.land (Onyx testnet, chain id onyx-1).
 
 ## Links
 
-- [Live app](https://ddintsen.github.io/budwood/)
+- [Live app](https://budwood.click/)
 - [gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard)
 - [gno.land/p/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/growth](https://onyx.testnets.gno.land/p/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/growth$source)
 - [Repository](https://github.com/ddintsen/budwood)
-- [The same page for people](https://ddintsen.github.io/budwood/entry.html)
+- [The same page for people](https://budwood.click/entry.html)
 
 ## Try it in 60 seconds
 
 1. Open [a founder tree on gno.land](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/1). The picture is drawn by the realm, not by this site.
-2. Walk the same orchard in 3D [in the app](https://ddintsen.github.io/budwood/orchard). No wallet needed to look.
+2. Walk the same orchard in 3D [in the app](https://budwood.click/orchard). No wallet needed to look.
 3. With Adena and test GNOT from the [faucet](https://faucet.gno.land), cut a branch and sign: a tree of your own is planted in its third generation.
 
 ## Where the evidence is
 
 - Technical quality: Growth is computed from block height, never stored; the same integer rules run in Gno and JavaScript and match on 58 trees. 81 tests pass (12 for the growth package, 69 for the realm). [Source on gno.land](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard$source), [upload transaction](https://rpc.onyx.testnets.gno.land/tx?hash=0x3149E362476457D608F36A0753F5C3F36A32B49F437666B999710EDE5F3951F3) (block 1,715,567)
-- User appeal: Something you give instead of buy; your garden lists what grew from your wood while you were away. [The app](https://ddintsen.github.io/budwood), [the story](https://ddintsen.github.io/budwood/story)
+- User appeal: Something you give instead of buy; your garden lists what grew from your wood while you were away. [The app](https://budwood.click), [the story](https://budwood.click/story)
 - Creativity: Grafting and gifting are the whole game: living pictures with a lineage. [Pages drawn by the realm](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard)
 - Docs and demo: Every call, limit, gas figure and refusal written down. [README](https://github.com/ddintsen/budwood#readme), [contract](https://github.com/ddintsen/budwood/blob/main/realm/README.md)
 
