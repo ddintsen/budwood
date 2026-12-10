@@ -6,10 +6,10 @@
 
 | At a glance | |
 | --- | --- |
-| Live app | https://ddintsen.github.io/budwood ([how to check it](https://ddintsen.github.io/budwood/entry.html)) |
+| Live app | https://budwood.click ([how to check it](https://budwood.click/entry.html)) |
 | Realm | [`gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard`](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard), [a tree the realm draws](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/1) |
 | Tests | 81 Gno tests pass (12 growth, 69 orchard); `gno test -v .` in each package |
-| On chain, 8 December 2026 | 8 founder trees; no visitor transaction yet |
+| On chain, 10 December 2026 | 8 founder trees; no visitor transaction yet |
 
 Built for the [Gnome Tavern hackathon](https://dorahacks.io/hackathon/gnome-tavern/detail) on DoraHacks.
 
@@ -21,7 +21,7 @@ Built for the [Gnome Tavern hackathon](https://dorahacks.io/hackathon/gnome-tave
 | Realm | `realm/r/orchard`, written in Gno with tests, on the Onyx testnet at [`gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard`](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard) since 8 December 2026. It takes no coins, keeps no balance and has no administrator. |
 | Web app | Reads that realm through the Onyx RPC and signs with [Adena](https://www.adena.app/). Built without `VITE_REALM_PATH` it runs as a **preview**: the orchard is computed in your browser by a JavaScript copy of the realm's rules, and nothing is sent. |
 
-Live app: https://ddintsen.github.io/budwood
+Live app: https://budwood.click
 
 ## On Onyx
 
@@ -62,6 +62,7 @@ Without a wallet, run the preview (below, no `VITE_REALM_PATH`): its stand-in wa
 - **Growth is computed, not stored.** A tree is a few integers (seed, habit, blossom, leaf, the block it started on). Its age is the blocks since then, so nothing is written while trees grow.
 - **One set of rules, two languages.** Integer-only growth (truncating division, a 32-bit hash, a sine table) means the realm and the browser draw the same tree.
 - **The realm** (`realm/r/orchard`) has seven calls: `Plant`, `Take`, `Offer`, `Accept`, `Withdraw`, `Graft`, `Prune`. Each is a plain wallet call that sends no coins. It also answers read calls with JSON (`TreeJSON`, `List`, `Table`, `Hands`, `Line`, `Variety`, `Grower`, `Spread`, `OfferJSON`) and draws its own pages with `Render`. Any realm can show a grower's first tree through `Mark`.
+- **One orchard, one camera.** The app keeps one three.js scene behind every page. The home page is a camera flight through five chapters, a link flies the lens through cloud to the next page, and a page ends at nightfall. Without WebGL the same pages stand on a still rendered by that scene. [`DESIGN.md`](DESIGN.md) is the visual system.
 - **The full contract**, with limits, gas figures and why a call stops, is in [`realm/README.md`](realm/README.md).
 
 ## Limits today
@@ -99,7 +100,7 @@ To point the app at a realm, build with `VITE_REALM_PATH=gno.land/r/<namespace>/
 
 ## Credits
 
-Typefaces: Bricolage Grotesque and Hanken Grotesk (SIL Open Font License, via Fontsource). 3D: three.js. Interface: Preact. Build: Vite. The painted textures, the keeper figure, the engravings and the night painting were made for this project with image generation tools; the trees are drawn by the code.
+Typefaces: Instrument Serif and Hanken Grotesk (SIL Open Font License, via Fontsource). 3D: three.js. Interface: Preact. Build: Vite. The painted surfaces of the 3D world (cloud bands, hills, bark, a petal, the meadow floor) and the night picture were made for this project with image generation tools; the trees, the gnomes and the light are built by the code.
 
 ## License
 

@@ -132,6 +132,10 @@ uniform float uVignette;
 uniform float uGrain;
 uniform float uSeed;
 uniform float uAspect;
+uniform vec3 uTint;
+uniform float uMist;
+uniform float uDrift;
+uniform vec3 uMistColour;
 varying vec2 vUv;
 // Khronos PBR neutral: highlights roll off, hues below them stay what the data says
 vec3 neutral(vec3 c) {
@@ -149,20 +153,67 @@ vec3 neutral(vec3 c) {
 }
 vec3 toDisplay(vec3 c) { return mix(1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, c * 12.92, step(c, vec3(0.0031308))); }
 float rnd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float soft(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(rnd(i), rnd(i + vec2(1.0, 0.0)), f.x), mix(rnd(i + vec2(0.0, 1.0)), rnd(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+// billows of cloud: four octaves of soft noise, 0..1
+float billow(vec2 p) {
+  float s = 0.0;
+  float a = 0.5;
+  for (int i = 0; i < 4; i++) {
+    s += a * soft(p);
+    p = p * 2.03 + 7.1;
+    a *= 0.5;
+  }
+  return s / 0.9375;
+}
 void main() {
   vec3 c = texture2D(tMain, vUv).rgb;
   c += texture2D(tBloom, vUv).rgb * uBloom;
   c += uShaftColour * texture2D(tShafts, vUv).r * uShafts;
   vec4 n = texture2D(tNear, vUv);
   c = n.rgb + c * (1.0 - n.a);
-  c = toDisplay(clamp(neutral(c * uExposure), 0.0, 1.0));
+  c = toDisplay(clamp(neutral(c * uExposure), 0.0, 1.0)) * uTint; // the hour warms or cools the picture
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
   c += uShadows * (1.0 - smoothstep(0.0, 0.6, l)) + uHighs * smoothstep(0.4, 1.0, l);
   c = mix(vec3(l), c, uSaturation);
   c = (c - 0.5) * uContrast + 0.5;
   c = uFloor + clamp(c, 0.0, 1.0) * (1.0 - uFloor); // the night never goes to black
+  // in cloud the lens flies through it (owner, 10 Dec 2026: «не хватает каких-то облаков... летающих, парящих»): banks
+  // of cloud come at the lens out of the distance, open round it and pass, four on the way at any time, each lit from
+  // above and blue in its shade; their thick billows show first, as wisps crossing the picture, and the haze closes
+  // behind them last, so the frame is whole cloud only at the height of the passage
+  if (uMist > 0.002) {
+    vec2 q0 = vec2((vUv.x - 0.5) * uAspect, vUv.y - 0.44);
+    vec3 sunlit = min(uMistColour * 1.2 + 0.04, vec3(1.0));
+    vec3 shaded = uMistColour * vec3(0.7, 0.78, 0.9);
+    float way = uDrift * 0.92;
+    float n = floor(way);
+    float r = fract(way);
+    // the haze behind the banks: never one flat colour
+    float far = billow(q0 * 1.3 + vec2(uDrift * 0.03, uDrift * 0.012));
+    vec3 cloud = mix(shaded, sunlit, 0.42 + 0.34 * far + 0.16 * vUv.y);
+    float cover = smoothstep(0.5, 1.0, uMist);
+    for (int k = 0; k < 4; k++) {
+      float f = (r + float(k)) * 0.25; // this bank's way from far (0) to the lens (1); k = 3 is the nearest
+      float id = n - float(k);
+      float z = mix(2.9, 0.3, f * f); // far banks are small, the near one fills the frame
+      vec2 p = q0 * z + vec2(id * 7.31, id * 3.17);
+      float b = billow(p);
+      float top = billow(p + vec2(0.05, 0.2));
+      float w = smoothstep(0.0, 0.2, f) * (1.0 - smoothstep(0.78, 1.0, f)); // out of the haze, and thin as it passes
+      float d = smoothstep(0.12, 0.78, uMist * 2.2 - (1.0 - b) * 1.15) * w;
+      float lit = clamp(0.56 + (b - top) * 3.6, 0.0, 1.0);
+      cloud = mix(cloud, mix(shaded, sunlit, lit), d);
+      cover += d * (1.0 - cover);
+    }
+    c = mix(c, cloud, cover);
+  }
   vec2 q = (vUv - 0.5) * vec2(min(uAspect, 1.6), 1.0);
-  c *= 1.0 - uVignette * smoothstep(0.38, 1.02, length(q));
+  c *= 1.0 - uVignette * (1.0 - 0.75 * uMist) * smoothstep(0.38, 1.02, length(q));
   c += (rnd(gl_FragCoord.xy + uSeed) - 0.5) * uGrain * (1.0 - 0.5 * l);
   gl_FragColor = vec4(c, 1.0);
 }`;
@@ -207,6 +258,10 @@ export function createPipeline(renderer, quality, look) {
       uGrain: { value: window.__stillRender ? 0 : look.grade.grain },
       uSeed: { value: 0 },
       uAspect: { value: 1.6 },
+      uTint: { value: new Vector3(1, 1, 1) },
+      uMist: { value: 0 },
+      uDrift: { value: 0 },
+      uMistColour: { value: new Vector3(0.81, 0.89, 0.96) },
     }),
   };
 
@@ -220,6 +275,7 @@ export function createPipeline(renderer, quality, look) {
 
   let rt = null;
   const size = { w: 1, h: 1, dpr: 1 };
+  const focus = { soft: 1 };
 
   // the blurred far world is the sharp pass's background: drawn first, writing no coverage
   const backdrop = new Mesh(
@@ -289,8 +345,8 @@ export function createPipeline(renderer, quality, look) {
     renderer.setRenderTarget(rt.far);
     renderer.clear();
     renderer.render(scene, camera);
-    if (quality.farBlur) {
-      const far = look.lens.farBlur * Math.max(unit * quality.farScale * 2, 0.5);
+    if (quality.farBlur && focus.soft > 0.04) {
+      const far = look.lens.farBlur * focus.soft * Math.max(unit * quality.farScale * 2, 0.5);
       blur(rt.far, rt.farB, rt.far, far);
       blur(rt.far, rt.farB, rt.far, far * 1.9);
     }
@@ -441,5 +497,26 @@ export function createPipeline(renderer, quality, look) {
   /** The exposure of the grade: the story darkens it toward night. */
   const exposure = (v) => (m.final.uniforms.uExposure.value = v);
 
-  return { setSize, render, prepare, backdrop, dispose, size, exposure };
+  /** The hour's grade (hours.js): h is the row of numbers, from its start. */
+  function grade(h) {
+    const f = m.final.uniforms;
+    f.uExposure.value = h[0];
+    f.uSaturation.value = h[1];
+    f.uContrast.value = h[2];
+    f.uTint.value.set(h[3], h[4], h[5]);
+    f.uShadows.value.set(h[6], h[7], h[8]);
+    f.uHighs.value.set(h[9], h[10], h[11]);
+    if (!window.__stillRender) f.uVignette.value = h[12];
+    f.uBloom.value = h[13];
+    f.uMistColour.value.set(h[25], h[26], h[27]);
+  }
+  /** How far the frame has gone to haze, 0..1. */
+  /** How far out of focus the far orchard is drawn: 1 as the look has it, 0 sharp (the lens has walked in among it). */
+  const soften = (v) => (focus.soft = v);
+  const mist = (v, seconds = 0) => {
+    m.final.uniforms.uMist.value = v;
+    m.final.uniforms.uDrift.value = seconds;
+  };
+
+  return { setSize, render, prepare, backdrop, dispose, size, exposure, grade, mist, soften };
 }

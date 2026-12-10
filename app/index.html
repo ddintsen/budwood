@@ -45,24 +45,25 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0F2429">
+<meta name="theme-color" content="#1f559c">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <style>
-/* The first load (src/arrival.js). Copied from Monks' Persepolis Reimagined: a quiet slate ground, the name top left,
-   one scalloped ring in the middle holding the count, a thin arc inside it growing with the load. */
-#arrival { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: radial-gradient(120% 100% at 50% 40%, #2d2f31 0, #27292b 60%, #222426 100%); cursor: pointer; animation: bw-aside 0s linear 25s forwards; }
+/* The first load (src/arrival.js). Its build is copied from Monks' Persepolis Reimagined (the name top left, one
+   scalloped ring in the middle holding the count, a thin arc inside it growing with the load); its ground is the sky
+   of the orchard it opens onto, so the first screen comes out of it and is not cut to. */
+#arrival { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: linear-gradient(#1f559c 0%, #3177c5 38%, #6aaae0 74%, #a9cbe6 100%); cursor: pointer; animation: bw-aside 0s linear 25s forwards; }
 #arrival.go { opacity: 0; pointer-events: none; transition: opacity 700ms cubic-bezier(0.5, 0, 0.2, 1) 180ms; }
-.arrival-name { position: absolute; top: clamp(20px, 3.4vw, 48px); left: clamp(20px, 2.2vw, 32px); color: #efe6d4; }
+.arrival-name { position: absolute; top: clamp(20px, 3.4vw, 48px); left: clamp(20px, 2.2vw, 32px); color: #fff; }
 .arrival-name .logo { display: flex; align-items: center; gap: 10px; }
 .arrival-ring { position: relative; width: clamp(160px, 12.9vw, 186px); aspect-ratio: 1; transition: transform 900ms cubic-bezier(0.6, 0, 0.2, 1), opacity 420ms; }
 #arrival.go .arrival-ring { transform: scale(2.6); opacity: 0; }
 .arrival-ring svg { display: block; width: 100%; height: 100%; fill: none; }
-.arrival-lace { stroke: #d3b284; stroke-width: 1.45; stroke-linecap: round; transform-origin: 100px 100px; animation: bw-turn 40s linear infinite; }
-.arrival-arc { stroke: #e4c492; stroke-width: 1.2; transform: rotate(-90deg); transform-origin: 100px 100px; stroke-dasharray: 351.9; stroke-dashoffset: 351.9; }
-.arrival-count { position: absolute; inset: 0; display: grid; place-items: center; color: #ecd3a6; font: 400 clamp(38px, 3.2vw, 46px) / 1 'Instrument Serif', Georgia, serif; font-variant-numeric: tabular-nums; }
+.arrival-lace { stroke: rgb(255 255 255 / 0.78); stroke-width: 1.45; stroke-linecap: round; transform-origin: 100px 100px; animation: bw-turn 40s linear infinite; }
+.arrival-arc { stroke: #fff; stroke-width: 1.2; transform: rotate(-90deg); transform-origin: 100px 100px; stroke-dasharray: 351.9; stroke-dashoffset: 351.9; }
+.arrival-count { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font: 400 clamp(38px, 3.2vw, 46px) / 1 'Instrument Serif', Georgia, serif; font-variant-numeric: tabular-nums; }
 .arrival-said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @keyframes bw-turn { to { transform: rotate(360deg); } }
 @keyframes bw-aside { to { visibility: hidden; } }

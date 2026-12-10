@@ -1,119 +1,32 @@
 ---
 version: alpha
 name: Budwood
-description: An orchard at the blue hour, one warm lantern. Black wood, flat keylined blossom, raffia bindings and paper tags. Without 3D, the same trees as a grower's plate under a spring sky.
+description: One living orchard behind every page and one camera through it. White words on open sky, one white pill, glass without rims. Every page ends at nightfall.
 colors:
-  primary: "#1E1512"
-  on-primary: "#FFFFFF"
-  cream: "#F4E7C4"
-  mist: "#C4DADF"
-  ground: "#0C1F28"
-  night: "#0F2429"
-  zenith: "#08304A"
+  primary: "#FFFFFF"
+  on-primary: "#0D2B54"
+  ink: "#0D2B54"
+  azure: "#0F5DFA"
+  blossom: "#FFC4D4"
   lamp: "#FFB562"
-  lamp-on-light: "#A8440C"
-  paper-brown: "#4A3A31"
-  sky: "#A9D0EE"
-  sky-top: "#74AEE0"
-  horizon: "#DCEEF8"
-  paper: "#FFFFFF"
-  leaf-paper: "#F2E7CB"
-  label: "#FBF3DD"
-  sepia: "#1E1512"
-  sepia-soft: "#5A4536"
-  rose-ink: "#A52348"
-  end-sky: "#0C1A31"
-  raffia: "#E9D59C"
-  cut-wood: "#F4E7C4"
-  muted: "#2E3B46"
-  failure: "#9C1030"
-  blossom-white: "#FFFFFF"
-  blossom-blush: "#FFC4D4"
-  blossom-rose: "#EE5C8E"
-  blossom-crimson: "#B80F3A"
-  blossom-apricot: "#FF9533"
-  blossom-butter: "#FFD426"
-  blossom-violet: "#6E3FB8"
-  blossom-coral: "#F2503B"
-  leaf-green: "#3F6E24"
-  leaf-lime: "#6C9A2E"
-  leaf-deep: "#2F5A46"
-  leaf-copper: "#8E3B2F"
+  depth: "#061C44"
 typography:
-  hero:
-    fontFamily: Bricolage Grotesque Variable
-    fontSize: 68px
-    fontWeight: 700
-    lineHeight: 66px
-    letterSpacing: -0.025em
-  hero-phone:
-    fontFamily: Bricolage Grotesque Variable
-    fontSize: 38px
-    fontWeight: 700
-    lineHeight: 40px
-    letterSpacing: -0.01em
-  title:
-    fontFamily: Bricolage Grotesque Variable
-    fontSize: 60px
-    fontWeight: 700
-    lineHeight: 62px
-    letterSpacing: -0.025em
-  title-phone:
-    fontFamily: Bricolage Grotesque Variable
-    fontSize: 36px
-    fontWeight: 700
-    lineHeight: 38px
-    letterSpacing: -0.01em
-  section:
-    fontFamily: Bricolage Grotesque Variable
-    fontSize: 34px
-    fontWeight: 700
-    lineHeight: 38px
-    letterSpacing: -0.01em
-  section-phone:
-    fontFamily: Bricolage Grotesque Variable
-    fontSize: 26px
-    fontWeight: 700
-    lineHeight: 30px
-    letterSpacing: -0.01em
-  name:
-    fontFamily: Bricolage Grotesque Variable
-    fontSize: 22px
-    fontWeight: 600
-    lineHeight: 28px
-    letterSpacing: -0.01em
-  lead:
-    fontFamily: Hanken Grotesk Variable
-    fontSize: 20px
+  display:
+    fontFamily: Instrument Serif
     fontWeight: 400
-    lineHeight: 30px
-  lead-phone:
-    fontFamily: Hanken Grotesk Variable
-    fontSize: 17px
-    fontWeight: 400
-    lineHeight: 26px
   body:
     fontFamily: Hanken Grotesk Variable
     fontSize: 17px
     fontWeight: 400
-    lineHeight: 28px
-  body-phone:
-    fontFamily: Hanken Grotesk Variable
-    fontSize: 16px
-    fontWeight: 400
-    lineHeight: 25px
+    lineHeight: 1.55
   action:
     fontFamily: Hanken Grotesk Variable
-    fontSize: 16px
+    fontSize: 15px
     fontWeight: 600
-    lineHeight: 20px
-  small:
-    fontFamily: Hanken Grotesk Variable
-    fontSize: 14px
-    fontWeight: 400
-    lineHeight: 20px
 rounded:
-  sm: 14px
+  pill: 999px
+  field: 14px
+  sheet: 28px
 spacing:
   s1: 4px
   s2: 8px
@@ -124,202 +37,60 @@ spacing:
   s7: 48px
   s8: 64px
   s9: 96px
-  edge: 64px
-  edge-phone: 20px
-  gap-title: 24px
-  gap-title-phone: 16px
-  gap-paragraph: 16px
-  gap-actions: 48px
-  gap-actions-phone: 32px
-  gap-section: 96px
-  gap-section-phone: 64px
-components:
-  page:
-    backgroundColor: "{colors.ground}"
-    textColor: "{colors.cream}"
-    typography: "{typography.body}"
-  supporting-text:
-    backgroundColor: "{colors.ground}"
-    textColor: "{colors.mist}"
-    typography: "{typography.small}"
-  headline:
-    backgroundColor: "{colors.zenith}"
-    textColor: "{colors.cream}"
-    typography: "{typography.title}"
-  headline-phone:
-    backgroundColor: "{colors.zenith}"
-    textColor: "{colors.cream}"
-    typography: "{typography.title-phone}"
-  home-headline:
-    backgroundColor: "{colors.zenith}"
-    textColor: "{colors.cream}"
-    typography: "{typography.hero}"
-  menu-sheet:
-    backgroundColor: "{colors.night}"
-    textColor: "{colors.cream}"
-    typography: "{typography.section}"
-  wordmark:
-    backgroundColor: "{colors.zenith}"
-    textColor: "{colors.cream}"
-    height: 32px
-  wordmark-cutting:
-    backgroundColor: "{colors.night}"
-    textColor: "{colors.lamp}"
-  button-primary:
-    backgroundColor: "{colors.cream}"
-    textColor: "{colors.primary}"
-    typography: "{typography.action}"
-    rounded: "{rounded.sm}"
-    height: 48px
-    padding: 24px
-  button-secondary:
-    backgroundColor: "{colors.ground}"
-    textColor: "{colors.cream}"
-    typography: "{typography.action}"
-    rounded: "{rounded.sm}"
-    height: 48px
-    padding: 24px
-  paper-sheet:
-    backgroundColor: "{colors.cream}"
-    textColor: "{colors.primary}"
-    typography: "{typography.body}"
-    rounded: "{rounded.sm}"
-    padding: 24px
-  paper-sheet-note:
-    backgroundColor: "{colors.cream}"
-    textColor: "{colors.paper-brown}"
-    typography: "{typography.small}"
-  tag:
-    backgroundColor: "{colors.cream}"
-    textColor: "{colors.primary}"
-    typography: "{typography.small}"
-    rounded: "{rounded.sm}"
-    padding: 16px
-  flat-page:
-    backgroundColor: "{colors.sky}"
-    textColor: "{colors.primary}"
-    typography: "{typography.body}"
-  flat-top:
-    backgroundColor: "{colors.sky-top}"
-    textColor: "{colors.primary}"
-    typography: "{typography.name}"
-  flat-horizon-note:
-    backgroundColor: "{colors.horizon}"
-    textColor: "{colors.muted}"
-    typography: "{typography.small}"
-  flat-wordmark-cutting:
-    backgroundColor: "{colors.horizon}"
-    textColor: "{colors.lamp-on-light}"
-  flat-button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
-    typography: "{typography.action}"
-    rounded: "{rounded.sm}"
-    height: 48px
-    padding: 24px
-  sheet-failure:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.failure}"
-    typography: "{typography.body}"
-    rounded: "{rounded.sm}"
-    padding: 24px
-  binding:
-    backgroundColor: "{colors.raffia}"
-    textColor: "{colors.primary}"
-  cut-face:
-    backgroundColor: "{colors.cut-wood}"
-    textColor: "{colors.primary}"
-  variety-white:
-    backgroundColor: "{colors.blossom-white}"
-    textColor: "{colors.primary}"
-  variety-blush:
-    backgroundColor: "{colors.blossom-blush}"
-    textColor: "{colors.primary}"
-  variety-rose:
-    backgroundColor: "{colors.blossom-rose}"
-    textColor: "{colors.primary}"
-  variety-crimson:
-    backgroundColor: "{colors.blossom-crimson}"
-    textColor: "{colors.on-primary}"
-  variety-apricot:
-    backgroundColor: "{colors.blossom-apricot}"
-    textColor: "{colors.primary}"
-  variety-butter:
-    backgroundColor: "{colors.blossom-butter}"
-    textColor: "{colors.primary}"
-  variety-violet:
-    backgroundColor: "{colors.blossom-violet}"
-    textColor: "{colors.on-primary}"
-  variety-coral:
-    backgroundColor: "{colors.blossom-coral}"
-    textColor: "{colors.primary}"
-  leaf-0:
-    backgroundColor: "{colors.leaf-green}"
-    textColor: "{colors.on-primary}"
-  leaf-1:
-    backgroundColor: "{colors.leaf-lime}"
-    textColor: "{colors.primary}"
-  leaf-2:
-    backgroundColor: "{colors.leaf-deep}"
-    textColor: "{colors.on-primary}"
-  leaf-3:
-    backgroundColor: "{colors.leaf-copper}"
-    textColor: "{colors.on-primary}"
 ---
 
 ## Overview
 
-Budwood is an orchard on Gno.land. The world is the page and the tree is the interface. Every page opens on the blue-hour world (the live 3D scene with a computed tree, or a still rendered by that same scene). Below it the page turns into a nursery's paper, with ink, grafting engravings and hanging labels, and ends in the orchard at night with one paper label that holds every link. Without WebGL the same pages stand on a flat spring sky with drawn trees. Dials: variance 7, motion 5, density 3 (work screens 4). Reasons and references: `docs/design/DIRECTION.md`, page spec `docs/design/PAGES.md`.
+Budwood is an orchard on Gno.land, and the site is that orchard. One three.js scene is mounted once and stays behind every page; the pages are transparent words laid on it. Scrolling moves the camera inside a page, a link flies it up through cloud and down onto the next page, and the end of every page is nightfall over the place the page stood in. Nothing in the picture is a photograph or a flat cut-out: the trees are computed by the same integer rules the contract uses, the gnomes are figures built in code, and the light of each page is one of a few named hours (morning, noon, evening, dusk, night).
+
+The home page is a flight in five chapters, numbered 01 to 05 because they are a real sequence: grafting, growing with the blocks, the orchard as one contract, passing a cutting on, and the eight wishes. It tells one short tale and every sentence of it is a fact of the contract. On the chain build the second chapter shows the Onyx block of this moment.
+
+The direction follows the one-world, one-camera sites of studios such as Lusion; EverSwap was the main reference.
 
 ## Colors
 
-In the blue hour, words are `cream`, supporting text is `mist`, the ground runs from `zenith` through `night` to `ground`, and paper (tags, the table card, sheets) is `cream` with ink. `lamp` is warm light and the thread of a journey, nothing else; on light ground the cutting of the wordmark takes `lamp-on-light`. In the flat theme the interface is ink (`primary`) and `paper` on `sky`, graded from `sky-top` to `horizon`. A saturated colour always means a variety: blossom and leaf colours are never used for buttons, links or status. `raffia` and `cut-wood` belong to the graft union. `failure` appears only as text on paper. Every blossom has an ink keyline.
+Words on the world are white; quiet words are white at 78 %; a hairline is white at 32 %. `ink` is the text of the white pill and the tone of sheets. `azure` fills a white pill under the pointer, spreading from where the pointer came in. `blossom` warms a word link under the pointer and nothing else. `lamp` is light inside the scene and the thread of a journey. Behind words the world is deepened by one gradient of `depth`, without an edge; on a working page it stands behind the words only, so the tree stays in its own light.
 
 ## Typography
 
-Instrument Serif (SIL OFL 1.1, regular and italic only, so nothing is ever bolded) for the big words, headlines and section titles, set light and tight; Hanken Grotesk (SIL OFL 1.1) for reading and controls, with tabular figures for block heights; Geist Mono (SIL OFL 1.1) for the chain's numbers. Bricolage Grotesque remains only in the wordmark outlines. Licences: `docs/design/assets/fonts.md`. Sentence case everywhere. Tracking -0.025em from 48 px up, -0.01em below. Under 700 px wide the `-phone` sizes apply. The first screen of home scales `hero` with the window. Reading measure 60 to 68 characters.
+Instrument Serif (regular and italic only, so nothing is bolded) for every word that is looked at: the name, chapter words, titles, statements. Hanken Grotesk for every word that is read or pressed, with tabular figures for block heights. Both under the SIL Open Font License. Sizes are fluid: the name on the first screen `clamp(56px, min(17.2vw, 31vh), 330px)`, a chapter word `clamp(64px, 8.4vw, 148px)`, a page title `clamp(48px, 5.6vw, 96px)`, a statement `clamp(26px, 2.4vw, 40px)`. Sentence case everywhere.
 
 ## Layout
 
-One spacing scale, `s1` to `s9`, held as CSS custom properties `--s1` to `--s9`. Title to text `gap-title`; paragraph to paragraph `gap-paragraph`; text to actions `gap-actions`, never under 24 px inside a card or sheet; between two actions 16 px stacked, 32 px beside a text link; section to section `gap-section`. Page edge `edge`, `edge-phone` on a phone (48 and 32 px at the widths between).
+Two layouts on the one world. A chapter page (home, how it works, about, journeys, proof, questions) keeps its words on the centre axis and its facts in hairline rows below. A bench page (orchard, tree, variety, cutting, plant, graft, garden) keeps its words in the left columns and the living tree on the right, with its name at its foot. The page edge is `clamp(20px, 2.8vw, 40px)` and the header, the content and the footer share it. Spacing comes from the `s1` to `s9` scale only.
 
-Below the first screen: `leaf-paper` with a fine grain, text in `sepia` and `sepia-soft`, numerals in `rose-ink`, rules of 1.5 px. The home page reads as one sentence with pictures among its words, four engraved plates numbered I to IV, the eight wishes hung on one engraved tree, and the founders in a row to walk along. Lists are ruled, full width, with large names: the orchard shows each tree's picture beside its name, a journey list draws one length of twine per variety with a knot for every tree and limb that carries it.
-
-The end of a reading page is a painting of the keeper tying a label at night (`end-sky` above it), a headline on its sky, one `label` card hanging on twine with every link, and three figures read from the chain once it comes into view. Working screens end with the same label laid flat.
-
-The first screen is the full-bleed world, one window tall, with the words on open sky: left column on wide screens, top of the screen on a phone or an upright tablet. It scrolls away with the page and joins the ground below without an edge. Actions of a work screen sit within thumb reach at the bottom on a phone; the foot of that screen holds the preview line and "Start over".
-
-Header: wordmark left; from 1100 px up the seven page links and the wallet button, the current page underlined; narrower, "Menu" (SVG and the word) and the wallet button. The menu is a full-screen deep blue dialog with the same links in large display type. Every page ends with the same label.
+The phone layout is for a narrow window standing upright (under 700 px wide, portrait): the tree above in its light, the words below, one column of rows, targets of at least 44 px. A window lying on its side, however low, keeps the wide layout and steps its type and gaps down in tiers at 620, 520, 440 and 300 px of height.
 
 ## Elevation & Depth
 
-Depth comes from the picture: tags hang in front of wood, wood in front of sky. No borders around controls: the second action over the scene is smoked glass. Paper hung in the scene or on the page (tags, labels, the table card, the cord) and the wallet sheet cast a soft shadow, and words laid over the picture carry a faint dark glow for contrast.
+Depth is the scene's own: tags hang in front of wood, wood in front of sky, cloud in front of the lens. A surface (the header pill, the second-rank button, a field, the menu sheet, the wallet sheet) is a fill and a blur, never an outline. There are no cards, frames or panels behind text and no decorative shadows.
 
 ## Shapes
 
-Controls, tags, cards and sheets: `rounded.sm` on all four corners, or square. A tag has one punched hole and a string. Blossom is five round petals seen face on, or three seen from the side; a bud is a teardrop in an ink calyx, always on the bark; leaves are pointed ovals; wood is tapered, never an even stroke; a cutting is thinner than the stock it is bound to.
+Controls are pills: 52 px high, 48 on a phone, radius 999 px. Fields are rounded at 14 px and sheets at 28 px, on all four corners. A tag on a graft has one hole and a string. The five diamonds of the rail are the five chapters.
 
 ## Components
 
-Logo: one wordmark, "budwood" in lowercase in the display face (opsz 96, weight 700), its first b grafted with a cutting and a bud. `<Wordmark />` in `app/src/brand.jsx`: letters take the text colour, the cutting takes `lamp` (or `lamp-on-light`). 32 px high in the header, 28 px on a phone; the home link is named "Budwood". Favicon and touch icon: `app/public/`. In running text the name is "Budwood".
+- Header: the wordmark, one line of what the place is, and one glass pill that holds "Menu" and the wallet action.
+- Actions: one white pill per view; a second action is glass; a link that leaves the page is underlined text with one thin SVG arrow.
+- Rows: a label and a fact on a hairline, straight on the world.
+- Tags and rings: words hung on the tree itself, placed from points in the 3D scene.
+- Sheets: the menu and the wallet sheet, glass over the live world, one title, one line and one action at a time.
+- Footer: night falls, the lit orchard comes up, and it names the next chapter with one pill and three figures read from the chain.
 
-Actions: one solid action per view (cream with ink in the blue hour, ink with white in the flat theme), the second a quiet fill without a border, or an underlined text link. No icon beside a button. Targets are at least 44 px.
+## Motion
 
-Tag: appears on a graft union and names its source; tied by a string through a ringed hole on the end nearest the union. A sample tree is labelled as a sample. The wallet sheet holds one title, one line and one action.
-
-Pages: a section is a display title, an optional status line in plain small text ("Works in this preview" or "Arrives with the next contract") and body text. A list is rows or columns of plain text, divided by space. A tree picture is a still rendered by the app's own scene from a real seed and branches (`app/scripts/plates.mjs` makes them again) with a caption that says which tree it is. A journey is a path of stops joined by one `lamp` thread.
+One orchestrated moment per page: the flight in. Words rise from under a mask; hover takes about half a second on `cubic-bezier(0.16, 1, 0.3, 1)`. With reduced motion asked for, flights and fills do not play. Without WebGL the same pages stand on a still rendered by the same scene.
 
 ## Art
 
-The engravings and the night painting in `app/src/assets/nursery/` were made for this project with AI image tools (Antigravity for the engraved sheets and the old tree, Codex for the painting, with the project's own keeper sheet for the character) and prepared by `app/scripts/engravings.py`. The engraved manner follows nineteenth-century grafting plates; no plate was copied.
+The painted surfaces of the world (cloud bands, hills, bark, a petal, the meadow floor) in `app/src/assets/r7` and the night picture in `app/src/assets/nursery` were made for this project with image generation tools. Trees, grass, gnomes, lantern and light are built by the code in `app/src/scene3d`.
 
 ## Do's and Don'ts
 
 - Do compute every tree from integer traits by the shared rules.
-- Do label sample trees as samples until they are read from the chain.
-- Do say plainly which features are not built yet.
-- Do let the tree cross the frame; keep the text off the densest part of the crown.
+- Do say plainly what is a preview and what is read from the chain.
 - Do keep icons as SVG, never font glyphs.
-- Don't box the scene, pin a section or move anything the chain has not changed.
-- Don't use uppercase, eyebrows, counters, badges, pills or decorative dots and lines.
-- Don't use a blossom colour for interface chrome.
+- Don't put a frame, a card or an outline around anything.
+- Don't use uppercase, eyebrows, badges or decorative dots, numbers and lines.
+- Don't cut between pages: fly.

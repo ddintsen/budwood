@@ -1,8 +1,9 @@
 // What every screen does while it reads, and when the read fails.
 import { useEffect } from 'preact/hooks';
 import { Link } from '../router.jsx';
-import { Strip } from '../ui.jsx';
 import { PREVIEW } from '../config.js';
+import { Scene } from '../scene/Scene.jsx';
+import { SAMPLE_GROWN, SAMPLE_LABEL } from '../trees.js';
 
 export function useTitle(title) {
   useEffect(() => {
@@ -10,61 +11,27 @@ export function useTitle(title) {
   }, [title]);
 }
 
-/** The page under the header is pale: the header is set in ink. */
-export function useInk() {
-  useEffect(() => {
-    document.documentElement.setAttribute('data-ink', '');
-    return () => document.documentElement.removeAttribute('data-ink');
-  }, []);
-}
-
-/**
- * A screen that is a scene: its words stand on the first screen beside the tree, the true line about the tree is at the
- * foot of that screen, and anything more follows below on the ground.
- */
-export function Screen({ children, below = null, sample = false, class: cls = '', ...rest }) {
-  return (
-    <main id="main" class="scene-page" tabIndex={-1} {...rest}>
-      <div class={`screen${cls ? ` ${cls}` : ''}`}>{children}</div>
-      <Strip sample={sample} />
-      {below && <div class="below">{below}</div>}
-    </main>
-  );
-}
-
-/** The header is set in ink only while the pale part of a page lies under it. */
-export function useInkOver(selector) {
-  useEffect(() => {
-    let mine = false;
-    const run = () => {
-      const r = document.querySelector(selector)?.getBoundingClientRect();
-      if (!r && !mine) return;
-      mine = !!r && r.top < 70 && r.bottom > 70;
-      document.documentElement.toggleAttribute('data-ink', mine);
-    };
-    run();
-    window.addEventListener('scroll', run, { passive: true });
-    window.addEventListener('resize', run);
-    return () => {
-      window.removeEventListener('scroll', run);
-      window.removeEventListener('resize', run);
-      if (mine) document.documentElement.removeAttribute('data-ink');
-    };
-  }, [selector]);
-}
-
-/**
- * A screen with nothing to show: the orchard, then the plain words and the way on.
- */
+/** A screen with nothing to show: the orchard, the plain words and the way on. */
 export function Empty({ title, line, children }) {
-  useInk();
+  // it may take the place of a longer screen (the planting form, once the seedling is raised): it starts at its top
+  useEffect(() => {
+    if (globalThis.scrollY > 0) globalThis.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
   return (
-    <main id="main" class="em" tabIndex={-1}>
-      <div class="em-stage" aria-hidden="true" />
-      <h1>{title}</h1>
-      <p class="em-line">{line}</p>
-      <div class="actions">{children}</div>
-    </main>
+    <>
+      <Scene grown={SAMPLE_GROWN} shot="lost" label={SAMPLE_LABEL} />
+      <main id="main" class="page chapter" tabIndex={-1}>
+        <header class="open">
+          <h1 class="rise">{title}</h1>
+          <p class="lead rise" style={{ '--i': 1 }}>
+            {line}
+          </p>
+          <div class="actions rise" style={{ '--i': 2 }}>
+            {children}
+          </div>
+        </header>
+      </main>
+    </>
   );
 }
 

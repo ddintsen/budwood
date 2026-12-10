@@ -26,7 +26,7 @@ Optional build settings: `VITE_REALM_PATH`, `VITE_RPC_URL`, `VITE_BUIDL_URL`.
 - `src/chain` the realm copy (`sim.js`), the preview chain, the Onyx RPC reader (`rpc.js`, `wire.js`)
 - `src/wallet` Adena (`adena.js`), the preview wallet, the wallet and transaction states (`wallet.js`)
 - `src/scene` where the tree stands and its tags hang (`place.js`, `layout.js`), the scene and branch picking (`Scene.jsx`), the picture shown before 3D is ready (`Still.jsx`)
-- `src/scene3d` the three.js scene: tree, meadow, lantern, table, the keeper (a rigged gnome built in code)
-- `src/story` the home story's shots and the record of what happened in the orchard
-- `src/screens` home, story, plant, orchard, tree, cutting, graft, garden, variety and the pages that explain the orchard
+- `src/scene3d` the one three.js world behind every page: trees, meadow, lantern, table, the gnomes (figures built in code), the camera rig and its shots, the hours of light, cloud and nightfall
+- `src/flight.js` the passage from page to page; `src/site.css` the one stylesheet
+- `src/screens` home (the flight in five chapters), plant, orchard, tree, cutting, graft, garden, variety and the pages that explain the orchard
 - `e2e` Playwright tests driven through the installed Chrome (`playwright-core`)

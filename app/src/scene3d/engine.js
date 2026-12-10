@@ -5,9 +5,10 @@
 import { Fog, NoToneMapping, PCFShadowMap, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three';
 import { LOOK, LOOKS, QUALITY } from './look.js';
 import { uniforms, sway, gust } from './shared.js';
-import { air, createLights, createSky, shown, skyProbe } from './atmosphere.js';
+import { air, createLights, createSky, skyProbe } from './atmosphere.js';
 import { createLand } from './land.js';
 import { groundLantern } from './table.js';
+import { createCast } from './gnome.js';
 import { artNow } from './art.js';
 import { takeContext } from './support.js';
 import { createPipeline, LAYER } from './pipeline.js';
@@ -15,12 +16,15 @@ import { createKit, makeTree, treeQuality } from './tree.js';
 import { build } from './builder.js';
 import { createRig } from './rig.js';
 import { K } from './geometry.js';
-import { reduced } from '../scene/measure.js';
+import { hourOf } from './hours.js';
+import { reduced, smallDevice } from '../scene/measure.js';
 
 const DEG = Math.PI / 180;
 // where the first screen's lantern stands, [x, z] from the trunk: left of it and a little behind, so the trunk's shadow
 // falls toward the viewer and to the right
 const LAMP = { wide: [-1.9, -2.4], narrow: [-1.8, -2.0] };
+/** What of a view is eased when a screen lays itself out anew. */
+const VIEW = ['fov', 'f', 'distance', 'eye', 'horizon', 'pivot', 'axisX'];
 const smooth = (a, b, x) => {
   const k = Math.max(0, Math.min(1, (x - a) / (b - a)));
   return k * k * (3 - 2 * k);
@@ -28,7 +32,19 @@ const smooth = (a, b, x) => {
 
 export const pivotOf = (grown) => ((grown.bounds.minX + grown.bounds.maxX) / 2) * K;
 
-function createEngine({ phone, calm, look = LOOK }) {
+/** The box the page's one orchard is drawn in: behind every screen, for as long as the page lives. */
+function worldBox() {
+  let el = document.getElementById('world');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'world';
+    el.setAttribute('aria-hidden', 'true');
+    document.body.prepend(el);
+  }
+  return el;
+}
+
+function createEngine({ phone, calm, look = LOOK, fixed = false }) {
   // the context that answered "can this browser draw 3D" is used, not a second one made
   const { canvas, context } = takeContext();
   const renderer = new WebGLRenderer({ canvas, context, antialias: false, alpha: false, stencil: false, depth: false, powerPreference: 'high-performance' });
@@ -44,14 +60,22 @@ function createEngine({ phone, calm, look = LOOK }) {
   const scene = new Scene();
   scene.fog = new Fog(0xffffff, 1, 2); // switches the haze on; atmosphere.js gives it its own formula
   // the haze and the sun's colour are shared by every engine: each one sets its own before it draws
+  // ...and the hour of the place the page is at (hours.js): its numbers as they stand now, eased toward the hour asked for
+  const hr = hourOf(look, 'day');
+  const hour = { name: 'day', from: null, to: null, at: 0, ms: 0 };
+  // ...and what is shown: that hour with night fallen over it as far as the page's end asks (nightfall, below)
+  const out = hr.slice();
+  const fall = { now: 0, to: 0, at: 0, dusk: null, night: null };
   const applyAir = () => {
-    air.uAirColour.value.copy(shown(look.air.colour));
-    air.uAirSun.value.copy(shown(look.air.sun));
-    air.uAirRate.value = look.air.rate;
-    air.uAirKeep.value = look.air.keep;
-    uniforms.uSunColor.value.set(look.rim.colour);
+    const m = st.mist;
+    air.uAirColour.value.setRGB(out[14], out[15], out[16]);
+    air.uAirSun.value.setRGB(out[17], out[18], out[19]);
+    // in cloud the haze closes in from far to near, so the orchard goes into it, not under a flat fade
+    air.uAirRate.value = out[20] * (1 + 26 * m * m);
+    air.uAirKeep.value = out[21] * (1 - m);
+    if (st.view && !st.director) air.uAirStart.value = (st.eased ?? st.view).distance * look.air.start * (1 - 0.96 * m);
+    uniforms.uSunColor.value.setRGB(out[22], out[23], out[24]);
   };
-  applyAir();
   uniforms.uWind.value = calm ? 0 : 1;
   uniforms.uWindTime.value = calm ? 4.2 : 0;
 
@@ -70,13 +94,68 @@ function createEngine({ phone, calm, look = LOOK }) {
   const lantern = groundLantern(look);
   lantern.group.visible = false;
   scene.add(lantern.group);
+  const cast = createCast({ calm });
+  scene.add(cast.group);
   const pipeline = createPipeline(renderer, quality, look);
   scene.add(pipeline.backdrop);
   const kit = createKit(look, art);
   const rig = createRig({ calm });
 
-  const st = { director: null, tree: null, built: null, view: null, host: null, dirty: true, raf: 0, last: 0, t0: performance.now(), growStart: 0, growTotal: 0, pending: null, serial: 0, frame: 0, scale: 1, thinned: false, slow: false, times: [], sized: '', arrivedAt: 0, windFrom: 0, lost: false, readyFor: null, reach: 1 };
+  const st = { director: null, tree: null, built: null, view: null, eased: null, was: null, wasAt: 0, host: null, dirty: true, raf: 0, last: 0, t0: performance.now(), growStart: 0, growTotal: 0, scrubTotal: 0, pending: null, serial: 0, building: 0, waiters: [], frame: 0, scale: 1, thinned: false, slow: false, times: [], sized: '', arrivedAt: 0, windFrom: 0, lost: false, readyFor: null, mist: 0, soft: 1, on: false, skew: 0 };
   const tmp = new Vector3();
+  applyAir();
+
+  /** The light of the place: eased to over `ms`, or there at once when the frame is in cloud (or nothing is drawn yet). */
+  function setHour(name, ms = 1600) {
+    if (name === hour.name) return;
+    hour.name = name;
+    const to = hourOf(look, name);
+    if (ms <= 0 || calm || st.mist > 0.85 || !st.frame) {
+      for (let i = 0; i < hr.length; i++) hr[i] = to[i];
+      hour.to = null;
+    } else Object.assign(hour, { from: hr.slice(), to, at: 0, ms });
+    st.dirty = true;
+  }
+  function lightNow(now) {
+    if (hour.to) {
+      if (!hour.at) hour.at = now;
+      const k = Math.min(1, (now - hour.at) / hour.ms);
+      const e = k * k * (3 - 2 * k);
+      for (let i = 0; i < hr.length; i++) hr[i] = hour.from[i] + (hour.to[i] - hour.from[i]) * e;
+      if (k >= 1) hour.to = null;
+      st.dirty = true;
+    }
+    // night follows the page's end, it does not jump to it: a wheel's step is a step of light otherwise
+    if (fall.now !== fall.to) {
+      const dt = Math.min(0.1, (now - (fall.at || now)) / 1000);
+      fall.now = calm || !st.frame ? fall.to : fall.now + (fall.to - fall.now) * Math.min(1, dt * 7 + 0.02);
+      if (Math.abs(fall.to - fall.now) < 0.003) fall.now = fall.to;
+      st.dirty = true;
+    }
+    fall.at = now;
+    if (fall.now > 0) {
+      fall.dusk ||= hourOf(look, 'dusk');
+      fall.night ||= hourOf(look, 'night');
+      // the first half of the way is the sun going down, the second the dark coming
+      const a = Math.min(1, fall.now * 2);
+      const b = Math.max(0, fall.now * 2 - 1);
+      for (let i = 0; i < hr.length; i++) {
+        const d = hr[i] + (fall.dusk[i] - hr[i]) * a;
+        out[i] = d + (fall.night[i] - d) * b;
+      }
+    } else for (let i = 0; i < hr.length; i++) out[i] = hr[i];
+    pipeline.grade(out);
+    pipeline.mist(st.mist, (now - st.t0) / 1000);
+    lights.rim.color.setRGB(out[22], out[23], out[24]);
+    lights.rim.intensity = look.rim.intensity * out[28];
+    lights.fill.intensity = look.fill.intensity * out[29];
+    scene.environmentIntensity = look.probe * probe.scale * out[29];
+  }
+  /** Night falls over the place as its page ends: 0 the hour as it is, 0.5 dusk, 1 night. */
+  function nightfall(t) {
+    fall.to = Math.min(Math.max(t, 0), 1);
+    if (fall.to !== fall.now) st.dirty = true;
+  }
 
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
@@ -104,6 +183,7 @@ function createEngine({ phone, calm, look = LOOK }) {
    */
   function layout(env, fit, grown, { pick = false, stage = null } = {}) {
     const { W, H } = env;
+    const before = st.eased ?? st.view;
     if (stage) {
       const fov = (2 * Math.atan(H / 2 / stage.f)) / DEG;
       st.view = { W, H, stage: true, narrow: stage.narrow, fov, f: stage.f, distance: stage.distance, eye: stage.eye, horizon: stage.py / H, pivot: 0, axisX: stage.px };
@@ -112,12 +192,17 @@ function createEngine({ phone, calm, look = LOOK }) {
       const fov = narrow ? 31 : 27;
       const ppu = fit.scale / K;
       const distance = H / 2 / (Math.tan((fov * DEG) / 2) * ppu);
-      const horizon = narrow ? 0.57 : 0.6;
+      const horizon = env.horizon ?? (narrow ? 0.57 : 0.6);
       const eye = Math.max(0.6, (fit.groundLine - horizon * H) / ppu);
       const pivot = pivotOf(grown);
       st.view = { W, H, stage: false, narrow, fov, f: ppu * distance, distance, eye, horizon, pivot, axisX: fit.x + (pivot / K) * fit.scale };
     }
     const v = st.view;
+    // the same screen laid out anew in plain sight (its words have moved, its tree has changed): the lens passes over
+    const seen = before && before.W === W && before.H === H && !calm && st.mist < 0.85 && st.frame > 0;
+    const moved = seen && VIEW.some((f) => Math.abs(before[f] - v[f]) > 1e-3);
+    if (moved) Object.assign(st, { was: { ...before }, wasAt: 0 });
+    else if (!seen) st.was = st.eased = null;
     air.uAirStart.value = v.distance * look.air.start;
     rig.limit(pick ? 24 : 40);
     resize();
@@ -130,12 +215,15 @@ function createEngine({ phone, calm, look = LOOK }) {
   }
 
   /** Grows a tree into the scene. plan: see growth.js. A tree that arrives while another is moving waits. */
-  async function show(grown, { plan = null, key = '' } = {}) {
+  async function show(grown, { plan = null, key = '', scrub = false } = {}) {
     if (st.growStart && !plan && key === st.key) {
       st.pending = { grown, key };
       return;
     }
-    if (!plan && st.tree && st.grown === grown) {
+    // a tree the scroll grows is built with the plan of a whole life, and the scroll is its clock
+    if (scrub && !plan && !calm) plan = { mode: 'life' };
+    else scrub = false;
+    if (!plan && st.tree && st.grown === grown && !st.scrubTotal) {
       st.key = key;
       st.pending = null;
       st.dirty = true;
@@ -150,8 +238,20 @@ function createEngine({ phone, calm, look = LOOK }) {
     st.key = key;
     st.pending = null;
     const serial = (st.serial += 1);
-    const built = await build(grown, treeQuality(phone), plan);
-    if (serial !== st.serial || st.lost) return;
+    st.building = serial;
+    const done = () => {
+      if (st.building !== serial) return;
+      st.building = 0;
+      st.waiters.splice(0).forEach((f) => f());
+    };
+    let built;
+    try {
+      built = await build(grown, treeQuality(phone), plan);
+    } catch (error) {
+      done();
+      throw error;
+    }
+    if (serial !== st.serial || st.lost) return done();
     const next = makeTree(built, kit);
     if (st.tree) {
       scene.remove(st.tree.group);
@@ -163,7 +263,8 @@ function createEngine({ phone, calm, look = LOOK }) {
     scene.add(next.group);
     lights.fit(built.box.min, built.box.max);
     land.setTree(grown, built.box, pivotOf(grown));
-    if (plan && built.total && !calm) {
+    st.scrubTotal = scrub && built.total ? built.total : 0;
+    if (plan && built.total && !calm && !scrub) {
       uniforms.uGrowTime.value = 0;
       st.growStart = performance.now();
       st.growTotal = built.total + 700;
@@ -173,16 +274,24 @@ function createEngine({ phone, calm, look = LOOK }) {
     }
     st.dirty = true;
     st.host?.onTree?.(built, grown);
+    done();
   }
 
+  /** Resolves once the tree last asked for stands in the scene. */
+  const settled = () => (st.building ? new Promise((resolve) => st.waiters.push(resolve)) : Promise.resolve());
+
   function place(cam) {
-    const v = st.view;
+    const v = st.eased ?? st.view;
     camera.fov = v.fov;
     camera.aspect = v.W / v.H;
     const d = v.distance * cam.dolly;
-    camera.position.set(v.pivot + d * Math.sin(cam.yaw), v.eye + cam.lift, d * Math.cos(cam.yaw));
+    // the lens orbits the trunk, or a place the path names (cx, cz from the trunk)
+    const cx = v.pivot + (cam.cx ?? 0);
+    const cz = cam.cz ?? 0;
+    camera.position.set(cx + d * Math.sin(cam.yaw), v.eye + cam.lift, cz + d * Math.cos(cam.yaw));
     // an upright screen looks higher still when it looks up, so the tree stays under the words
-    camera.lookAt(v.pivot, v.eye + cam.lift * 0.35 + (cam.tilt ?? 0) * (v.narrow ? 1.55 : 1), 0);
+    camera.lookAt(cx, v.eye + cam.lift * 0.35 + (cam.tilt ?? 0) * (v.narrow ? 1.55 : 1), cz);
+    if (cam.roll) camera.rotateZ(cam.roll);
     camera.setViewOffset(v.W, v.H, v.W / 2 - v.axisX - (cam.shift ?? 0) * v.W, v.H / 2 - v.horizon * v.H, v.W, v.H);
     camera.updateMatrixWorld();
     sky.mesh.position.copy(camera.position);
@@ -210,10 +319,17 @@ function createEngine({ phone, calm, look = LOOK }) {
       lantern.tick(calm ? 4.2 : now / 1000, wick);
     }
     land.setPool(cam.yaw, 0.15 + 0.85 * wick, at, !!at);
+    // the gnomes of this part of the page's path: the keeper by the lantern, the others on their spots
+    let scene = '';
+    for (const [from, name] of st.cast ?? []) if (cam.k >= from) scene = name;
+    if (cast.play(scene)) st.dirty = true;
+    if (cast.place(at, cam.yaw, calm ? 4.2 : now / 1000)) st.dirty = true;
   }
 
-  function draw(now) {
+  function draw(now, exposure = null) {
+    lightNow(now);
     applyAir();
+    if (exposure !== null) pipeline.exposure(exposure); // a director's own (the night)
     renderer.info.reset();
     pipeline.render(scene, camera, { sun: null, shafts: 0, seed: calm ? 7 : (Math.floor((now / 1000) * 24) % 61) * 17.3, shadows: !phone || st.frame % 2 === 0 || st.dirty, near: true });
     st.frame += 1;
@@ -235,7 +351,7 @@ function createEngine({ phone, calm, look = LOOK }) {
 
   // a slow device gets a smaller picture and less grass; one still too slow gets the flat drawing instead
   function watch(dt) {
-    if (calm || st.frame < 90 || document.hidden) return;
+    if (calm || st.frame < 90 || document.hidden || st.skew) return; // a pumped page says nothing about the machine's speed
     st.times.push(dt);
     if (st.times.length < 90) return;
     const sorted = [...st.times].sort((a, b) => a - b);
@@ -277,9 +393,8 @@ function createEngine({ phone, calm, look = LOOK }) {
     }
     lights.turn(0, 1, v.key);
     land.setPool(0, v.pool[2], v.pool);
-    pipeline.exposure(v.exposure);
     if (!warm()) return;
-    draw(now);
+    draw(now, v.exposure);
     st.dirty = false;
     st.director.after?.(v);
     if (st.host && st.readyFor !== st.host) {
@@ -297,6 +412,7 @@ function createEngine({ phone, calm, look = LOOK }) {
     const hidden = st.tree?.group;
     if (hidden) hidden.visible = false;
     lantern.group.visible = false;
+    cast.group.visible = false;
     uniforms.uGrowTime.value = 1e9;
     st.growStart = 0;
     st.sized = '';
@@ -314,6 +430,7 @@ function createEngine({ phone, calm, look = LOOK }) {
         st.director = null;
         d.dispose();
         if (hidden) hidden.visible = true;
+        cast.group.visible = true;
         pipeline.exposure(look.grade.exposure);
         lights.turn(0);
         land.setPool(0, 1);
@@ -331,6 +448,18 @@ function createEngine({ phone, calm, look = LOOK }) {
 
   function loop(now) {
     st.raf = requestAnimationFrame(loop);
+    frame(now + st.skew);
+  }
+
+  /** Runs `ms` of the scene at once, sixty frames to the second, on its own clock: for looking at a page that is given
+      no frames of its own (a browser pane that is out of sight). Nothing on the site calls it. */
+  function pump(ms = 1000) {
+    let t = performance.now() + st.skew;
+    for (let left = ms; left > 0; left -= 16) frame((t += 16));
+    st.skew += ms;
+  }
+
+  function frame(now) {
     if (st.held) return; // a screen that is out of sight asks for no frames
     const elapsed = Math.max(0, (now - st.last) / 1000);
     const dt = Math.min(0.05, elapsed);
@@ -340,7 +469,6 @@ function createEngine({ phone, calm, look = LOOK }) {
       return;
     }
     if (!st.view || !st.tree || !warm()) return;
-    if (st.readyFor === st.host && !document.hidden && window.scrollY > st.view.H * st.reach) return; // the first screen, and the journey after it, has scrolled away
     if (!st.arrivedAt && st.host) {
       // over its own still the scene takes up as it stands (lit, in place); elsewhere it arrives
       st.arrivedAt = st.host.still ? now - 60000 : now;
@@ -349,7 +477,35 @@ function createEngine({ phone, calm, look = LOOK }) {
       else rig.arrive(now);
     }
     const cam = rig.step(now, dt);
+    if (Math.abs(cam.mist - st.mist) > 1e-4) {
+      st.mist = cam.mist;
+      st.dirty = true;
+    }
+    if (Math.abs(cam.soft - st.soft) > 1e-3) {
+      st.soft = cam.soft;
+      pipeline.soften(cam.soft);
+      st.dirty = true;
+    }
+    // a view that changed in plain sight is passed over to
+    if (st.was) {
+      if (!st.wasAt) st.wasAt = now;
+      const k = (now - st.wasAt) / 1000;
+      if (k >= 1) st.was = st.eased = null;
+      else {
+        const e = k * k * (3 - 2 * k);
+        st.eased = { ...st.view };
+        for (const f of VIEW) st.eased[f] = st.was[f] + (st.view[f] - st.was[f]) * e;
+      }
+      st.dirty = true;
+    }
     let growing = false;
+    if (st.scrubTotal && !st.growStart) {
+      const g = cam.grow >= 0.999 ? 1e9 : Math.max(0, cam.grow) * st.scrubTotal;
+      if (g !== uniforms.uGrowTime.value) {
+        uniforms.uGrowTime.value = g;
+        growing = true;
+      }
+    }
     if (st.growStart) {
       const t = now - st.growStart;
       if (t < st.growTotal) {
@@ -362,7 +518,7 @@ function createEngine({ phone, calm, look = LOOK }) {
         if (st.pending) show(st.pending.grown, { key: st.pending.key });
       }
     }
-    if (calm && !st.dirty && !growing && !cam.moved) return;
+    if (calm && !st.dirty && !growing && !cam.moved && !hour.to) return;
     if (!calm) {
       const seconds = (now - st.t0) / 1000;
       uniforms.uWindTime.value = seconds;
@@ -370,10 +526,12 @@ function createEngine({ phone, calm, look = LOOK }) {
     }
     place(cam);
     light(now, cam);
-    // the light lowers along the journey, so the words stay readable over the blossom
-    if (st.view?.stage && !st.director) pipeline.exposure(look.grade.exposure * (1 - 0.1 * smooth(0.9, 2.4, cam.k)));
     draw(now);
     st.dirty = false;
+    if (fixed && !st.on) {
+      st.on = true;
+      worldBox().classList.add('on');
+    }
     st.host?.onFrame?.(cam);
     if (st.host && st.readyFor !== st.host) {
       st.readyFor = st.host;
@@ -400,7 +558,9 @@ function createEngine({ phone, calm, look = LOOK }) {
   }
 
   function attach(box, host) {
-    box.appendChild(canvas);
+    // the page's one orchard keeps its own box behind every screen; any other scene is drawn in the box it is given
+    const into = fixed ? worldBox() : box;
+    if (canvas.parentNode !== into) into.appendChild(canvas);
     st.host = host;
     st.dirty = true;
     if (!st.raf && !st.lost) {
@@ -412,6 +572,11 @@ function createEngine({ phone, calm, look = LOOK }) {
   function detach(host) {
     if (st.host !== host) return;
     st.host = null;
+    if (fixed) {
+      // the orchard stays, and goes on being drawn: the next screen takes it up as it stands
+      st.pending = null;
+      return;
+    }
     cancelAnimationFrame(st.raf);
     st.raf = 0;
     st.growStart = 0;
@@ -452,9 +617,23 @@ function createEngine({ phone, calm, look = LOOK }) {
     get placed() {
       return !!st.view;
     },
-    /** How many screens down the page this scene is still seen (the first screen alone, or the journey after it). */
-    reach(n) {
-      st.reach = n;
+    settled,
+    /** Which gnomes are out and how far up each has come (for the checks). */
+    cast: () => cast.state(),
+    /** The gnomes of the page: [[from, scene], ...] along its path (gnome.js, SCENES), or null for none. */
+    casting(list) {
+      st.cast = list;
+      st.dirty = true;
+    },
+    hour: setHour,
+    nightfall,
+    /** How far the frame has gone to haze, 0..1. */
+    get mist() {
+      return st.mist;
+    },
+    /** It has drawn at least one frame. */
+    get drawn() {
+      return st.on || st.frame > 0;
     },
     wake() {
       st.dirty = true;
@@ -468,6 +647,7 @@ function createEngine({ phone, calm, look = LOOK }) {
       }
     },
   };
+  engine.pump = pump;
   return engine;
 }
 
@@ -481,7 +661,7 @@ export function engineFor(kind = 'main') {
   let engine = engines[kind];
   if (engine?.slow) throw new Error('this device draws the orchard too slowly');
   if (engine && !engine.lost) return engine;
-  engine = engines[kind] = createEngine({ phone: document.documentElement.clientWidth < 700, calm: reduced(), look: LOOKS[kind] ?? LOOK });
+  engine = engines[kind] = createEngine({ phone: smallDevice(), calm: reduced(), look: LOOKS[kind] ?? LOOK, fixed: kind === 'main' });
   if (kind === 'main') globalThis.__scene = engine;
   return engine;
 }

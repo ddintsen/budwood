@@ -1,23 +1,27 @@
-// The 3D scene of a screen: the tree standing in its orchard (engine.js), turned by dragging or with the "Turn the
-// tree" control (a raffia cord with a knot for its thumb), with paper tags and pick rings in the page, each hung from a
-// point of the wood that is projected to the screen after every frame. The first screen is a composed stage taken from
-// the art direction; every other screen lets its words decide where the tree stands, as in the flat drawing.
+// The 3D scene of a screen. The orchard itself is one picture behind every page (engine.js keeps its canvas in a box of
+// its own for as long as the page lives); a screen takes it up, says which tree stands in it, where the lens is (its
+// shot, shots.js) and what hangs on the wood: paper tags, pick rings, and short notes, each from a point of the tree
+// that is projected to the screen after every frame. The tree is turned by dragging or with the "Turn the tree"
+// control (a raffia cord with a knot for its thumb). A page with a composed shot (`stage`) uses the first screen's
+// level lens; every other screen lets its words decide where the tree stands, as in the flat drawing.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { fitTree, placeTags } from '../scene/layout.js';
-import { groundBand, measure, reduced } from '../scene/measure.js';
+import { groundBand, measure, phoneNow, reduced } from '../scene/measure.js';
 import { motionStore } from '../store.js';
 import { stageFor, stageTag } from '../scene/place.js';
 import { TagCard } from '../scene/TagCard.jsx';
 import { engineFor } from './engine.js';
-import { JOURNEY_END } from './rig.js';
+import { shotOf } from './shots.js';
 import { memory } from './growth.js';
 import { K } from './geometry.js';
 
 const interactive = 'a,button,input,select,textarea,label,summary,.tag,.sheet,.rings,[role=listbox],[role=option],[data-nodrag],form';
+/** Where a tree's name stands: on its trunk, a little over the grass (the tree's own measure). */
+const FOOT = [0, 0.5, 0];
 
 /** A young tree stands smaller in the orchard instead of filling the screen. */
 function standing(fit, grown, env) {
-  const most = (env.H * (env.room ? 0.8 : env.phone ? 0.5 : 0.64)) / 3.6; // px per world unit
+  const most = (env.H * (env.phone ? 0.5 : 0.64)) / 3.6; // px per world unit
   const ppu = fit.scale / K;
   if (ppu <= most) return fit;
   const scale = most * K;
@@ -34,8 +38,15 @@ const onCord = (w, t) => {
   return [u * u * 7 + 2 * u * t * (w / 2) + t * t * (w - 7), u * u * 19 + 2 * u * t * 34 + t * t * 19];
 };
 
-export default function Scene3D({ grown, silhouette = false, label, tags = [], pick = null, animKey = '', className = '', motion = null, onReady, onFail, ghost = false, stage = false, bare = false, flight = null, frame: shape = null }) {
+export default function Scene3D({ grown, silhouette = false, label, name = '', tags = [], notes = [], pick = null, animKey = '', className = '', motion = null, onReady, onFail, onLens, ghost = false, shot = 'about', scrub = false, cord: withCord = null, frame: shape = null }) {
+  const set = shotOf(shot, typeof innerWidth === 'number' && phoneNow());
+  const stage = !!set.stage;
+  const turnable = withCord ?? !stage;
   const boxRef = useRef(null);
+  const noteRefs = useRef([]);
+  const nameRef = useRef(null);
+  const chosenRef = useRef(null);
+  const noted = useRef([]);
   const engineRef = useRef(null);
   const tagRefs = useRef([]);
   const twineRefs = useRef([]);
@@ -45,7 +56,7 @@ export default function Scene3D({ grown, silhouette = false, label, tags = [], p
   const hung = useRef([]);
   const seen = useRef({ grown: null, key: '' });
   const calls = useRef({});
-  calls.current = { onReady, onFail };
+  calls.current = { onReady, onFail, onLens };
   const [view, setView] = useState({ W: 1440, H: 900, fit: null, stage: null, tags: [] });
   const [shown, setShown] = useState(0); // counts trees the engine has put up
   const tagKey = tags.map((t) => `${t.union}|${t.name}|${t.origin}`).join(';');
@@ -65,7 +76,7 @@ export default function Scene3D({ grown, silhouette = false, label, tags = [], p
   useLayoutEffect(() => {
     let engine;
     try {
-      engine = engineFor(stage ? 'day' : 'main');
+      engine = engineFor('main');
     } catch (error) {
       console.warn('3D scene unavailable', error);
       calls.current.onFail?.();
@@ -75,7 +86,7 @@ export default function Scene3D({ grown, silhouette = false, label, tags = [], p
     const host = {
       onReady: () => calls.current.onReady?.(),
       onLost: () => calls.current.onFail?.(),
-      still: stage && !bare, // the first screen already shows its still: the live scene takes over as it stands
+      still: shot === 'home', // the first screen already shows its still: the live scene takes over as it stands
       onTree: () => setShown((n) => n + 1),
       onFrame: (cam) => {
         for (const o of hung.current) {
@@ -104,7 +115,15 @@ export default function Scene3D({ grown, silhouette = false, label, tags = [], p
             if (o.twine) o.twine.style.transform = `translate(${dx}px, ${dy}px)`;
           }
         }
-        const deg = (cam.yaw * 180) / Math.PI;
+        // a note stands at its point of the wood, on the side away from the trunk
+        for (const n of noted.current) {
+          const p = engine.project(n.anchor);
+          n.el.style.translate = `${p[0].toFixed(1)}px ${p[1].toFixed(1)}px`;
+          // the word of a ring stands on the side that has room for it
+          if (n.turns) n.el.classList.toggle('left', p[0] > innerWidth - 170);
+        }
+        calls.current.onLens?.(cam);
+        const deg = ((cam.own ?? cam.yaw) * 180) / Math.PI;
         knot(deg);
         const range = rangeRef.current;
         if (range && document.activeElement !== range) {
@@ -132,22 +151,8 @@ export default function Scene3D({ grown, silhouette = false, label, tags = [], p
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', up);
     window.addEventListener('keydown', key);
-    // on the composed first screen the scroll walks the lens in
-    engine.reach(stage ? (flight ? 99 : 8.4) : 1);
-    const walk = () => {
-      // an inner page flies the lens along the same path as the journey of the home page, from one end of the page to the other
-      const total = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const k = flight ? flight[0] + (window.scrollY / total) * (flight[1] - flight[0]) : stage ? window.scrollY / Math.max(1, window.innerHeight) : 0;
-      rig.scroll(k);
-      if (stage && !flight) document.documentElement.style.setProperty('--away', Math.min(1, k * 4).toFixed(3));
-    };
-    window.addEventListener('scroll', walk, { passive: true });
-    walk();
     engine.attach(boxRef.current, host);
     return () => {
-      window.removeEventListener('scroll', walk);
-      document.documentElement.style.removeProperty('--away');
-      rig.scroll(0);
       window.removeEventListener('pointerdown', down);
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
@@ -155,10 +160,34 @@ export default function Scene3D({ grown, silhouette = false, label, tags = [], p
       window.removeEventListener('keydown', key);
       rig.up(performance.now());
       hung.current = [];
+      noted.current = [];
       engine.detach(host);
       engineRef.current = null;
     };
   }, []);
+
+  // ---- the shot: the path the scroll walks on this page, and the hour of the place
+  useLayoutEffect(() => {
+    const engine = engineRef.current;
+    if (!engine) return undefined;
+    const rig = engine.rig;
+    const screens = set.unit === 'screens';
+    const walk = () => {
+      // the home page counts its flight in screens; any other page walks its path from its top to its end
+      const total = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      rig.scroll(screens ? window.scrollY / Math.max(1, window.innerHeight) : Math.min(1, window.scrollY / Math.max(total, window.innerHeight * 0.6)));
+    };
+    rig.path(set.path);
+    walk();
+    engine.hour(set.hour);
+    engine.casting(set.cast ?? null);
+    window.addEventListener('scroll', walk, { passive: true });
+    window.addEventListener('resize', walk);
+    return () => {
+      window.removeEventListener('scroll', walk);
+      window.removeEventListener('resize', walk);
+    };
+  }, [shot]);
 
   // ---- the tree, and what moves when the chain has changed it
   useEffect(() => {
@@ -176,7 +205,7 @@ export default function Scene3D({ grown, silhouette = false, label, tags = [], p
     if (same && S.grown === grown) return;
     S.grown = grown;
     S.key = animKey;
-    engine.show(grown, { plan, key: animKey }).catch((error) => {
+    engine.show(grown, { plan, key: animKey, scrub }).catch((error) => {
       console.warn('3D tree failed', error);
       calls.current.onFail?.();
     });
@@ -191,7 +220,7 @@ export default function Scene3D({ grown, silhouette = false, label, tags = [], p
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const env = measure(groundBand());
-        Object.assign(env, { skyGap: 32, maxSink: env.room ? 0 : 420 });
+        Object.assign(env, { skyGap: 32, maxSink: env.horizon ? 0 : 420 });
         if (stage) {
           const set = stageFor(env);
           // the page's own things (the card on the table, the cord) are placed from the same numbers
@@ -263,8 +292,17 @@ export default function Scene3D({ grown, silhouette = false, label, tags = [], p
       if (els?.hit) list.push({ hit: els.hit, mark: els.mark, anchor: [built.mids[ring.index * 3], built.mids[ring.index * 3 + 1], built.mids[ring.index * 3 + 2]] });
     }
     hung.current = list.filter((o) => !o.fixed || (o.path && o.dot));
+    // a note stands at a union of the tree, or at a place of its own in the orchard (`at`: x, height, depth)
+    noted.current = notes
+      .map((n, i) => ({ el: noteRefs.current[i], a: n.at ?? (built.anchors[n.union] && [built.anchors[n.union].x, built.anchors[n.union].y, built.anchors[n.union].z]) }))
+      .filter((n) => n.el && n.a)
+      .map((n) => ({ el: n.el, anchor: n.a }));
+    // what the page's words are about is said on the tree itself: its name at the foot, the chosen branch at its ring
+    if (nameRef.current) noted.current.push({ el: nameRef.current, anchor: FOOT });
+    const chosen = pick && rings.find((r) => r.id === pick.selected);
+    if (chosenRef.current && chosen) noted.current.push({ el: chosenRef.current, turns: true, anchor: [built.mids[chosen.index * 3], built.mids[chosen.index * 3 + 1], built.mids[chosen.index * 3 + 2]] });
     engine.wake();
-  }, [view, rings, shown]);
+  }, [view, rings, shown, notes.length, name, pick?.selected]);
 
   const size = rings.length > 60 ? 6 : rings.length > 40 ? 8 : 12;
   // a finger covers many rings of a full crown: a tap picks the ring nearest to it (a click with no position, from the keyboard or a test, goes to its own ring)
@@ -303,6 +341,7 @@ export default function Scene3D({ grown, silhouette = false, label, tags = [], p
   };
   // the first screen's tag is already hanging on the still: it stays; elsewhere tags wait for the scene
   const waiting = ghost && !stage;
+  const chosenId = pick && fit && rings.some((r) => r.id === pick.selected) ? pick.selected : null;
   const rope = `M7 19Q${cordWidth / 2} 34 ${cordWidth - 7} 19`;
   const [kx, ky] = onCord(cordWidth, 0.5);
 
@@ -321,6 +360,29 @@ export default function Scene3D({ grown, silhouette = false, label, tags = [], p
           />
         );
       })}
+      {notes.length > 0 && (
+        <ul class={`notes${ghost ? ' ghost' : ''}`} aria-hidden="true">
+          {notes.map((n, i) => (
+            <li key={n.text} ref={(el) => (noteRefs.current[i] = el)} class={n.left ? 'left' : undefined}>
+              <span>{n.text}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {(name || chosenId != null) && !stage && (
+        <div class={`notes caps${ghost ? ' ghost' : ''}`} aria-hidden="true">
+          {name && (
+            <p ref={nameRef} class="cap-name">
+              <span>{name}</span>
+            </p>
+          )}
+          {chosenId != null && (
+            <p ref={chosenRef} key={chosenId}>
+              <span>Branch {chosenId}</span>
+            </p>
+          )}
+        </div>
+      )}
       <svg class={`twine${waiting ? ' ghost' : ''}`} aria-hidden="true" focusable="false">
         {view.tags.map((t, i) =>
           t.place ? (
@@ -360,23 +422,18 @@ export default function Scene3D({ grown, silhouette = false, label, tags = [], p
           </g>
         </svg>
       )}
-      <label class={`turn${stage ? ' staged' : ''}${ghost ? ' ghost' : ''}`} data-nodrag style={view.stage ? { left: `${view.stage.cord.x}px`, top: `${view.stage.cord.y - 22}px` } : undefined}>
+      {turnable && <label class={`turn${stage ? ' staged' : ''}${ghost ? ' ghost' : ''}`} data-nodrag style={view.stage ? { left: `${view.stage.cord.x}px`, top: `${view.stage.cord.y - 22}px` } : undefined}>
         <span class="cord" style={{ width: `${cordWidth}px` }}>
           <svg viewBox={`0 0 ${cordWidth} 44`} width={cordWidth} height="44" aria-hidden="true" focusable="false">
-            <path class="fray" d={`M8 19q-6-3-9-8M8 19q-8 0-11 1M8 19q-5 4-8 11M9 20q-2 6-2 12`} />
-            <path class="fray" d={`M${cordWidth - 8} 19q6-3 9-8M${cordWidth - 8} 19q8 0 11 1M${cordWidth - 8} 19q5 4 8 11M${cordWidth - 9} 20q2 6 2 12`} />
             <path class="rope" d={rope} />
-            <path class="lay" d={rope} />
-            <path class="wrap" d={`M12 16.5v7M16 17v7M${cordWidth - 12} 16.5v7M${cordWidth - 16} 17v7`} />
             <g ref={knotRef} transform={`translate(${kx} ${ky})`}>
-              <circle class="knot" r="7.5" />
-              <path class="wrap" d="M-6-3.5Q0 1 6-4.5M-7 1.5Q0 6 7 .5M-3.500 6.500Q1 3 5 5.500" />
+              <rect class="knot" x="-5.5" y="-5.5" width="11" height="11" transform="rotate(45)" />
             </g>
           </svg>
           <input ref={rangeRef} type="range" min={-limit} max={limit} step="2" defaultValue="0" onInput={(e) => turn(Number(e.currentTarget.value))} />
         </span>
         <span class="word">Turn the tree</span>
-      </label>
+      </label>}
     </>
   );
 }

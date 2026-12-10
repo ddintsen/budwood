@@ -1,7 +1,9 @@
-// What is real today, said plainly, copied from Signal-A's recognitions page: a nearly empty white screen, a hairline,
-// a small label at the left and a table of ruled lines at the right: what it is in capitals, how it stands beside it.
+// What is real today, said plainly: the claim on the first screen, then two tables of ruled rows on the centre axis of
+// the orchard at dawn: what a thing is, and how it stands or where it can be checked.
 import { CONFIG, PREVIEW, realmURL } from '../config.js';
-import { useInk, useTitle } from './common.jsx';
+import { Scene } from '../scene/Scene.jsx';
+import { SAMPLE_GROWN, SAMPLE_LABEL } from '../trees.js';
+import { useTitle } from './common.jsx';
 import { toHost } from '../base.js';
 
 const LEDGER = PREVIEW
@@ -36,52 +38,56 @@ const CHECKS = [
 
 function Table({ id, label, children }) {
   return (
-    <section class="pf-block" aria-labelledby={id}>
+    <section class="band" aria-labelledby={id}>
       <h2 id={id}>{label}</h2>
-      <ul>{children}</ul>
+      <ul class="rows">{children}</ul>
     </section>
   );
 }
 
 export function Proof() {
   useTitle('Proof');
-  useInk();
   return (
-    <main id="main" class="pf" tabIndex={-1}>
-      <div class="pf-first">
-        <h1>What is real today.</h1>
-        <p>{PREVIEW ? 'Nothing on this site is read from a chain yet.' : 'The orchard on this site is read from the Onyx testnet.'}</p>
-      </div>
-      <Table id="pf-state" label="How it stands">
-        {LEDGER.map(([item, state]) => (
-          <li key={item}>
-            <b>{item}</b>
-            <span>{state}</span>
-          </li>
-        ))}
-      </Table>
-      <Table id="pf-check" label={PREVIEW ? 'How you will check it' : 'Check it yourself'}>
-        {PREVIEW && (
-          <li>
-            <b>On gnoweb</b>
-            <span>Once the contract is uploaded, this page will give its address, where its source is readable, and the hash of the first real actions.</span>
-          </li>
-        )}
-        {CHECKS.map(([item, words, href, full]) => (
-          <li key={item}>
-            <b>{item}</b>
-            {href ? (
-              <a href={href} title={full} {...(/^https?:/.test(href) ? { target: '_blank', rel: 'noreferrer' } : {})}>
-                {words}
-              </a>
-            ) : (
-              <span class="pf-hash" title={full}>
-                {full}
-              </span>
-            )}
-          </li>
-        ))}
-      </Table>
-    </main>
+    <>
+      <Scene grown={SAMPLE_GROWN} shot="proof" label={SAMPLE_LABEL} />
+      <main id="main" class="page chapter" tabIndex={-1}>
+        <header class="open">
+          <h1 class="rise">What is real today.</h1>
+          <p class="lead rise" style={{ '--i': 1 }}>
+            {PREVIEW ? 'Nothing on this site is read from a chain yet.' : 'The orchard on this site is read from the Onyx testnet.'}
+          </p>
+        </header>
+        <Table id="pf-state" label="How it stands">
+          {LEDGER.map(([item, state]) => (
+            <li key={item}>
+              <b>{item}</b>
+              <span>{state}</span>
+            </li>
+          ))}
+        </Table>
+        <Table id="pf-check" label={PREVIEW ? 'How you will check it' : 'Check it yourself'}>
+          {PREVIEW && (
+            <li>
+              <b>On gnoweb</b>
+              <span>Once the contract is uploaded, this page will give its address, where its source is readable, and the hash of the first real actions.</span>
+            </li>
+          )}
+          {CHECKS.map(([item, words, href, full]) => (
+            <li key={item}>
+              <b>{item}</b>
+              {href ? (
+                <a class="textlink" href={href} title={full} {...(/^https?:/.test(href) ? { target: '_blank', rel: 'noreferrer' } : {})}>
+                  {words}
+                </a>
+              ) : (
+                <span class="hash" title={full}>
+                  {full}
+                </span>
+              )}
+            </li>
+          ))}
+        </Table>
+      </main>
+    </>
   );
 }

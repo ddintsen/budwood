@@ -1,400 +1,249 @@
-// The home page is one camera flight over a fixed 3D orchard: the scroll drives the lens, and each stop is a copy of one
-// master (docs/design/COPY-MAP.md): EverSwap, then Atmos, the Symphony of Vines, Seasats and The Sea We Breathe.
-// After the flight comes the painted wish tree (wishtree.jsx), and the footer of the site closes the page.
+// The home page is one flight through the orchard. The scroll moves the lens (scene3d/shots.js, HOME) and the page
+// only says which words stand on the picture at each stretch of it: the name on the first screen, then five chapters,
+// the same five the diamonds at the left edge count. Nothing here is a picture: the cloud the lens passes through, the
+// tree that grows while you scroll and the wish tree at the end are all the one live scene.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Scene } from '../scene/Scene.jsx';
 import { Link } from '../router.jsx';
-import { growTree, SAMPLE, number } from '../trees.js';
-import { useAsync } from '../store.js';
-import { chain } from '../boot.js';
+import { growTree, SAMPLE } from '../trees.js';
 import { useTitle } from './common.jsx';
-import { WishTree } from './wishtree.jsx';
-import cloud1 from '../assets/flight/cloud-1.webp';
-import cloud2 from '../assets/flight/cloud-2.webp';
-import cloud3 from '../assets/flight/cloud-3.webp';
-import gate from '../assets/flight/gate.webp';
-import young from '../assets/plates/young-tile.webp';
-import grafted from '../assets/plates/grafted-tile.webp';
-import sapling from '../assets/plates/gen-3-tile.webp';
-import night from '../assets/nursery/night-wide.webp';
+import { WISHES } from '../wishes.js';
+import { wishTree } from '../wishtree.js';
+import { BlockNow } from './parts.jsx';
 
 const { grown } = growTree(SAMPLE, 0);
 
-/** The stops of the flight, in screens of scrolling: the stretch over which each one lives. */
-const STOPS = { hero: [0, 1.15], sky: [0.55, 2.65], gate: [1.75, 4.05], away: [3.65, 6.25], say: [5.7, 7.2] };
-/** The four moves from stop to stop. Each is the lens travelling, never one picture fading into another:
- * into the cloud, down out of it to the gate, through the gate, and the head tilting up to the sky. */
-const MOVES = [
-  [0.25, 1.15],
-  [1.75, 2.65],
-  [3.1, 4.05],
-  [5.7, 6.55],
+/** The chapters, in screens of scrolling: read from `from` to `to`; the rail brings the page to `at`. */
+const CHAPTERS = [
+  { id: 'graft', n: '01', name: 'Graft', from: 1.3, to: 2.66, at: 2 },
+  { id: 'away', n: '02', name: 'While you were away', from: 3.34, to: 5.8, at: 4.5 },
+  { id: 'orchard', n: '03', name: 'The orchard', from: 6.02, to: 7.36, at: 6.7 },
+  { id: 'pass', n: '04', name: 'Pass it on', from: 7.66, to: 8.86, at: 8.3 },
+  { id: 'wishes', n: '05', name: 'The eight wishes', from: 9.6, to: 99, at: 10.4 },
 ];
-/** Where the rail takes you, in screens. */
-const MARKS = [
-  ['The first screen', 0],
-  ['Graft', 1.45],
-  ['The gate of grafts', 2.95],
-  ['While you were away', 4.8],
-  ['The eight wishes', null],
+const HERO_END = 0.42;
+const SWAP = 9.2; // in the cloud before the last chapter the wish tree takes the sample's place
+const LENGTH = 12; // screens of flight: the last stop of the path. Over the last screen night falls (ui.jsx, Footer)
+/** What is said while the tree grows, and from which screen each line stands. */
+const GROWS = [
+  ['Someone takes a cutting', 0],
+  ['It is bound onto their tree', 4.1],
+  ['They leave one for a stranger', 4.62],
+  ['It grows on while you sleep', 5.12],
 ];
+/** Where the eight wishes float round the crown of the wish tree: [x, height, depth] from the foot of the trunk. */
+const ROUND = [
+  [-6.3, 8.7, 0.6],
+  [-2.4, 11.3, -1.4],
+  [2.2, 11.5, 1.2],
+  [6.0, 9.3, -0.8],
+  [7.0, 6.0, 1.6],
+  [-7.2, 5.4, -1.2],
+  [5.4, 2.9, 2.2],
+  [-5.6, 2.6, 2.4],
+];
+const NOTES = Object.assign(
+  WISHES.map((text, i) => ({ text, at: ROUND[i], left: ROUND[i][0] < 0 })),
+  { label: 'The eight wishes' },
+);
+const NONE = [];
+const POEM = ['Every gift', 'carries a wish', 'for the stranger', 'who takes the cutting', 'and keeps it growing'];
 
-const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const soft = (t) => t * t * (3 - 2 * t);
 const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/* Atmos: banks of cloud that come at the lens. [picture, across, down, where in depth it starts] */
-const CLOUDS = [
-  [cloud1, -36, 20, 0.04],
-  [cloud2, 40, -20, 0.18],
-  [cloud3, -16, 40, 0.33],
-  [cloud1, 34, 30, 0.47],
-  [cloud2, -46, 14, 0.6],
-  [cloud3, 26, 34, 0.74],
-  [cloud1, 34, -36, 0.88],
-];
-
-/* Seasats: pictures hung in the world at different depths. x and y from the middle, z how far off */
-const FRAMES = [
-  { src: young, label: 'Someone takes a cutting', to: '/how#take', x: '36vw', y: '-1vh', z: -1280, w: '34vw' },
-  { src: grafted, label: 'It is bound onto their tree', to: '/how#graft', x: '-30vw', y: '-2vh', z: -1947, w: '30vw' },
-  { src: sapling, label: 'They leave one for a stranger', to: '/how#leave', x: '29vw', y: '-6vh', z: -2780, w: '30vw' },
-  { src: night, label: 'It grows on while you sleep', to: '/how#grows', x: '-27vw', y: '1vh', z: -4300, w: '36vw', wide: true },
-];
-
-/** Dust in the beam of the gate. Runs only while the gate is on the screen. */
-function dust(canvas) {
-  const g = canvas.getContext('2d');
-  if (!g) return { run() {}, stop() {} };
-  const motes = Array.from({ length: 90 }, (_, i) => ({ x: (i * 0.6180339) % 1, y: (i * 0.4142135) % 1, r: 0.6 + ((i * 7) % 11) / 7, v: 0.006 + ((i * 13) % 17) / 1400 }));
-  let frame = 0;
-  const draw = (t) => {
-    const w = (canvas.width = canvas.clientWidth);
-    const h = (canvas.height = canvas.clientHeight);
-    for (const m of motes) {
-      const y = (m.y - (t / 1000) * m.v + 10) % 1;
-      const x = m.x + Math.sin(t / 2600 + m.y * 20) * 0.012;
-      const near = 1 - Math.min(1, Math.hypot(x - 0.52, y - 0.5) * 2.1);
-      g.fillStyle = `rgba(255, 233, 196, ${(near * 0.75).toFixed(3)})`;
-      g.beginPath();
-      g.arc(x * w, y * h, m.r, 0, 7);
-      g.fill();
-    }
-    frame = requestAnimationFrame(draw);
-  };
-  return {
-    run() {
-      if (!frame) frame = requestAnimationFrame(draw);
-    },
-    stop() {
-      cancelAnimationFrame(frame);
-      frame = 0;
-    },
-  };
-}
-
-function Flight() {
-  const box = useRef(null);
-  const motes = useRef(null);
-  useEffect(() => {
-    const el = box.current;
-    if (calm()) {
-      el.setAttribute('data-still', '');
-      return undefined;
-    }
-    const canvas = document.createElement('canvas');
-    canvas.setAttribute('aria-hidden', 'true');
-    motes.current.append(canvas);
-    const air = dust(canvas);
-    const pin = el.querySelector('.fly-pin');
-    const stops = [...el.querySelectorAll('.fx')];
-    const clouds = [...el.querySelectorAll('.clouds .cloud')];
-    const frames = [...el.querySelectorAll('.frame')];
-    const gate = el.querySelector('.gate-set');
-    const airs = [...el.querySelectorAll('.gate-air')];
-    const run = () => {
-      const vh = window.innerHeight;
-      const p = -el.getBoundingClientRect().top / vh;
-      const [u1, u2, u3, u4] = MOVES.map(([a, b]) => soft(clamp((p - a) / (b - a))));
-      const open = clamp(u3 * 1.9); // the leaves of the gate are wide open before the lens is half way
-      const put = (name, v) => el.style.setProperty(name, v.toFixed(4));
-      put('--u1', u1);
-      put('--u2', u2);
-      put('--u3', u3);
-      put('--u4', u4);
-      put('--open', open);
-      put('--in', clamp((u1 - 0.55) / 0.45));
-      put('--veil', soft(clamp(1.15 - Math.abs(u1 - 0.55) / 0.34))); // thickest as the sky takes the first screen's place
-      // a stop is either there or it is not: what changes is where the lens is
-      const shown = { hero: u1 < 0.66, sky: u1 >= 0.55 && u2 < 1, gate: u2 > 0 && u3 < 1, away: u3 > 0 && u4 < 1, say: u4 > 0 };
-      const here = u1 < 0.55 ? 'hero' : u2 < 0.5 ? 'sky' : u3 < 0.5 ? 'gate' : u4 < 0.5 ? 'away' : 'say';
-      const at = {};
-      for (const s of stops) {
-        const name = s.dataset.stop;
-        const [a, b] = STOPS[name];
-        at[name] = clamp((p - a) / (b - a));
-        // the place beyond the gate is not seen through the closed iron: it comes up as the leaves part
-        s.style.setProperty('--o', !shown[name] ? '0' : name === 'away' ? clamp((u3 - 0.22) / 0.3).toFixed(3) : '1');
-        s.style.setProperty('--t', at[name].toFixed(3));
-        s.classList.toggle('on', name === here);
-        s.classList.toggle('off', !shown[name]);
-      }
-      if (shown.sky || (u1 > 0 && u1 < 1)) {
-        clouds.forEach((c, i) => {
-          const [, x, y, from] = CLOUDS[i];
-          const z = (from + at.sky * 1.5) % 1; // 0 far, 1 past the lens
-          const size = 0.28 + z * z * 3.1;
-          c.style.transform = `translate(-50%, -50%) translate(${(x * size).toFixed(2)}vw, ${(y * size).toFixed(2)}vh) scale(${size.toFixed(3)})`;
-          c.style.opacity = (0.84 * Math.min(1, z / 0.2) * Math.min(1, (1 - z) / 0.22)).toFixed(3);
-        });
-      }
-      if (shown.away) {
-        frames.forEach((f, i) => {
-          const z = FRAMES[i].z + at.away * 3200;
-          f.style.setProperty('--z', `${z.toFixed(0)}px`);
-          f.style.setProperty('--k', ((1000 - Math.min(z, 600)) / 1000).toFixed(3)); // undoes the depth for the label
-          f.style.opacity = (clamp((z + 3000) / 700) * clamp((460 - z) / 260)).toFixed(3);
-          f.style.pointerEvents = z > -900 && z < 300 ? 'auto' : 'none';
-        });
-      }
-      // as the leaves open, the light of the gate parts too: a soft glow of the next place widens in the doorway
-      let doorway = '';
-      if (shown.gate && open > 0) {
-        const r = gate.getBoundingClientRect();
-        const o = pin.getBoundingClientRect();
-        const x = (r.left - o.left + r.width * 0.64).toFixed(1);
-        const y = (r.top - o.top + r.height * 0.56).toFixed(1);
-        const rx = (r.width * (0.04 + 0.62 * open * open)).toFixed(1);
-        const ry = (r.height * (0.3 + 0.75 * open)).toFixed(1);
-        doorway = `radial-gradient(${rx}px ${ry}px at ${x}px ${y}px, rgba(0,0,0,${(1 - Math.min(1, open * 2.5)).toFixed(3)}) 35%, #000 100%)`;
-      }
-      for (const layer of airs) {
-        layer.style.maskImage = doorway;
-        layer.style.webkitMaskImage = doorway;
-      }
-      // the world behind turns to the old brown light of the gate, then to the dusk beyond it
-      const g = u2 * (1 - clamp(u3 * 1.4));
-      const dusk = u3 * (1 - u4);
-      const tone = [];
-      if (g > 0.01) tone.push(`sepia(${(0.96 * g).toFixed(2)}) hue-rotate(${(-9 * g).toFixed(1)}deg) saturate(${(1 + 0.12 * g).toFixed(2)}) brightness(${(1 - 0.38 * g).toFixed(2)}) contrast(${(1 + 0.1 * g).toFixed(2)})`);
-      if (dusk > 0.01) tone.push(`saturate(${(1 - 0.62 * dusk).toFixed(2)}) brightness(${(1 - 0.14 * dusk).toFixed(2)})`);
-      const world = document.querySelector('.scene');
-      if (world) world.style.filter = tone.join(' ');
-      if (shown.gate) air.run();
-      else air.stop();
-    };
-    run();
-    window.addEventListener('scroll', run, { passive: true });
-    window.addEventListener('resize', run);
-    return () => {
-      air.stop();
-      canvas.remove();
-      document.querySelector('.scene')?.style.removeProperty('filter');
-      window.removeEventListener('scroll', run);
-      window.removeEventListener('resize', run);
-    };
-  }, []);
-
-  // a keyboard that reaches a link in a stop that is out of sight is taken to it
-  const bring = (screens) => () => {
-    const el = box.current;
-    if (el.hasAttribute('data-still')) return;
-    const top = window.scrollY + el.getBoundingClientRect().top;
-    if (Math.abs((window.scrollY - top) / window.innerHeight - screens) > 0.5) window.scrollTo({ top: top + screens * window.innerHeight, behavior: 'auto' });
-  };
-
-  const list = useAsync(() => chain.list(0, 1), []);
-  const table = useAsync(() => chain.table(0, 1), []);
-
-  return (
-    <div class="fly" ref={box}>
-      <div class="fly-pin">
-        {/* 1. EverSwap: the name huge across the middle, in front of the tree; one line at the top, one cue under the name */}
-        <section class="fx fx-hero on" data-stop="hero" aria-label="Budwood">
-          <h1>Leave something that keeps growing.</h1>
-          <p class="hero-name" aria-hidden="true">
-            Budwood
-          </p>
-          <p class="start" aria-hidden="true">
-            Scroll to start
-          </p>
-        </section>
-
-        {/* 2. Atmos: flying through banks of cloud; the name of the chapter, a ring of words turning beside it, one pill */}
-        <section class="fx fx-sky" data-stop="sky" aria-labelledby="graft-sky" onFocusIn={bring(1.45)}>
-          <div class="wash" />
-          <div class="clouds" aria-hidden="true">
-            {CLOUDS.map(([src], i) => (
-              <img key={i} class="cloud" src={src} alt="" width="1100" height="620" loading="lazy" decoding="async" />
-            ))}
-          </div>
-          <div class="sky-title">
-            <h2 id="graft-sky">Graft</h2>
-            <svg class="orbit" viewBox="0 0 200 200" aria-hidden="true">
-              <path id="orbit-path" d="M100 100m-80 0a80 80 0 1 1 160 0a80 80 0 1 1-160 0" fill="none" />
-              <text>
-                <textPath href="#orbit-path" textLength="496" lengthAdjust="spacing">
-                  CUT A BRANCH · BIND IT TO YOUR TREE ·
-                </textPath>
-              </text>
-            </svg>
-          </div>
-          <Link class="sky-go" href="/tree/4?pick=1">
-            Cut a branch
-          </Link>
-        </section>
-
-        {/* 3. The Symphony of Vines: dusk the colour of an old print, a garden gate in silhouette, dust in the beam; the lens goes through the iron */}
-        <section class="fx fx-gate" data-stop="gate" aria-labelledby="gate-title" onFocusIn={bring(2.85)}>
-          <div class="gate-air">
-            <div class="gate-light" />
-          </div>
-          {/* one drawing, cut in three: the wall with its post, and the two leaves that swing open */}
-          <div class="gate-set" aria-hidden="true">
-            {['wall', 'left', 'right'].map((part) => (
-              <img key={part} class={`gate-iron gate-${part}`} src={gate} alt="" width="1536" height="1024" loading="lazy" decoding="async" />
-            ))}
-          </div>
-          <div class="gate-air">
-            <div class="gate-rays" />
-            <div class="motes" ref={motes} />
-            <div class="gate-grain" />
-          </div>
-          <div class="gate-words">
-            <h2 id="gate-title">
-              <small>The </small>orchard of grafts
-            </h2>
-            <p>Walk in. Every branch here came to its tree from somebody else.</p>
-            <Link class="gate-go" href="/orchard">
-              Enter the orchard
-            </Link>
-          </div>
-        </section>
-
-        {/* 4. Seasats: pictures with small labels hung at different depths; the lens glides past them. No plates. */}
-        <section class="fx fx-away" data-stop="away" aria-labelledby="away-title" onFocusIn={bring(4.8)}>
-          <div class="away-grade" />
-          <svg class="away-path" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="away-earth" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#e8d9c4" stop-opacity="0.1" />
-                <stop offset="0.3" stop-color="#bfae98" stop-opacity="0.5" />
-                <stop offset="1" stop-color="#2a2622" stop-opacity="0.92" />
-              </linearGradient>
-            </defs>
-            <path d="M495 0 C 488 90, 468 150, 436 215 C 392 300, 340 355, 292 400 L 708 400 C 660 355, 608 300, 564 215 C 532 150, 512 90, 505 0 Z" fill="url(#away-earth)" />
-            {[18, 40, 68, 104, 150, 208, 282].map((y, i) => (
-              <ellipse key={y} cx={500 + (i % 2 ? 1 : -1) * i * 3} cy={y} rx={4 + i * i * 2.1 + i * 4} ry={2 + i * 2.1} fill="#e9dcc6" opacity={0.08 + i * 0.018} />
-            ))}
-          </svg>
-          <h2 id="away-title" class="away-title">
-            While you were away
-          </h2>
-          <div class="away-space">
-            {FRAMES.map((f) => (
-              <Link key={f.label} class={`frame${f.wide ? ' frame-wide' : ''}`} href={f.to} style={{ '--x': f.x, '--y': f.y, '--z': `${f.z}px`, '--w': f.w }}>
-                <span>{f.label}</span>
-                <img src={f.src} alt="" loading="lazy" decoding="async" />
-              </Link>
-            ))}
-          </div>
-          <i class="away-bar" aria-hidden="true" />
-        </section>
-
-        {/* 5. The Sea We Breathe: one sentence straight on the sky, a tiny word above it, nothing behind */}
-        <section class="fx fx-say" data-stop="say" aria-labelledby="goes-on" onFocusIn={bring(6.8)}>
-          <div class="say-box">
-            <p class="say-kicker">Pass it on</p>
-            <h2 id="goes-on">A cutting you give away keeps growing in someone else’s hands.</h2>
-            <Link class="say-go" href="/how">
-              See how it works
-            </Link>
-          </div>
-          <div class="gauge">
-            <svg viewBox="0 0 100 100" aria-hidden="true">
-              <circle cx="50" cy="50" r="46" />
-              <circle class="gauge-arc" cx="50" cy="50" r="38" />
-              <path class="gauge-tree" d="M50 74V52M50 58L38 46M50 54l13-13M38 46l-2-11M38 46l-10-2M63 41l1-12M63 41l10 1M50 52l-1-16" />
-            </svg>
-            <dl>
-              <dt>The orchard</dt>
-              <dd>
-                Trees: <b>{list.status === 'ok' ? number(list.data.total) : '…'}</b>
-              </dd>
-              <dd>
-                Cuttings waiting: <b>{table.status === 'ok' ? number(table.data.total) : '…'}</b>
-              </dd>
-            </dl>
-          </div>
-        </section>
-
-        {/* flying into the cloud: for a moment there is nothing but cloud, and behind it the sky */}
-        <div class="veil" aria-hidden="true">
-          {[cloud2, cloud1, cloud3].map((src) => (
-            <img key={src} src={src} alt="" width="1100" height="620" loading="lazy" decoding="async" />
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** EverSwap's five diamonds down the left edge: where you are, and a way to any stop. */
-function Rail() {
-  const [on, setOn] = useState(0);
-  const [tone, setTone] = useState('light');
-  useEffect(() => {
-    const run = () => {
-      const vh = window.innerHeight;
-      const wishes = document.getElementById('wishes-block')?.getBoundingClientRect();
-      const foot = document.querySelector('footer')?.getBoundingClientRect();
-      const p = window.scrollY / vh;
-      let k = 0;
-      if (p > 0.7) k = 1;
-      if (p > 2.25) k = 2;
-      if (p > 3.6) k = 3;
-      if (wishes && wishes.top < vh * 0.5) k = 4;
-      setOn(k);
-      setTone(foot && foot.top < vh * 0.5 ? 'gone' : wishes && wishes.top < vh * 0.5 && wishes.bottom > vh * 0.5 ? 'ink' : 'light');
-      // the header turns to ink while the pale painted page is under it
-      document.documentElement.toggleAttribute('data-ink', !!wishes && wishes.top < 70 && wishes.bottom > 70);
-    };
-    run();
-    window.addEventListener('scroll', run, { passive: true });
-    window.addEventListener('resize', run);
-    return () => {
-      document.documentElement.removeAttribute('data-ink');
-      window.removeEventListener('scroll', run);
-      window.removeEventListener('resize', run);
-    };
-  }, []);
-  const go = (screens) => (e) => {
-    e.preventDefault();
-    const top = screens === null ? window.scrollY + document.getElementById('wishes-block').getBoundingClientRect().top : screens * window.innerHeight;
-    window.scrollTo({ top, behavior: calm() ? 'auto' : 'smooth' });
-  };
-  return (
-    <nav class={`rail rail-${tone}`} aria-label="On this page">
-      <ol>
-        {MARKS.map(([name, screens], i) => (
-          <li key={name}>
-            <a href={screens === null ? '#wishes-block' : '#main'} aria-label={name} aria-current={on === i ? 'true' : undefined} onClick={go(screens)} />
-          </li>
-        ))}
-      </ol>
-    </nav>
-  );
-}
+const screens = () => window.scrollY / Math.max(1, window.innerHeight);
 
 export function Home() {
   useTitle('');
+  const [here, setHere] = useState({ on: 'hero', grows: 0, wish: false, mark: -1 });
+  const name = useRef(null);
+
+  useEffect(() => {
+    const run = () => {
+      const p = screens();
+      const chapter = CHAPTERS.find((c) => p >= c.from && p < c.to);
+      const on = p < HERO_END ? 'hero' : (chapter?.id ?? '');
+      let grows = 0;
+      GROWS.forEach(([, from], i) => p >= from && (grows = i));
+      let mark = -1;
+      CHAPTERS.forEach((c, i) => p >= c.from - 0.4 && (mark = i));
+      const wish = p > SWAP;
+      // under a chapter's words the picture is a little deeper; between chapters (in cloud) it is left clear
+      document.documentElement.toggleAttribute('data-deep', on !== 'hero' && on !== '');
+      document.documentElement.toggleAttribute('data-gap', on === '');
+      setHere((h) => (h.on === on && h.grows === grows && h.wish === wish && h.mark === mark ? h : { on, grows, wish, mark }));
+    };
+    run();
+    window.addEventListener('scroll', run, { passive: true });
+    window.addEventListener('resize', run);
+    return () => {
+      document.documentElement.removeAttribute('data-deep');
+      document.documentElement.removeAttribute('data-gap');
+      window.removeEventListener('scroll', run);
+      window.removeEventListener('resize', run);
+    };
+  }, []);
+
+  // The name stands in the orchard, between the lens and the tree: as the lens walks in it comes at the lens, grows and
+  // is passed, the way the lens of the reference passes its own name.
+  const lens = (cam) => {
+    const el = name.current;
+    if (!el) return;
+    const NEAR = 0.5; // the share of the way to the tree at which the name stands
+    const s = (1 - NEAR) / Math.max(0.03, cam.dolly - NEAR);
+    el.style.transform = `translate3d(0, ${(cam.lift * 46 * s).toFixed(1)}px, 0) scale(${Math.min(s, 40).toFixed(4)})`;
+    el.style.opacity = Math.max(0, Math.min(1, (3.6 - s) / 1.6)).toFixed(3);
+  };
+
+  // a keyboard that reaches a link of a chapter that is out of sight is taken to it
+  const bring = (at) => () => {
+    if (Math.abs(screens() - at) > 0.6) window.scrollTo({ top: at * window.innerHeight, behavior: 'auto' });
+  };
+  const go = (at) => (e) => {
+    e.preventDefault();
+    window.scrollTo({ top: at * window.innerHeight, behavior: calm() ? 'auto' : 'smooth' });
+  };
+
+  const on = (id) => (here.on === id ? ' on' : '');
+
   return (
     <>
-      <Scene grown={grown} stage label="Sample tree: white blossom on dark wood, with one grafted limb in crimson blossom, bound with raffia. It stands in the orchard, a lit lantern at its foot." />
+      <Scene
+        grown={here.wish ? wishTree() : grown}
+        animKey={here.wish ? 'wish' : 'sample'}
+        shot="home"
+        scrub={!here.wish}
+        notes={here.on === 'wishes' ? NOTES : NONE}
+        onLens={lens}
+        label={
+          here.wish
+            ? 'An example tree: white blossom on dark wood, carrying four grafted limbs in crimson, violet, apricot and coral blossom, each bound with raffia.'
+            : 'Sample tree: white blossom on dark wood, with one grafted limb in crimson blossom, bound with raffia. It stands in the orchard, a lit lantern at its foot.'
+        }
+      />
       <main id="main" class="flight-page" tabIndex={-1}>
-        <Rail />
-        <Flight />
-        <WishTree />
+        <nav class="rail" aria-label="On this page">
+          <ol>
+            {CHAPTERS.map((c, i) => (
+              <li key={c.id}>
+                <a href={`#${c.id}`} aria-label={c.name} aria-current={here.mark === i ? 'true' : undefined} onClick={go(c.at)} />
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <div class="fly" style={{ '--screens': LENGTH + 1 }}>
+          <div class="fly-pin">
+            <section class={`fx fx-hero${on('hero')}`} aria-label="Budwood">
+              <h1 class="sr-only">Budwood. Leave something that keeps growing.</h1>
+              <p class="hero-name" aria-hidden="true">
+                <span ref={name}>Budwood</span>
+              </p>
+              <div class="hero-foot">
+                <p class="hero-line">Eight trees were planted on the Gno.land chain, and nobody owns them. Take a cutting, or leave one for a stranger with a wish.</p>
+                <p class="start" aria-hidden="true">
+                  Scroll to start
+                </p>
+              </div>
+            </section>
+
+            <section class={`fx fx-word${on('graft')}`} id="graft" aria-labelledby="graft-title" onFocusIn={bring(2)}>
+              <p class="fx-num" aria-hidden="true">
+                01
+              </p>
+              <div class="fx-mid">
+                <p class="fx-over">Cut a branch, bind it to your tree</p>
+                <h2 id="graft-title">Graft</h2>
+                <p class="fx-plain">The limb keeps the blossom it came with, and the chain remembers whose tree it came from.</p>
+              </div>
+              <div class="fx-foot">
+                <Link class="button primary" href="/tree/4?pick=1">
+                  Cut a branch
+                </Link>
+              </div>
+            </section>
+
+            <section class={`fx fx-grow${on('away')}`} id="away" aria-labelledby="away-title" onFocusIn={bring(4.5)}>
+              <p class="fx-num" aria-hidden="true">
+                02
+              </p>
+              <div class="fx-top">
+                <h2 id="away-title" class="fx-over">
+                  While you were away
+                </h2>
+                <p class="fx-plain">The orchard keeps its time in blocks of the chain. A tree grows with each one, for seven generations, whether you are here or not.</p>
+                <BlockNow />
+              </div>
+              <ol class="fx-says" data-at={here.grows}>
+                {GROWS.map(([line], i) => (
+                  <li key={line} class={here.grows === i ? 'on' : undefined}>
+                    {line}
+                  </li>
+                ))}
+              </ol>
+            </section>
+
+            <section class={`fx fx-word${on('orchard')}`} id="orchard" aria-labelledby="orchard-title" onFocusIn={bring(6.7)}>
+              <p class="fx-num" aria-hidden="true">
+                03
+              </p>
+              <div class="fx-mid">
+                <p class="fx-over">Every branch here came to its tree from somebody else</p>
+                <h2 id="orchard-title">The orchard</h2>
+                <p class="fx-plain">The whole orchard is one contract that anyone can read. A variety keeps its name wherever its wood grows.</p>
+              </div>
+              <div class="fx-foot">
+                <Link class="button primary" href="/orchard">
+                  Enter the orchard
+                </Link>
+              </div>
+            </section>
+
+            <section class={`fx fx-say fx-pass${on('pass')}`} id="pass" aria-labelledby="pass-title" onFocusIn={bring(8.3)}>
+              <p class="fx-num" aria-hidden="true">
+                04
+              </p>
+              <div class="fx-mid">
+                <p class="fx-over">Pass it on</p>
+                <h2 id="pass-title">
+                  A cutting you give away keeps growing in someone else’s <i>hands</i>.
+                </h2>
+              </div>
+              <div class="fx-foot">
+                <Link class="button primary say-go" href="/how">
+                  See how it works
+                </Link>
+              </div>
+            </section>
+
+            <section class={`fx fx-wish${on('wishes')}`} id="wishes" aria-labelledby="wishes-title" onFocusIn={bring(10.4)}>
+              <p class="fx-num" aria-hidden="true">
+                05
+              </p>
+              <div class="fx-stanza">
+                <h2 id="wishes-title">
+                  {POEM.map((line) => (
+                    <span key={line}>{line} </span>
+                  ))}
+                </h2>
+                <p>One of eight wishes goes with each. No token, no price, no market.</p>
+                {/* a wide screen hangs them round the crown (the notes of the scene); a phone has no room beside the tree
+                    and sets them under it; and they are read out here either way */}
+                <ul class="wishes" aria-label="The eight wishes">
+                  {WISHES.map((w) => (
+                    <li key={w}>{w}</li>
+                  ))}
+                </ul>
+                <div class="actions">
+                  <Link class="button primary" href="/orchard">
+                    Explore the orchard
+                  </Link>
+                  <Link class="button secondary" href="/plant">
+                    Raise a seedling
+                  </Link>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
       </main>
     </>
   );

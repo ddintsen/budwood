@@ -17,6 +17,7 @@ export function Still({ tags, onShown }) {
   const cards = useRef([]);
   const strings = useRef([]);
   const shown = useRef(false);
+  const sides = useRef([]);
   useLayoutEffect(() => {
     const el = ref.current;
     let frame = 0;
@@ -28,6 +29,16 @@ export function Still({ tags, onShown }) {
       el.style.backgroundImage = `url(${URLS[kind]})`;
       el.style.backgroundSize = `${still.W * set.s}px ${still.H * set.s}px`;
       el.style.backgroundPosition = `${set.px - still.px * set.s}px ${set.py - still.py * set.s}px`;
+      // a window wider than the still (a low wide one, wider than 8:3) would show bare sky beside it: the picture goes
+      // on to each side as its own mirror image, which meets it without a seam (owner, 10 Dec 2026: «баг»)
+      const wide = still.W * set.s;
+      const left = set.px - still.px * set.s;
+      sides.current.forEach((side, i) => {
+        if (!side) return;
+        const at = i ? left + wide : left - wide;
+        const seen = i ? at < env.W : left > 0;
+        side.style.cssText = seen ? `left: ${at}px; top: ${set.py - still.py * set.s}px; width: ${wide}px; height: ${still.H * set.s}px; background-image: url(${URLS[kind]})` : 'display: none';
+      });
       // the words on the table are placed from the stage: from the first picture on, not only once the 3D is here
       for (const [name, value] of [['--stage-x', `${set.px}px`], ['--stage-y', `${set.py}px`], ['--stage-s', String(set.s)]]) document.documentElement.style.setProperty(name, value);
       cards.current.forEach((card, i) => {
@@ -67,7 +78,10 @@ export function Still({ tags, onShown }) {
   }, []);
   return (
     <>
-      <div ref={ref} class="poster" aria-hidden="true" />
+      <div ref={ref} class="poster" aria-hidden="true">
+        <i ref={(e) => (sides.current[0] = e)} />
+        <i ref={(e) => (sides.current[1] = e)} />
+      </div>
       {tags && (
         <>
           {tags.map((t, i) => (

@@ -54,3 +54,6 @@ export const SAMPLE = {
   plantedAt: -100000,
   grafts: [{ on: 0, at: 6, bound: 3, seed: 4021, habit: 0, blossom: 3, leaf: 0 }],
 };
+/** The sample fully grown, as the pages that are not about one tree show it in the orchard, and what is said of it. */
+export const SAMPLE_GROWN = growTree(SAMPLE, 0).grown;
+export const SAMPLE_LABEL = 'Sample tree: white blossom on dark wood, with one grafted limb in crimson blossom, bound with raffia. It stands in the orchard, a lit lantern at its foot.';

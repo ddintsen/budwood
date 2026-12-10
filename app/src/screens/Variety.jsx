@@ -1,6 +1,5 @@
-// A variety as its journey, copied from Lusion's "Porsche: Dream Machine" page: a large name on a flat blush ground, the
-// words and two short lists under it, a big rounded picture cut by the right edge; then every tree carrying the wood, in
-// the order it was bound there.
+// A variety as its journey: the name and what its wood covers on the left, the tree it started on living in the orchard
+// to the right; then every tree carrying the wood, in the order it was bound there.
 import { useState } from 'preact/hooks';
 import { chain } from '../boot.js';
 import { Link } from '../router.jsx';
@@ -9,9 +8,9 @@ import { useBlock } from '../clock.js';
 import { walletStore } from '../wallet/wallet.js';
 import { blossomName, growTree, isMine, number, shortAddress } from '../trees.js';
 import { wishName } from '../wishes.js';
-import { ReadFailed, Reading, useInk, useTitle } from './common.jsx';
+import { Scene } from '../scene/Scene.jsx';
+import { ReadFailed, Reading, useTitle } from './common.jsx';
 import { NoTree } from './Tree.jsx';
-import { Drawing, Plate, stillOf } from './parts.jsx';
 import { woodWords } from './cuttings.jsx';
 
 const PAGE = 24;
@@ -49,7 +48,6 @@ export function VarietyPage({ id }) {
     return { v, root, trees };
   }, [id]);
   useTitle(read.status === 'ok' ? `${read.data.root.name}, its journey` : 'A journey');
-  useInk();
   if (read.status === 'loading') return <Reading what="Reading the variety" />;
   if (read.status === 'error') {
     return /no tree/i.test(read.error?.message ?? '') ? <NoTree id={id} /> : <ReadFailed error={read.error} retry={read.retry} title="The variety did not load" />;
@@ -67,8 +65,7 @@ export function VarietyPage({ id }) {
       setMore((m) => ({ ...m, loading: false, error }));
     }
   };
-  const { grown, age } = growTree(t, height);
-  const still = stillOf(t, age);
+  const { grown } = growTree(t, height);
   const mine = isMine(t, wallet.address);
   const others = v.trees - 1;
 
@@ -78,81 +75,73 @@ export function VarietyPage({ id }) {
       : `Its ${blossomName(t.blossom)} blossom grows on ${woodWords(v)}${v.deepest ? `, as far as ${v.deepest} ${v.deepest === 1 ? 'hand' : 'hands'} down` : ''}.`;
 
   return (
-    <main id="main" class="vr" tabIndex={-1}>
-      <div class="vr-first">
-        <div class="vr-words">
-          <h1>{t.name}</h1>
-          <div class="vr-two">
-            <div>
-              <p>{lead}</p>
-              <p>A variety keeps its name wherever its wood grows. Each cutting carries it on to a new tree, and the realm writes down every step.</p>
-            </div>
-            <dl>
-              <dt>The wood</dt>
-              <dd>
-                {v.trees} {v.trees === 1 ? 'tree' : 'trees'}
-              </dd>
-              <dd>
-                {v.limbs} grafted {v.limbs === 1 ? 'limb' : 'limbs'}
-              </dd>
-              <dd>
-                {v.deepest} {v.deepest === 1 ? 'hand' : 'hands'} down
-              </dd>
-              <dt>Links</dt>
-              <dd>
-                <Link href={`/tree/${t.id}`}>The first tree</Link>
-              </dd>
-              <dd>
-                <Link href="/journeys">All journeys</Link>
-              </dd>
+    <>
+      <Scene grown={grown} shot="variety" label={`${t.name}, the tree this variety started on`} animKey={`v${t.id}`} />
+      <main id="main" class="page bench" tabIndex={-1}>
+        <div class="first">
+          <div class="words" data-keep>
+            <h1>{t.name}</h1>
+            <p class="lead">{lead}</p>
+            <p>A variety keeps its name wherever its wood grows. Each cutting carries it on to a new tree, and the realm writes down every step.</p>
+            <dl class="facts">
+              <div>
+                <dt>The wood</dt>
+                <dd>
+                  {v.trees} {v.trees === 1 ? 'tree' : 'trees'}, {v.limbs} grafted {v.limbs === 1 ? 'limb' : 'limbs'}, {v.deepest} {v.deepest === 1 ? 'hand' : 'hands'} down
+                </dd>
+              </div>
+              <div>
+                <dt>Links</dt>
+                <dd class="links">
+                  <Link class="textlink" href={`/tree/${t.id}`}>
+                    The first tree
+                  </Link>
+                  <Link class="textlink" href="/journeys">
+                    All journeys
+                  </Link>
+                </dd>
+              </div>
             </dl>
+            <div class="actions">
+              <Link class="button primary" href={mine ? `/tree/${t.id}` : `/tree/${t.id}?pick=1`}>
+                {mine ? 'Open your tree' : 'Cut a branch'}
+              </Link>
+            </div>
           </div>
-          <Link class="vr-go" href={mine ? `/tree/${t.id}` : `/tree/${t.id}?pick=1`}>
-            {mine ? 'Open your tree' : 'Cut a branch'}
-          </Link>
         </div>
-        <div class="vr-shot">{still ? <Plate id={still} /> : <Drawing class="vr-drawing" grown={grown} label={`${t.name}, the tree this variety started on`} />}</div>
-      </div>
 
-      <section class="vr-path" aria-labelledby="path">
-        <h2 id="path">The path</h2>
-        <ol class="path">
-          {steps.map((s, i) => {
-            const tree = trees[s.tree];
-            const [line, status] = stepWords(s);
-            return (
-              <li key={`${s.tree}-${s.how}-${s.block}-${i}`}>
-                <span class="vr-n" aria-hidden="true">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <div>
+        <section class="more" aria-labelledby="path">
+          <h2 id="path">The path</h2>
+          <ol class="path">
+            {steps.map((s, i) => {
+              const tree = trees[s.tree];
+              const [line, status] = stepWords(s);
+              return (
+                <li key={`${s.tree}-${s.how}-${s.block}-${i}`}>
                   <h3>
                     <Link href={`/tree/${tree.id}`}>{tree.name}</Link>
                   </h3>
                   <p>{line}</p>
                   {status && <p>{status}</p>}
-                </div>
-                <span class="vr-thumb" aria-hidden="true">
-                  {tree.founder && s.how === 'founder' ? <Plate id={`founder-${tree.id}`} /> : <Drawing class="vr-drawing" grown={growTree(tree, height).grown} />}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-        {others === 0 && v.limbs === 0 && !mine && (
-          <p class="vr-open">
-            The next stop is open. <Link href={`/tree/${t.id}?pick=1`}>Cut from tree {t.id}</Link>
-          </p>
-        )}
-        {steps.length < v.total && (
-          <div class="vr-more">
-            <button type="button" onClick={loadMore} disabled={more.loading}>
-              {more.loading ? 'Reading more of the path' : 'Show the rest of the path'}
-            </button>
-            {more.error && <p role="alert">{more.error.message}</p>}
-          </div>
-        )}
-      </section>
-    </main>
+                </li>
+              );
+            })}
+          </ol>
+          {others === 0 && v.limbs === 0 && !mine && (
+            <p>
+              The next stop is open. <Link href={`/tree/${t.id}?pick=1`}>Cut from tree {t.id}</Link>
+            </p>
+          )}
+          {steps.length < v.total && (
+            <div class="actions">
+              <button class="button secondary" type="button" onClick={loadMore} disabled={more.loading}>
+                {more.loading ? 'Reading more of the path' : 'Show the rest of the path'}
+              </button>
+              {more.error && <p role="alert">{more.error.message}</p>}
+            </div>
+          )}
+        </section>
+      </main>
+    </>
   );
 }

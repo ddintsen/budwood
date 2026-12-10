@@ -11,7 +11,7 @@ export function startTouch() {
   window.addEventListener(
     'pointermove',
     (e) => {
-      const b = e.target.closest?.('.button');
+      const b = e.target.closest?.('.button, .bw-wallet');
       if (held && held !== b) release();
       if (!b || b.disabled) return;
       const r = b.getBoundingClientRect();
@@ -19,7 +19,8 @@ export function startTouch() {
       const y = e.clientY - r.top;
       b.style.setProperty('--mx', `${x.toFixed(0)}px`);
       b.style.setProperty('--my', `${y.toFixed(0)}px`);
-      if (!calm.matches) b.style.translate = `${((x - r.width / 2) * 0.08).toFixed(1)}px ${((y - r.height / 2) * 0.16).toFixed(1)}px`;
+      // the wallet's pill sits in the header's capsule and stays where it is
+      if (!calm.matches && !b.classList.contains('bw-wallet')) b.style.translate = `${((x - r.width / 2) * 0.08).toFixed(1)}px ${((y - r.height / 2) * 0.16).toFixed(1)}px`;
       held = b;
     },
     { passive: true },

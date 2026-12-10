@@ -14,7 +14,7 @@ import { useBack } from '../overlay.js';
 import { wishName } from '../wishes.js';
 import { walletStore, submit } from '../wallet/wallet.js';
 import { growTree, blossomName, cap, shortAddress, number, blocksToNext, wait, isMine } from '../trees.js';
-import { Empty, ReadFailed, Reading, useInkOver, useTitle } from './common.jsx';
+import { Empty, ReadFailed, Reading, useTitle } from './common.jsx';
 import { TextLink } from './parts.jsx';
 import { CopyLink, Origin, WishChoice, forWhom } from './cuttings.jsx';
 
@@ -95,7 +95,6 @@ export function TreePage({ id, query }) {
   useBack(picking && tapped, () => (setPicking(false), setTapped(false), setSelected(null)));
 
   useTitle(read.status === 'ok' ? read.data.t.name : 'A tree');
-  useInkOver('.tr-story');
   if (read.status === 'loading') return <Reading what="Reading the tree" />;
   if (read.status === 'error') {
     const missing = /no tree/i.test(read.error?.message ?? '');
@@ -201,151 +200,143 @@ export function TreePage({ id, query }) {
         animKey={`${t.id}-${grafted}`}
         motion={motion.kind && motion.tree === t.id ? { kind: motion.kind, graft: grafted - 1 } : null}
         pick={leaving || taking ? { ids, selected, onPick: setSelected, label: `Branches of ${t.name} that can give a cutting` } : null}
+        shot="tree"
       />
-      {/* Heirloom House: the picture fills the screen, a huge pale word lies across it, the name stands in the middle
-          with a small line over it; the story follows on a soft ground */}
-      <main id="main" class="tr" data-picking={leaving || taking ? '' : undefined} data-asking={asking ? '' : undefined} data-blossom={t.blossom} tabIndex={-1}>
-        <div class="tr-hero">
-          <div class="tr-title">
-            <p class="tr-data" data-clear>
+      <main id="main" class="page bench" data-picking={leaving || taking ? '' : undefined} data-asking={asking ? '' : undefined} data-blossom={t.blossom} tabIndex={-1}>
+        <div class="first">
+          <div class="words" data-keep>
+            <p class="over" data-clear>
               Generation {age} of {MAX_AGE}
               {age >= MAX_AGE && next <= 0 ? ', fully grown' : next > 0 ? `, the next in ${wait(next)}` : ''}
             </p>
             <h1 data-clear>{t.name}</h1>
-          </div>
-          {say && (
-            <p class="tr-say" role="status">
-              {say}
-            </p>
-          )}
-          {!asking && (
-            <div class="tr-acts actions">
-            {mine ? (
-              leaving ? (
-                <button class="button secondary" type="button" onClick={stop}>
-                  Not now
-                </button>
-              ) : (
-                <>
-                  {offer ? (
-                    <>
-                      <CopyLink id={offer.id} secondary={false} />
-                      <button class="button secondary" type="button" onClick={withdraw}>
-                        Withdraw the cutting
-                      </button>
-                    </>
+            {say && (
+              <p class="say-now" role="status">
+                {say}
+              </p>
+            )}
+            {!asking && (
+              <div class="actions">
+                {mine ? (
+                  leaving ? (
+                    <button class="button secondary" type="button" onClick={stop}>
+                      Not now
+                    </button>
                   ) : (
+                    <>
+                      {offer ? (
+                        <>
+                          <CopyLink id={offer.id} secondary={false} />
+                          <button class="button secondary" type="button" onClick={withdraw}>
+                            Withdraw the cutting
+                          </button>
+                        </>
+                      ) : (
+                        <button class="button primary" type="button" onClick={start} disabled={!ready}>
+                          Leave a cutting
+                        </button>
+                      )}
+                      <Link class="button secondary" href={`/orchard?for=${t.id}`}>
+                        Find a cutting to graft
+                      </Link>
+                      {grafted > 0 && (
+                        <button class="button secondary" type="button" onClick={prune}>
+                          Prune the newest cutting
+                        </button>
+                      )}
+                    </>
+                  )
+                ) : taking ? (
+                  <>
+                    <button class="button primary" type="button" onClick={takeIt} disabled={!selected}>
+                      Take it as a new tree
+                    </button>
+                    <button class="button secondary" type="button" onClick={graftIt} disabled={!selected}>
+                      Graft it onto my tree
+                    </button>
+                    <button class="button secondary" type="button" onClick={stop}>
+                      Not now
+                    </button>
+                  </>
+                ) : (
+                  <>
                     <button class="button primary" type="button" onClick={start} disabled={!ready}>
-                      Leave a cutting
+                      Take a cutting
                     </button>
-                  )}
-                  <Link class="button secondary" href={`/orchard?for=${t.id}`}>
-                    Find a cutting to graft
-                  </Link>
-                  {grafted > 0 && (
-                    <button class="button secondary" type="button" onClick={prune}>
-                      Prune the newest cutting
-                    </button>
-                  )}
-                </>
-              )
-            ) : taking ? (
-              <>
-                <button class="button primary" type="button" onClick={takeIt} disabled={!selected}>
-                  Take it as a new tree
-                </button>
-                <button class="button secondary" type="button" onClick={graftIt} disabled={!selected}>
-                  Graft it onto my tree
-                </button>
-                <button class="button secondary" type="button" onClick={stop}>
-                  Not now
-                </button>
-              </>
-            ) : (
-              <>
-                <button class="button primary" type="button" onClick={start} disabled={!ready}>
-                  Take a cutting
-                </button>
-                <Link class="button secondary" href={`/variety/${t.id}`}>
-                  Its journey
-                </Link>
-              </>
+                    <Link class="button secondary" href={`/variety/${t.id}`}>
+                      Its journey
+                    </Link>
+                  </>
+                )}
+              </div>
             )}
-            </div>
+            {asking && (
+              <form onSubmit={leave} noValidate aria-label="Leave a cutting">
+                <fieldset>
+                  <legend>For</legend>
+                  <div class="choices" role="radiogroup" aria-label="Who the cutting is for">
+                    <label class={`choice${toTable ? ' on' : ''}`}>
+                      <input type="radio" name="to" checked={toTable} onChange={() => setTo('table')} />
+                      Whoever comes next
+                    </label>
+                    <label class={`choice${toTable ? '' : ' on'}`}>
+                      <input type="radio" name="to" checked={!toTable} onChange={() => setTo('address')} />
+                      One address
+                    </label>
+                  </div>
+                </fieldset>
+                {!toTable && (
+                  <div class="field">
+                    <label for="leave-to">Address</label>
+                    <input
+                      id="leave-to"
+                      type="text"
+                      value={addr}
+                      autocomplete="off"
+                      spellcheck={false}
+                      aria-invalid={touched && problem ? 'true' : 'false'}
+                      aria-describedby="leave-help"
+                      onInput={(e) => setAddr(e.currentTarget.value)}
+                      onBlur={() => setTouched(true)}
+                    />
+                    <p id="leave-help" class="help" aria-live="polite">
+                      {touched && problem ? problem : PREVIEW ? 'In this preview the other grower is preview-wallet-b.' : 'A g1 address. Only that address can accept it.'}
+                    </p>
+                  </div>
+                )}
+                <WishChoice value={wish} onChange={setWish} />
+                <div class="actions">
+                  <button class="button primary" type="submit" disabled={!wish}>
+                    Leave the cutting
+                  </button>
+                  <button class="button secondary" type="button" onClick={stop}>
+                    Not now
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+        <section class="more tr-story">
+          <h2>
+            {HABITS[t.habit].name === 'upright' ? 'An' : 'A'} {HABITS[t.habit].name} tree in {blossom} blossom
+          </h2>
+          <p>
+            {t.founder ? 'A founder, owned by nobody.' : mine ? 'Your tree.' : `Held by ${shortAddress(t.owner)}.`} <Origin t={t} parent={parent} />
+            {grafted > 0 ? ` It carries ${grafted} ${grafted === 1 ? 'cutting' : 'cuttings'}.` : ''}
+            {offer ? ` A cutting of branch ${offer.branch} is ${offer.to === '' ? 'on the table' : `set aside for ${forWhom(offer.to, wallet.address)}`}, with the wish “${wishName(offer.wish)}”.` : ''}
+          </p>
+          {tags.length > 0 && (
+            <ul class="tr-grafts" aria-label="Grafted limbs">
+              {tags.map((g) => (
+                <li key={g.union}>
+                  <b>{g.name}</b> {g.origin}.
+                </li>
+              ))}
+            </ul>
           )}
-        </div>
-        {asking && (
-          <div class="tr-form">
-          <form onSubmit={leave} noValidate aria-label="Leave a cutting">
-            <fieldset>
-              <legend>For</legend>
-              <div class="choices" role="radiogroup" aria-label="Who the cutting is for">
-                <label class={`choice${toTable ? ' on' : ''}`}>
-                  <input type="radio" name="to" checked={toTable} onChange={() => setTo('table')} />
-                  Whoever comes next
-                </label>
-                <label class={`choice${toTable ? '' : ' on'}`}>
-                  <input type="radio" name="to" checked={!toTable} onChange={() => setTo('address')} />
-                  One address
-                </label>
-              </div>
-            </fieldset>
-            {!toTable && (
-              <div class="field">
-                <label for="leave-to">Address</label>
-                <input
-                  id="leave-to"
-                  type="text"
-                  value={addr}
-                  autocomplete="off"
-                  spellcheck={false}
-                  aria-invalid={touched && problem ? 'true' : 'false'}
-                  aria-describedby="leave-help"
-                  onInput={(e) => setAddr(e.currentTarget.value)}
-                  onBlur={() => setTouched(true)}
-                />
-                <p id="leave-help" class="help" aria-live="polite">
-                  {touched && problem ? problem : PREVIEW ? 'In this preview the other grower is preview-wallet-b.' : 'A g1 address. Only that address can accept it.'}
-                </p>
-              </div>
-            )}
-            <WishChoice value={wish} onChange={setWish} />
-            <div class="actions">
-              <button class="button primary" type="submit" disabled={!wish}>
-                Leave the cutting
-              </button>
-              <button class="button secondary" type="button" onClick={stop}>
-                Not now
-              </button>
-            </div>
-          </form>
-          </div>
-        )}
-        <div class="tr-story">
-          <div class="tr-side">
-            <p>{t.name}</p>
-          </div>
-          <div class="tr-body">
-            <h2>
-              {HABITS[t.habit].name === 'upright' ? 'An' : 'A'} {HABITS[t.habit].name} tree in {blossom} blossom
-            </h2>
-            <p>
-              {t.founder ? 'A founder, owned by nobody.' : mine ? 'Your tree.' : `Held by ${shortAddress(t.owner)}.`} <Origin t={t} parent={parent} />
-              {grafted > 0 ? ` It carries ${grafted} ${grafted === 1 ? 'cutting' : 'cuttings'}.` : ''}
-              {offer ? ` A cutting of branch ${offer.branch} is ${offer.to === '' ? 'on the table' : `set aside for ${forWhom(offer.to, wallet.address)}`}, with the wish “${wishName(offer.wish)}”.` : ''}
-            </p>
-            {tags.length > 0 && (
-              <ul class="tr-grafts" aria-label="Grafted limbs">
-                {tags.map((g) => (
-                  <li key={g.union}>
-                    <b>{g.name}</b> {g.origin}.
-                  </li>
-                ))}
-              </ul>
-            )}
-            <Wood t={t} hands={hands} line={line} />
-          </div>
-        </div>
+          <Wood t={t} hands={hands} line={line} />
+        </section>
       </main>
     </>
   );
