@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/assets/geist-mono-latin-wght-normal-XN7g48iV.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/assets/hanken-grotesk-latin-wght-normal-CaVRRdDk.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/assets/instrument-serif-latin-400-italic-DKMiL14s.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/assets/instrument-serif-latin-400-normal-DnYpCC2O.woff2">
@@ -11,11 +10,11 @@
 function ask(rel,href,as,cors){var l=d.createElement('link');l.rel=rel;if(as)l.as=as;if(cors)l.crossOrigin='anonymous';l.href=href;h.appendChild(l)}
 if(/[?&]flat(=1)?(&|$)/.test(location.search)||!window.WebGL2RenderingContext)return;
 if(p==="/")ask('preload',d.documentElement.clientWidth<700?f.phone:matchMedia('(orientation: portrait)').matches?f.tall:f.wide,'image');
-if(p.indexOf("/story")===0)return;
+if(!/^($|tree[/]|plant|graft|cutting[/])/.test(p.slice(1)))return;
 f.code.forEach(function(u){ask('modulepreload',u)});
 var safari=/^((?!chrome|android).)*safari/i.test(navigator.userAgent);
 (d.documentElement.clientWidth<700?f.small:f.full).forEach(function(u){ask('preload',u,safari?'image':'fetch',true)});
-ask('preload',f.probe,'fetch',true)})({"wide":"/assets/poster-wide-DVvGhmmv.webp","tall":"/assets/poster-tall-CAp53Ij5.webp","phone":"/assets/poster-phone-aWTdY2Wf.webp","code":["/assets/Scene3D-DUvnqWh2.js","/assets/engine-Zia21A4f.js","/assets/builder-Obnm5z6H.js","/assets/three.core-DbRQvsvZ.js","/assets/tree-D1dxB_cM.js","/assets/table-CtqrYOMf.js","/assets/art-DvuYBFSL.js"],"full":["/assets/clouds-DH0xBYU-.webp","/assets/hills-BmATHclr.webp","/assets/hills-near-CP0HzHAY.webp","/assets/bark-q-0iGAJW.webp","/assets/bark-normal-ftT1ECt1.webp","/assets/petal-DDHrD0Ae.webp","/assets/ground-MrojzOXU.webp"],"small":["/assets/clouds-small-BX9DFB6E.webp","/assets/hills-small-Bc_8RPF3.webp","/assets/hills-near-small-vCsR9XGt.webp","/assets/bark-small-CSzIKURa.webp","/assets/bark-normal-small-kVC_TQOO.webp","/assets/petal-DDHrD0Ae.webp","/assets/ground-small-DMst1EyK.webp"],"probe":"/assets/probe-CQZSKGEe.bin"})</script>
+ask('preload',f.probe,'fetch',true)})({"wide":"/assets/poster-wide-DVvGhmmv.webp","tall":"/assets/poster-tall-CAp53Ij5.webp","phone":"/assets/poster-phone-aWTdY2Wf.webp","code":["/assets/Scene3D-BNT2Dc3m.js","/assets/engine-e5BJWY_L.js","/assets/builder-Obnm5z6H.js","/assets/three.core-DbRQvsvZ.js","/assets/tree-C3CRIV10.js","/assets/table-CtqrYOMf.js","/assets/art-DvuYBFSL.js"],"full":["/assets/clouds-DH0xBYU-.webp","/assets/hills-BmATHclr.webp","/assets/hills-near-CP0HzHAY.webp","/assets/bark-q-0iGAJW.webp","/assets/bark-normal-ftT1ECt1.webp","/assets/petal-DDHrD0Ae.webp","/assets/ground-MrojzOXU.webp"],"small":["/assets/clouds-small-BX9DFB6E.webp","/assets/hills-small-Bc_8RPF3.webp","/assets/hills-near-small-vCsR9XGt.webp","/assets/bark-small-CSzIKURa.webp","/assets/bark-normal-small-kVC_TQOO.webp","/assets/petal-DDHrD0Ae.webp","/assets/ground-small-DMst1EyK.webp"],"probe":"/assets/probe-CQZSKGEe.bin"})</script>
 <title>Budwood: an orchard on Gno.land that keeps growing without you</title>
 <meta name="description" content="An orchard on Gno.land. Take a cutting, or leave one for a stranger with a wish; the realm grows and draws every tree and remembers every hand. No coins, no prices, no admin.">
 <meta property="og:title" content="Budwood: an orchard on Gno.land that keeps growing without you">
@@ -65,12 +64,12 @@ ask('preload',f.probe,'fetch',true)})({"wide":"/assets/poster-wide-DVvGhmmv.webp
 <meta name="mobile-web-app-capable" content="yes">
 <style>#arrival{z-index:100;cursor:pointer;background:radial-gradient(120% 100% at 50% 40%,#2d2f31 0,#27292b 60%,#222426 100%);place-items:center;animation:0s linear 25s forwards bw-aside;display:grid;position:fixed;inset:0}#arrival.go{opacity:0;pointer-events:none;transition:opacity .7s cubic-bezier(.5,0,.2,1) .18s}.arrival-name{color:#efe6d4;position:absolute;top:clamp(20px,3.4vw,48px);left:clamp(20px,2.2vw,32px)}.arrival-name .logo{align-items:center;gap:10px;display:flex}.arrival-ring{aspect-ratio:1;width:clamp(160px,12.9vw,186px);transition:transform .9s cubic-bezier(.6,0,.2,1),opacity .42s;position:relative}#arrival.go .arrival-ring{opacity:0;transform:scale(2.6)}.arrival-ring svg{fill:none;width:100%;height:100%;display:block}.arrival-lace{stroke:#d3b284;stroke-width:1.45px;stroke-linecap:round;transform-origin:100px 100px;animation:40s linear infinite bw-turn}.arrival-arc{stroke:#e4c492;stroke-width:1.2px;transform-origin:100px 100px;stroke-dasharray:351.9;stroke-dashoffset:351.9px;transform:rotate(-90deg)}.arrival-count{color:#ecd3a6;font-variant-numeric:tabular-nums;place-items:center;font:400 clamp(38px,3.2vw,46px)/1 Instrument Serif,Georgia,serif;display:grid;position:absolute;inset:0}.arrival-said{clip-path:inset(50%);width:1px;height:1px;position:absolute;overflow:hidden}@keyframes bw-turn{to{transform:rotate(360deg)}}@keyframes bw-aside{to{visibility:hidden}}@media (prefers-reduced-motion:reduce){#arrival *{transition:none!important;animation:none!important}#arrival.go{transition:none}}</style>
 <noscript><style>#arrival{display:none}</style></noscript>
-  <script type="module" crossorigin src="/assets/index-CmNDTxoL.js"></script>
+  <script type="module" crossorigin src="/assets/index-CJvVGEfg.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/look-r_HkYuKo.js">
   <link rel="modulepreload" crossorigin href="/assets/TagCard-BkUd5qL8.js">
   <link rel="modulepreload" crossorigin href="/assets/trees-Cm5iD10l.js">
-  <link rel="modulepreload" crossorigin href="/assets/measure-DF0lBSoQ.js">
-  <link rel="stylesheet" crossorigin href="/assets/index-Dite_S0E.css">
+  <link rel="modulepreload" crossorigin href="/assets/measure-Da7bAuHy.js">
+  <link rel="stylesheet" crossorigin href="/assets/index-Cug51ROm.css">
 </head>
 <body>
 <div id="arrival">
