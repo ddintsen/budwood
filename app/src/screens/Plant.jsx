@@ -89,7 +89,7 @@ export function PlantPage() {
 
   if (seedling) {
     return (
-      <Empty word="ONE EACH" title="You have raised your seedling" line="Each address raises one. From here, wood comes as cuttings.">
+      <Empty title="You have raised your seedling" line="Each address raises one. From here, wood comes as cuttings.">
         <Link class="button primary" href="/orchard">
           See the orchard
         </Link>

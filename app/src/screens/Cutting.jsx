@@ -146,7 +146,7 @@ export function CuttingPage({ id }) {
 export function NoCutting({ id }) {
   useTitle('No such cutting');
   return (
-    <Empty word="NO CUTTING" title={`There is no cutting ${id}`} line="Nobody has left a cutting with that number. Check the link, or see what lies on the table.">
+    <Empty title={`There is no cutting ${id}`} line="Nobody has left a cutting with that number. Check the link, or see what lies on the table.">
       <Link class="button primary" href="/orchard">
         See the orchard
       </Link>

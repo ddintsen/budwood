@@ -242,6 +242,7 @@ html body #app .fg .fg-title:not(#_) { margin: 0 0 40px; color: #fff; font-size:
 html body #app .fg .fg-cta:not(#_):not(#__):not(#___) { background: #fff; color: var(--pill-ink); }
 .fg-next .readout { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 24px; margin: 36px 0 0; padding: 0; color: rgba(255, 255, 255, 0.78); font: 500 14px / 1.5 var(--text); list-style: none; }
 .fg-next .readout b { color: #fff; font-weight: 600; }
+.fg-next .readout { text-shadow: 0 1px 3px rgba(3, 9, 15, 0.95), 0 0 14px rgba(3, 9, 15, 0.9); }
 @media (max-width: 699px) {
   .fg-next { padding: 90px 20px 260px; }
 }
@@ -286,4 +287,20 @@ html:has(#main:not(.flight-page, .story)) { scroll-padding-top: 112px; }
 html body #app #main.story .chapter:not(#_) { padding-top: max(150px, 18vh); }
 @media (max-width: 699px) {
   html body #app #main.story .chapter:not(#_) { padding-top: 112px; }
+}
+
+/* ---- once a page has moved, what passes under the header fades into the sky, above and around it ---- */
+.bw-veil { position: fixed; z-index: 29; top: 0; right: 0; left: 0; height: 132px; background: linear-gradient(rgba(9, 33, 70, 0.96) 34%, rgba(9, 33, 70, 0.72) 62%, rgba(9, 33, 70, 0)); opacity: 0; pointer-events: none; transition: opacity 220ms; }
+html[data-down] .bw-veil { opacity: 1; }
+html[data-foot] .bw-veil, body:has(#main:is(.flight-page, .story)) .bw-veil { opacity: 0; }
+@media (max-width: 899px) {
+  .bw-veil { height: 112px; background: linear-gradient(rgba(9, 33, 70, 0.98) 66%, rgba(9, 33, 70, 0)); }
+}
+
+/* ---- questions: the word and the framed tree hang clear under the header ---- */
+html body #app #main.qa:not(#_) { padding-top: 150px; }
+html body #app #main.qa .qa-frame:not(#_) { top: 150px; }
+@media (max-width: 699px) {
+  html body #app #main.qa:not(#_) { padding-top: 112px; }
+  html body #app #main.qa .qa-frame:not(#_) { top: 100px; }
 }

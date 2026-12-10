@@ -156,6 +156,7 @@ export function Header({ path }) {
   }, [path]);
   return (
     <>
+      <div class="bw-veil" aria-hidden="true" />
       <header class="bw-head">
         <Link class="home-link" href="/" aria-label="Budwood" data-keep="box">
           <Wordmark />
@@ -408,25 +409,8 @@ export function Footer({ path }) {
   );
 }
 
-/* a loose pen drawing of a tree: a trunk gone over a few times, then a crown of loops (the same every time) */
-const SCRIBBLE = (() => {
-  let seed = 7;
-  const r = (a, b) => a + ((seed = (seed * 16807) % 2147483647) / 2147483647) * (b - a);
-  let d = 'M300 610';
-  for (let i = 0; i < 9; i++) d += `Q${r(255, 345).toFixed(0)} ${r(430, 560).toFixed(0)} ${r(272, 328).toFixed(0)} ${(i % 2 ? r(580, 610) : r(300, 360)).toFixed(0)}`;
-  for (let i = 0; i < 64; i++) {
-    const t = i * 0.9;
-    const far = r(70, 190);
-    d += `Q${(300 + Math.cos(t) * far * 1.5 + r(-60, 60)).toFixed(0)} ${(230 + Math.sin(t) * far + r(-60, 60)).toFixed(0)} ${(300 + Math.cos(t + 0.9) * far).toFixed(0)} ${(230 + Math.sin(t + 0.9) * far * 0.85).toFixed(0)}`;
-  }
-  return d;
-})();
-
 const Feast = ({ words }) => (
   <div class="feast" aria-hidden="true">
-    <svg viewBox="0 0 600 640" focusable="false">
-      <path d={SCRIBBLE} pathLength="1" />
-    </svg>
     {words.map((w, i) => (
       <b key={w} style={{ '--i': i }}>
         {w}
