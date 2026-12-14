@@ -1,7 +1,7 @@
 // Questions: the word on the first screen, then ruled rows on the centre axis of the orchard under an overcast sky:
 // the question, who asked it at the far end, and the answer when the row is opened.
 import { Link } from '../router.jsx';
-import { CONFIG, PREVIEW } from '../config.js';
+import { CONFIG, PREVIEW, REAL_MONEY } from '../config.js';
 import { Scene } from '../scene/Scene.jsx';
 import { SAMPLE_GROWN, SAMPLE_LABEL } from '../trees.js';
 import { useTitle } from './common.jsx';
@@ -16,9 +16,9 @@ const faucet = (
 /* [id, question, answer, who asked] */
 const QUESTIONS = [
   PREVIEW
-    ? ['chain', 'Is anything on a blockchain yet?', 'Not yet. This preview computes the orchard in your browser. The contract goes to the Onyx testnet next.', 'sceptics']
-    : ['chain', 'Is this on a blockchain?', 'Yes, the Onyx testnet of Gno.land. Every tree and cutting is read from the contract, and every action is a transaction you sign.', 'sceptics'],
-  ['cost', PREVIEW ? 'What will it cost?' : 'What does it cost?', <>Test GNOT, which has no value: a network fee and, when something new is stored, a deposit. The faucet at {faucet} gives it.</>, 'careful people'],
+    ? ['chain', 'Is anything on a blockchain yet?', `Not yet. This preview computes the orchard in your browser. The contract goes to ${REAL_MONEY ? '' : 'the '}${CONFIG.chainName} next.`, 'sceptics']
+    : ['chain', 'Is this on a blockchain?', `Yes, ${REAL_MONEY ? 'Gno.land mainnet' : 'the Onyx testnet of Gno.land'}. Every tree and cutting is read from the contract, and every action is a transaction you sign.`, 'sceptics'],
+  ['cost', PREVIEW ? 'What will it cost?' : 'What does it cost?', REAL_MONEY ? <>Real GNOT: a network fee for each action and, when something new is stored, a deposit. The contract itself takes no coins.</> : <>Test GNOT, which has no value: a network fee and, when something new is stored, a deposit. The faucet at {faucet} gives it.</>, 'careful people'],
   ['wallet', 'Which wallet do I need?', `Adena, a browser wallet for Gno.land. ${PREVIEW ? 'The preview uses a stand-in, so every step can be tried without it.' : 'You can walk the whole orchard without it.'}`, 'newcomers'],
   ['lose', 'If someone takes a branch from my tree, do I lose it?', 'No. A cutting copies the wood; your tree stays whole.', 'growers'],
   ['sell', 'Can trees or cuttings be sold?', 'No. There is no market, price or token.', 'traders'],

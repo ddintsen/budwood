@@ -1,6 +1,6 @@
 // What is real today, said plainly: the claim on the first screen, then two tables of ruled rows on the centre axis of
 // the orchard at dawn: what a thing is, and how it stands or where it can be checked.
-import { CONFIG, PREVIEW, realmURL } from '../config.js';
+import { CONFIG, PREVIEW, REAL_MONEY, realmURL } from '../config.js';
 import { Scene } from '../scene/Scene.jsx';
 import { SAMPLE_GROWN, SAMPLE_LABEL } from '../trees.js';
 import { useTitle } from './common.jsx';
@@ -9,13 +9,13 @@ import { toHost } from '../base.js';
 const LEDGER = PREVIEW
   ? [
       ['The orchard you see', 'Computed in this browser by a copy of the contract’s rules. The wallet is a stand-in and sends no transaction.'],
-      ['Contract', 'Written in Gno with tests. Not yet on Onyx.'],
-      ['Wallet', 'Built to sign each action with Adena on Onyx. Not yet run against the live chain.'],
+      ['Contract', `Written in Gno with tests. Not yet on ${CONFIG.short}.`],
+      ['Wallet', `Built to sign each action with Adena on ${CONFIG.short}. Not yet run against the live chain.`],
       ['Growth rules', 'Gno and JavaScript, held to the same test vectors.'],
     ]
   : [
       ['The orchard you see', 'Read from the contract. No server and no database of our own.'],
-      ['Contract', 'On Onyx since 8 December 2026. It takes no coins and has no administrator.'],
+      ['Contract', `${REAL_MONEY ? 'On Gno.land mainnet.' : 'On Onyx since 8 December 2026.'} It takes no coins and has no administrator.`],
       ['Wallet', 'Adena signs each action.'],
       ['Growth rules', 'Gno and JavaScript, held to the same test vectors.'],
     ];
@@ -54,7 +54,7 @@ export function Proof() {
         <header class="open">
           <h1 class="rise">What is real today.</h1>
           <p class="lead rise" style={{ '--i': 1 }}>
-            {PREVIEW ? 'Nothing on this site is read from a chain yet.' : 'The orchard on this site is read from the Onyx testnet.'}
+            {PREVIEW ? 'Nothing on this site is read from a chain yet.' : `The orchard on this site is read from ${REAL_MONEY ? '' : 'the '}${CONFIG.chainName}.`}
           </p>
         </header>
         <Table id="pf-state" label="How it stands">

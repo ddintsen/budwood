@@ -4,22 +4,30 @@
 
 Budwood is an orchard on Gno.land for anyone who would rather pass something on than own it: take a cutting from a tree, or leave one for a stranger with a wish, and it grows on in other hands. The orchard is the contract: a Gno realm grows each tree with the blocks, draws it and keeps every hand its wood passed through. No coins, no prices, no administrator.
 
-Gnome Tavern hackathon entry, built on Gno.land (Onyx testnet, chain id onyx-1). Facts checked on 10 December 2026.
+## Mainnet
+
+- Deployment link: https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard
+- Realm path: `gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard`
+- Package path: `gno.land/p/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/growth`
+- Chain `gnoland-1`. The same sources as the testnet realm and package, with the address path.
+
+Gnome Tavern hackathon entry, built on Gno.land. Testnet facts below (Onyx, chain id onyx-1) were checked on 10 December 2026.
 
 ## Links
 
 - [Live app](https://budwood.click/)
-- [gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard)
-- [gno.land/p/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/growth](https://onyx.testnets.gno.land/p/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/growth$source)
+- [gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard](https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard) (mainnet)
+- [gno.land/p/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/growth](https://gno.land/p/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/growth$source) (mainnet)
+- [The testnet orchard](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard)
 - [Repository](https://github.com/ddintsen/budwood)
 - [Entry on DoraHacks](https://dorahacks.io/build/53997)
 - [The same page for people](https://budwood.click/entry.html)
 
 ## Try it in 60 seconds
 
-1. Open [a founder tree on gno.land](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/1). The picture is drawn by the realm, not by this site.
+1. Open [a founder tree on gno.land](https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/1). The picture is drawn by the realm, not by this site.
 2. Walk the same orchard in 3D [in the app](https://budwood.click/orchard). No wallet needed to look.
-3. With Adena and test GNOT from the [faucet](https://faucet.gno.land), cut a branch and sign: a tree of your own is planted in its third generation.
+3. With Adena and a little GNOT, cut a branch and sign: a tree of your own is planted in its third generation.
 
 ## Where the evidence is
 
@@ -38,7 +46,7 @@ Gnome Tavern hackathon entry, built on Gno.land (Onyx testnet, chain id onyx-1).
 ## Honest limits
 
 - On Onyx since 8 December 2026: 8 founder trees. The first signed transaction through this site planted [tree 9](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/9) at block 1,760,652 on 10 December 2026, from the author's own wallet. No stranger had planted, grafted or left a cutting when this was written.
-- Testnet only. A testnet can be reset.
+- On mainnet each action costs a real network fee, and the orchard there starts from its eight founder trees.
 - No administrator also means no patches: a fix would be a new realm.
 - 6 trees per address, 2,000 trees in the orchard.
 - Not yet checked on real phones, Safari or Firefox.
@@ -47,7 +55,7 @@ Gnome Tavern hackathon entry, built on Gno.land (Onyx testnet, chain id onyx-1).
 
 - Who: People who would rather give than trade: a cutting with a wish, sent as a link, that grows on in someone else’s garden. Communities and events that want a keepsake which keeps growing after the day itself. Gno developers who want a realm that draws its own pages and a growth package they can import.
 - How they arrive: By a link: a cutting set aside for one address, or one left on the table for whoever comes next. Every tree has its own page on gno.land, drawn by the realm, and every cutting has a link in the app, so the gift can be seen before any wallet is connected. From the fourth quarter, a grove brings a whole community at once.
-- What we will measure and publish every month: These are targets for a mainnet orchard cleared by the first-quarter review, counted from the winners announcement. The first four are the Builder Retention Prize thresholds.
+- What we will measure and publish every month: These are targets for the mainnet orchard, counted from the winners announcement. The first four are the Builder Retention Prize thresholds.
 - Unique growers (addresses that planted, took or accepted a cutting): 50 by month 3, 100 by month 6.
 - Transactions calling the realm: 500 by month 3, 1,500 by month 6.
 - Monthly active addresses: 20 by month 3, 50 by month 6.
@@ -59,7 +67,7 @@ Gnome Tavern hackathon entry, built on Gno.land (Onyx testnet, chain id onyx-1).
 
 Plans for 2027, in the order we mean to build them. None of this is on chain yet. Quarter by quarter, with the evidence each step will leave: [the roadmap](https://github.com/ddintsen/budwood/blob/main/ROADMAP.md). After the first season Budwood grows from one orchard into a way to see the chain itself, an explorer in the form of a game.
 
-- First quarter: strangers at the table: Cuttings left by people outside the team and accepted by others, checks on phones and in other browsers, and the decision on a mainnet orchard.
+- First quarter: strangers at the table: Cuttings left by people outside the team and accepted by others, checks on phones and in other browsers, and the first strangers in the mainnet orchard.
 - Second quarter: seasons: The orchard already keeps its time in blocks. Next the block clock turns the seasons: blossom, fruit, leaf fall, rest. The same tree looks different each time you come back. One other realm shows a grower’s tree through Mark.
 - Third quarter: new varieties: A tree that carries two blossoms can set seed: a new variety the contract works out from both lines and names after both growers. Still no token and no price.
 - Fourth quarter: the orchard reads the chain: The same world becomes a living picture of Gno.land: a block is a day, a busy hour is wind in the crowns, a new contract is a seedling at the orchard’s edge, and the packages it builds on are limbs grafted onto its tree. You walk through what the chain is doing instead of reading a table. And groves for others: a project, a community or an event plants a grove of its own.

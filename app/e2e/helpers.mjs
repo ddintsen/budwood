@@ -13,7 +13,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 export function build(out, env = {}) {
   execFileSync(process.execPath, [join(here, 'node_modules/vite/bin/vite.js'), 'build', '--logLevel', 'error'], {
     cwd: here,
-    env: { ...process.env, BUDWOOD_OUT: out, ...env },
+    env: { ...process.env, VITE_GNO_NETWORK: 'onyx', BUDWOOD_OUT: out, ...env },
     stdio: ['ignore', 'inherit', 'inherit'],
   });
 }

@@ -2,7 +2,7 @@
 
 Updated 10 December 2026.
 
-Budwood is an orchard on Gno.land where a tree is something you pass on. You take a cutting, or leave one for a stranger with a wish; the realm grows it, draws it and keeps every hand it passed through. The next step is strangers' cuttings on the live table, then a mainnet orchard. After that the orchard grows into a way to see the chain itself: an explorer in the form of a game.
+Budwood is an orchard on Gno.land where a tree is something you pass on. You take a cutting, or leave one for a stranger with a wish; the realm grows it, draws it and keeps every hand it passed through. The orchard is on mainnet; the next step is strangers' cuttings on its table. After that the orchard grows into a way to see the chain itself: an explorer in the form of a game.
 
 Updates are posted as [milestones on DoraHacks](https://dorahacks.io/buidl/53997/milestones).
 
@@ -19,7 +19,7 @@ Updates are posted as [milestones on DoraHacks](https://dorahacks.io/buidl/53997
 | Deliverable | Evidence |
 | --- | --- |
 | A cutting taken, a cutting left with a wish, a gift accepted by a second address and a graft, all on the live realm | The `Take`, `Offer`, `Accept` and `Graft` receipts, and the pages the realm draws for those trees and that gift |
-| The orchard open to visitors through judging, 18 to 21 December | A fresh wallet with test GNOT plants a tree or takes a cutting through the live site |
+| The orchard open to visitors through judging, 18 to 21 December | A fresh wallet with a little GNOT plants a tree or takes a cutting through the live site |
 
 ## 2027
 
@@ -27,7 +27,7 @@ Budwood has no administrator, so the orchard that is live cannot be patched. Eac
 
 | Quarter | Deliverable | Evidence |
 | --- | --- | --- |
-| Q1 | Strangers at the table. Run the first open season on Onyx: cuttings left by people outside the team and accepted by others, with "take one, leave one" keeping the table. Check the app on real phones, in Safari and in Firefox. Decide on the mainnet orchard. | Publish the number of growers, cuttings left and accepted, and the longest line of gifts, all read from the realm (`Spread`, `Line`, `Table`). Publish the storage deposit and gas of each call, the browser findings and the mainnet decision. |
+| Q1 | Strangers at the table. Run the first open season in the mainnet orchard: cuttings left by people outside the team and accepted by others, with "take one, leave one" keeping the table. Check the app on real phones, in Safari and in Firefox. | Publish the number of growers, cuttings left and accepted, and the longest line of gifts, all read from the realm (`Spread`, `Line`, `Table`). Publish the storage deposit and gas of each call and the browser findings. |
 | Q2 | Seasons. The block clock turns blossom, fruit, leaf fall and rest, so the same tree looks different each time you come back. One other realm shows a grower's tree through `Mark(address)`. | One tree drawn by the realm at four block heights shows four seasons. The Gno and JavaScript rules still match on the shared test vectors. A link to the realm that calls `Mark`. |
 | Q3 | New varieties. A tree that carries two blossoms can set seed: a new variety the contract works out from both lines and names after both growers. Still no token and no price. | A seedling on chain whose page names both parent trees and both growers. Tests show that the same two lines always give the same variety, and that no variety appears without both. |
 | Q4 | The orchard reads the chain, first as a read-only pilot: a block is a day, a busy hour is wind in the crowns, a new contract is a seedling at the orchard's edge, and the packages it builds on are limbs grafted onto its tree. Groves for others: one project, community or event plants a grove of its own. | A public page where a visitor walks one day of Gno.land and can open the block, transaction or package behind anything they see. One grove outside the team, with its members' trees and the cuttings they passed to each other. A written decision on what comes after the pilot. |
@@ -47,7 +47,7 @@ Budwood has no administrator, so the orchard that is live cannot be patched. Eac
 
 ## Mainnet and the Builder Retention Prize
 
-If Budwood wins an upfront award, the mainnet orchard follows a review of storage costs, limits and the upload itself, because what is uploaded cannot be patched. The program's checkpoints are counted from the winners announcement:
+The mainnet orchard is the realm linked in the README; what is uploaded cannot be patched. The program's checkpoints are counted from the winners announcement:
 
 | Program target | Month 3 | Month 6 |
 | --- | --- | --- |

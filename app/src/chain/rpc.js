@@ -1,5 +1,6 @@
 // The orchard read from a Gno.land node: the realm's own query functions through vm/qeval.
 import { ChainReadError, parseQeval, reasonOf, toBase64, fromBase64, hashParam } from './wire.js';
+import { CONFIG } from '../config.js';
 
 export function createRpcChain({ rpc, realm, fetchImpl = (...a) => fetch(...a) }) {
   async function call(method, params) {
@@ -7,16 +8,16 @@ export function createRpcChain({ rpc, realm, fetchImpl = (...a) => fetch(...a) }
     try {
       res = await fetchImpl(rpc, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
     } catch {
-      throw new ChainReadError('The Onyx node could not be reached.');
+      throw new ChainReadError(`The ${CONFIG.node} node could not be reached.`);
     }
-    if (!res.ok) throw new ChainReadError(`The Onyx node answered ${res.status}.`);
+    if (!res.ok) throw new ChainReadError(`The ${CONFIG.node} node answered ${res.status}.`);
     return res.json();
   }
 
   async function qeval(expr) {
     const j = await call('abci_query', { path: 'vm/qeval', data: toBase64(`${realm}.${expr}`), height: '0', prove: false });
     const base = j?.result?.response?.ResponseBase;
-    if (!base) throw new ChainReadError('The Onyx node did not answer the query.');
+    if (!base) throw new ChainReadError(`The ${CONFIG.node} node did not answer the query.`);
     if (base.Error) throw new ChainReadError(reasonOf(base));
     return parseQeval(fromBase64(base.Data ?? ''));
   }
@@ -27,7 +28,7 @@ export function createRpcChain({ rpc, realm, fetchImpl = (...a) => fetch(...a) }
     async height() {
       const j = await call('status', {});
       const h = Number(j?.result?.sync_info?.latest_block_height);
-      if (!Number.isFinite(h)) throw new ChainReadError('The Onyx node did not give a block height.');
+      if (!Number.isFinite(h)) throw new ChainReadError(`The ${CONFIG.node} node did not give a block height.`);
       return h;
     },
     count: () => qeval('Count()'),
@@ -45,7 +46,7 @@ export function createRpcChain({ rpc, realm, fetchImpl = (...a) => fetch(...a) }
       const j = await call('tx', { hash: hashParam(hash) });
       if (j?.error) {
         if (/not found|not exist/i.test(JSON.stringify(j.error))) return null;
-        throw new ChainReadError('The Onyx node could not look the transaction up.');
+        throw new ChainReadError(`The ${CONFIG.node} node could not look the transaction up.`);
       }
       const r = j?.result;
       if (!r) return null;

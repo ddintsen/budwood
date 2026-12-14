@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { Link, navigate } from './router.jsx';
 import { useBack } from './overlay.js';
 import { Wordmark } from './brand.jsx';
-import { CONFIG, PREVIEW, gnot, realmURL, shortRealm } from './config.js';
+import { CONFIG, PREVIEW, gnot, realmURL, shortRealm, REAL_MONEY } from './config.js';
 import { useAsync, useStore } from './store.js';
 import { approvals, previewName } from './wallet/preview-wallet.js';
 import { walletStore, txStore, sheetStore, connect, switchNetwork, switchPreviewAccount, canSwitchAccount, closeSheet, retry, getIntent } from './wallet/wallet.js';
@@ -180,7 +180,8 @@ export function Strip({ sample = false, as = 'strip' }) {
         <p class="state">
           {realmLink(
             <>
-              <span class="wide">On the </span>Onyx testnet
+              <span class="wide">{CONFIG.on}</span>
+              {CONFIG.chainName}
             </>,
           )}
           .
@@ -221,7 +222,7 @@ function Readout() {
     <ul class="readout" aria-label="The orchard now">
       {!PREVIEW && clockReady() && (
         <li>
-          <b>{number(block)}</b> Onyx block
+          <b>{number(block)}</b> {CONFIG.node} block
         </li>
       )}
       <li>
@@ -401,7 +402,10 @@ export function Footer({ path }) {
             Preview build: computed in this browser, not on a chain. <StartOver />
           </p>
         ) : (
-          <p class="state">On the Onyx testnet: {realmLink(shortRealm())}</p>
+          <p class="state">
+            {CONFIG.on}
+            {CONFIG.chainName}: {realmLink(shortRealm())}
+          </p>
         )}
       </div>
     </footer>
@@ -486,19 +490,19 @@ function sheetView(w, tx, approval) {
     case 'wrongNetwork':
       return {
         id: 'wrongNetwork',
-        title: 'Switch Adena to Onyx',
-        line: w.message || `${PREVIEW ? 'The preview wallet' : 'Adena'} is on ${w.chainId || 'another network'}. Budwood runs on the Onyx testnet, ${CONFIG.chainId}.`,
-        action: { label: 'Switch to Onyx', onClick: switchNetwork },
+        title: `Switch Adena to ${CONFIG.short}`,
+        line: w.message || `${PREVIEW ? 'The preview wallet' : 'Adena'} is on ${w.chainId || 'another network'}. Budwood runs ${CONFIG.on.toLowerCase()}${CONFIG.chainName}, ${CONFIG.chainId}.`,
+        action: { label: `Switch to ${CONFIG.short}`, onClick: switchNetwork },
         secondary: { label: 'Close', onClick: closeSheet },
       };
     case 'ready':
       return {
         id: 'ready',
         title: 'Connected',
-        line: PREVIEW ? `${previewName(w.address)}. A stand-in, not a real address.` : `${w.address} on the Onyx testnet.`,
-        detail: PREVIEW ? (canSwitchAccount() ? 'There are two stand-in growers, so you can leave a cutting from one and accept it as the other.' : '') : 'Test GNOT only. Need some? The faucet gives 50 a day.',
-        action: PREVIEW ? { label: 'Close', onClick: closeSheet } : { label: 'Open the faucet', href: CONFIG.faucet, external: true },
-        secondary: PREVIEW ? (canSwitchAccount() ? { label: `Switch to ${previewName(w.address === 'preview-wallet' ? 'preview-wallet-b' : 'preview-wallet')}`, onClick: switchPreviewAccount } : null) : { label: 'Close', onClick: closeSheet },
+        line: PREVIEW ? `${previewName(w.address)}. A stand-in, not a real address.` : `${w.address} ${CONFIG.on.toLowerCase()}${CONFIG.chainName}.`,
+        detail: PREVIEW ? (canSwitchAccount() ? 'There are two stand-in growers, so you can leave a cutting from one and accept it as the other.' : '') : REAL_MONEY ? 'Real GNOT: each action pays a network fee.' : 'Test GNOT only. Need some? The faucet gives 50 a day.',
+        action: PREVIEW || REAL_MONEY ? { label: 'Close', onClick: closeSheet } : { label: 'Open the faucet', href: CONFIG.faucet, external: true },
+        secondary: PREVIEW ? (canSwitchAccount() ? { label: `Switch to ${previewName(w.address === 'preview-wallet' ? 'preview-wallet-b' : 'preview-wallet')}`, onClick: switchPreviewAccount } : null) : REAL_MONEY ? null : { label: 'Close', onClick: closeSheet },
       };
     default:
       return {
@@ -570,7 +574,7 @@ export function WalletSheet() {
         <div class="sheet-who">
           <p>
             <b>{PREVIEW ? 'Preview wallet' : 'Adena'}</b>
-            <span>{PREVIEW ? 'A stand-in, nothing is sent' : 'Onyx testnet'}</span>
+            <span>{PREVIEW ? 'A stand-in, nothing is sent' : CONFIG.chainName}</span>
           </p>
         </div>
         <button class="sheet-x" type="button" aria-label="Hide this panel" onClick={closeSheet}>

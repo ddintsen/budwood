@@ -1,7 +1,7 @@
 // What every screen does while it reads, and when the read fails.
 import { useEffect } from 'preact/hooks';
 import { Link } from '../router.jsx';
-import { PREVIEW } from '../config.js';
+import { CONFIG, PREVIEW } from '../config.js';
 import { Scene } from '../scene/Scene.jsx';
 import { SAMPLE_GROWN, SAMPLE_LABEL } from '../trees.js';
 
@@ -53,7 +53,7 @@ export function Reading({ what }) {
         <circle class="wait-arc" cx="100" cy="100" r="56" />
       </svg>
       <h1>{what}</h1>
-      <p>{PREVIEW ? 'Reading the preview orchard.' : 'Reading the orchard from Onyx.'}</p>
+      <p>{PREVIEW ? 'Reading the preview orchard.' : `Reading the orchard from ${CONFIG.short}.`}</p>
     </main>
   );
 }

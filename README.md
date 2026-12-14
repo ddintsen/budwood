@@ -8,7 +8,9 @@
 | --- | --- |
 | Live app | https://budwood.click ([how to check it](https://budwood.click/entry.html)) |
 | Story film | [2 min 23 s, on the About page](https://budwood.click/about#film) ([the file](https://budwood.click/media/budwood-story.mp4), [its captions](https://budwood.click/media/budwood-story.vtt)). A synthetic voice reads it over light music: "Daybreak" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The scenes that plant and graft are filmed in the preview build and say so on the screen; the rest is the live site and gno.land's own pages of the realm. |
-| Realm | [`gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard`](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard), [a tree the realm draws](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/1) |
+| Mainnet deployment link | https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard |
+| Mainnet realm and package paths | `gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard` and `gno.land/p/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/growth` ([a tree the realm draws](https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/1)) |
+| Testnet history (Onyx) | [the testnet orchard](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard) |
 | Tests | 81 Gno tests pass (12 growth, 69 orchard); `gno test -v .` in each package |
 | On chain, 10 December 2026 | 8 founder trees, and [tree 9](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/9), planted through the live site from the author's own wallet at block 1,760,652; nothing from a stranger yet |
 
@@ -19,10 +21,14 @@ Built for the [Gnome Tavern hackathon](https://dorahacks.io/hackathon/gnome-tave
 | Part | State |
 | --- | --- |
 | Growth rules | Written twice, in Gno (`realm/p/growth`) and in JavaScript (`prototype/first-frame`), and held to the same test vectors: the Gno output matches SHA-256 hashes made by the JavaScript code on 58 trees. |
-| Realm | `realm/r/orchard`, written in Gno with tests, on the Onyx testnet at [`gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard`](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard) since 8 December 2026. It takes no coins, keeps no balance and has no administrator. |
-| Web app | Reads that realm through the Onyx RPC and signs with [Adena](https://www.adena.app/). Built without `VITE_REALM_PATH` it runs as a **preview**: the orchard is computed in your browser by a JavaScript copy of the realm's rules, and nothing is sent. |
+| Realm | `realm/r/orchard`, written in Gno with tests, on Gno.land mainnet at [`gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard`](https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard); on the Onyx testnet since 8 December 2026. It takes no coins, keeps no balance and has no administrator. |
+| Web app | Reads that realm through the public mainnet RPC and signs with [Adena](https://www.adena.app/). Built without `VITE_REALM_PATH` it runs as a **preview**: the orchard is computed in your browser by a JavaScript copy of the realm's rules, and nothing is sent. |
 
 Live app: https://budwood.click
+
+## On mainnet
+
+The orchard realm [`gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard`](https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard) and the growth package [`gno.land/p/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/growth`](https://gno.land/p/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/growth$source), chain `gnoland-1`. The published site reads them. A build reads mainnet unless it is made with `VITE_GNO_NETWORK=onyx`.
 
 ## On Onyx
 
@@ -49,7 +55,7 @@ There are no coins, prices, tokens, rankings or free-text messages.
 
 ## Try it
 
-Open the live app. Reading the orchard needs nothing; to act you need [Adena](https://www.adena.app/) and test GNOT from the [faucet](https://faucet.gno.land) (the app offers to switch Adena to Onyx).
+Open the live app. Reading the orchard needs nothing; to act you need [Adena](https://www.adena.app/) and a little GNOT for the network fee (the app offers to switch Adena to mainnet).
 
 1. Raise a seedling, or open a founder tree and take a cutting.
 2. Open your tree, choose **Leave a cutting**, pick a branch and a wish, and leave it on the table.
@@ -68,7 +74,7 @@ Without a wallet, run the preview (below, no `VITE_REALM_PATH`): its stand-in wa
 
 ## Limits today
 
-- Testnet only. A testnet can be reset.
+- On mainnet each action costs a real network fee, and the orchard there starts from its eight founder trees.
 - No administrator also means no patches: a fix would be a new realm.
 - 6 trees per address, 2,000 trees in the orchard.
 - "Take one, leave one" counts addresses, not people.
@@ -103,7 +109,7 @@ To point the app at a realm, build with `VITE_REALM_PATH=gno.land/r/<namespace>/
 
 The direction: Budwood grows from one orchard into a way to see the chain itself, an explorer in the form of a game. Plans for 2027, in the order we mean to build them. None of this is on chain yet. Quarter by quarter, with the evidence each step will leave: [ROADMAP.md](ROADMAP.md).
 
-- **First quarter: strangers at the table.** Cuttings left by people outside the team and accepted by others, checks on phones and in other browsers, and the decision on a mainnet orchard.
+- **First quarter: strangers at the table.** Cuttings left by people outside the team and accepted by others, checks on phones and in other browsers, and the first strangers in the mainnet orchard.
 - **Second quarter: seasons.** The orchard already keeps its time in blocks. Next the block clock turns the seasons: blossom, fruit, leaf fall, rest. The same tree looks different each time you come back. One other realm shows a grower’s tree through `Mark`.
 - **Third quarter: new varieties.** A tree that carries two blossoms can set seed: a new variety the contract works out from both lines and names after both growers. Still no token and no price.
 - **Fourth quarter: the orchard reads the chain.** The same world becomes a living picture of Gno.land: a block is a day, a busy hour is wind in the crowns, a new contract is a seedling at the orchard’s edge, and the packages it builds on are limbs grafted onto its tree. You walk through what the chain is doing instead of reading a table. And groves for others: a project, a community or an event plants a grove of its own.

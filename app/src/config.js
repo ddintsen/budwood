@@ -2,18 +2,40 @@
 // the orchard is computed in the browser by a copy of the realm's rules, and nothing is on a chain.
 const env = import.meta.env ?? {};
 
+// Mainnet unless the build says VITE_GNO_NETWORK=onyx (the tests do).
+export const REAL_MONEY = env.VITE_GNO_NETWORK !== 'onyx';
+const NETWORK = REAL_MONEY
+  ? {
+      chainId: 'gnoland-1',
+      chainName: 'Gno.land mainnet',
+      short: 'mainnet', // "Switch to mainnet", "Reading the orchard from mainnet"
+      node: 'Gno.land', // "the Gno.land node", "Gno.land block"
+      on: 'On ', // before chainName in running words
+      rpc: 'https://rpc.gno.land',
+      gnoweb: 'https://gno.land',
+      faucet: '', // real GNOT: there is none
+      blockSeconds: 3.5, // measured on mainnet over 5000 blocks
+    }
+  : {
+      chainId: 'onyx-1',
+      chainName: 'Onyx testnet',
+      short: 'Onyx',
+      node: 'Onyx',
+      on: 'On the ',
+      rpc: 'https://rpc.onyx.testnets.gno.land',
+      gnoweb: 'https://onyx.testnets.gno.land',
+      faucet: 'https://faucet.gno.land',
+      blockSeconds: 3.6, // measured on Onyx over 1000 blocks
+    };
+
 export const CONFIG = {
-  chainId: 'onyx-1',
-  chainName: 'Onyx testnet',
-  rpc: env.VITE_RPC_URL || 'https://rpc.onyx.testnets.gno.land',
-  gnoweb: 'https://onyx.testnets.gno.land',
-  faucet: 'https://faucet.gno.land',
+  ...NETWORK,
+  rpc: env.VITE_RPC_URL || NETWORK.rpc,
   hackathon: 'https://dorahacks.io/hackathon/gnome-tavern/detail',
   buidl: env.VITE_BUIDL_URL || '',
   source: 'https://github.com/ddintsen/budwood',
   uploadTx: env.VITE_UPLOAD_TX || '', // hash of the transaction that uploaded the realm
   realm: env.VITE_REALM_PATH || '', // for example gno.land/r/<namespace>/orchard
-  blockSeconds: 3.6, // measured on Onyx over 1000 blocks
 };
 
 export const PREVIEW = CONFIG.realm === '';

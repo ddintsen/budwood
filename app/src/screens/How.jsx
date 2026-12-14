@@ -1,7 +1,7 @@
 // How it works: the opening names the four things a person does here, and each is then told on the centre axis of the
 // orchard, its acts as plain rows. The lens goes round the tree while the page is read (scene3d/shots.js, how).
 import { useEffect } from 'preact/hooks';
-import { PREVIEW } from '../config.js';
+import { CONFIG, PREVIEW } from '../config.js';
 import { Link } from '../router.jsx';
 import { Scene } from '../scene/Scene.jsx';
 import { SAMPLE_GROWN, SAMPLE_LABEL } from '../trees.js';
@@ -96,7 +96,7 @@ export function How() {
           </Act>
           <Act id="look" title="Look back, and show it" status={PREVIEW ? LATER : ''}>
             <p>
-              Pruning keeps the record, so the orchard can be redrawn as it stood at any past block. {PREVIEW ? 'Once the contract is on Onyx, any' : 'Any'} other Gno contract can show your first tree.
+              Pruning keeps the record, so the orchard can be redrawn as it stood at any past block. {PREVIEW ? `Once the contract is on ${CONFIG.short}, any` : 'Any'} other Gno contract can show your first tree.
             </p>
           </Act>
         </Part>

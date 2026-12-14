@@ -57,7 +57,7 @@ export function createAdena({ chain }) {
         await a.AddNetwork({ chainId: CONFIG.chainId, chainName: CONFIG.chainName, rpcUrl: CONFIG.rpc });
         res = await a.SwitchNetwork(CONFIG.chainId);
       }
-      if (res?.status === 'failure' && res.type !== 'REDUNDANT_CHANGE_REQUEST') throw explain(res, 'Switch Adena to Onyx in its network list, then try again.');
+      if (res?.status === 'failure' && res.type !== 'REDUNDANT_CHANGE_REQUEST') throw explain(res, `Switch Adena to ${CONFIG.short} in its network list, then try again.`);
       return account();
     },
     /** One contract call: DoContract with a MsgCall. Returns the transaction hash once Adena has sent it. */

@@ -5,7 +5,7 @@ import { chain } from '../boot.js';
 import { Link } from '../router.jsx';
 import { useAsync } from '../store.js';
 import { useBlock } from '../clock.js';
-import { PREVIEW } from '../config.js';
+import { CONFIG, PREVIEW } from '../config.js';
 import { Scene } from '../scene/Scene.jsx';
 import { growTree, blossomName, shortAddress, number, SAMPLE_GROWN, SAMPLE_LABEL } from '../trees.js';
 import { HABITS } from '../rules.js';
@@ -78,7 +78,7 @@ export function Orchard({ query }) {
   const lead = loading
     ? PREVIEW
       ? 'Reading the preview orchard.'
-      : 'Reading the orchard from Onyx.'
+      : `Reading the orchard from ${CONFIG.short}.`
     : total === 0
       ? 'Nobody has planted here yet.'
       : onto
