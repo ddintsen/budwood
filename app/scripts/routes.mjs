@@ -34,7 +34,7 @@ for (const [w, h] of [[1440, 900], [375, 812]]) {
     const res = await page.goto(base + route, { waitUntil: 'networkidle' });
     await page.waitForSelector('html[data-ready]', { timeout: 20000 }).catch(() => log.push('no data-ready'));
     await page.waitForTimeout(400);
-    const info = await page.evaluate(() => ({ h1: document.querySelector('h1')?.textContent.trim().slice(0, 44), logo: !!document.querySelector('header svg.logo'), over: document.documentElement.scrollWidth - innerWidth, font: getComputedStyle(document.querySelector('h1') || document.body).fontFamily.split(',')[0] }));
+    const info = await page.evaluate(() => ({ h1: document.querySelector('h1')?.textContent.trim().slice(0, 44), logo: !!document.querySelector('header .logo'), over: document.documentElement.scrollWidth - innerWidth, font: getComputedStyle(document.querySelector('h1') || document.body).fontFamily.split(',')[0] }));
     const ok = res.status() === 200 && !log.length && info.over <= 0 && info.logo;
     if (!ok) bad += 1;
     console.log(`${ok ? 'ok ' : 'BAD'} ${w} ${route} ${res.status()} "${info.h1}" ${info.font} over=${info.over}${log.length ? ' | ' + log.slice(0, 3).join(' ; ') : ''}`);
