@@ -9,16 +9,16 @@ Budwood is an orchard on Gno.land for anyone who would rather pass something on 
 - Deployment link: https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard
 - Realm path: `gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard`
 - Package path: `gno.land/p/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/growth`
-- Chain `gnoland-1`. The same sources as the testnet realm and package, with the address path.
+- Chain `gnoland-1`. The same code as on the Onyx testnet, at the same paths.
 
-Gnome Tavern hackathon entry, built on Gno.land. Testnet facts below (Onyx, chain id onyx-1) were checked on 10 December 2026.
+Gnome Tavern hackathon entry, built on Gno.land. Facts below were checked on 17 December 2026.
 
 ## Links
 
 - [Live app](https://budwood.click/)
 - [gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard](https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard) (mainnet)
 - [gno.land/p/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/growth](https://gno.land/p/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/growth$source) (mainnet)
-- [The testnet orchard](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard)
+- [The Onyx testnet orchard (history)](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard)
 - [Repository](https://github.com/ddintsen/budwood)
 - [Entry on DoraHacks](https://dorahacks.io/build/53997)
 - [The same page for people](https://budwood.click/entry.html)
@@ -31,9 +31,9 @@ Gnome Tavern hackathon entry, built on Gno.land. Testnet facts below (Onyx, chai
 
 ## Where the evidence is
 
-- Technical quality: Growth is computed from block height, never stored; the same integer rules run in Gno and JavaScript and match on 58 trees. 81 tests pass (12 for the growth package, 69 for the realm). [Source on gno.land](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard$source), [upload transaction](https://rpc.onyx.testnets.gno.land/tx?hash=0x3149E362476457D608F36A0753F5C3F36A32B49F437666B999710EDE5F3951F3) (block 1,715,567)
+- Technical quality: Growth is computed from block height, never stored; the same integer rules run in Gno and JavaScript and match on 58 trees. 81 tests pass (12 for the growth package, 69 for the realm). [Source on gno.land](https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard$source), [upload transaction](https://rpc.gno.land/tx?hash=0xb355fe41b0d44736c6ec86e4e2fcaa9c317f394e9c5bcddf54e5e9bb56f416c4) (block 2,296,914)
 - User appeal: Something you give instead of buy; your garden lists what grew from your wood while you were away. [The app](https://budwood.click), [how it works](https://budwood.click/how)
-- Creativity: Grafting and gifting are the whole game: living pictures with a lineage. [Pages drawn by the realm](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard)
+- Creativity: Grafting and gifting are the whole game: living pictures with a lineage. [Pages drawn by the realm](https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard)
 - Docs and demo: Every call, limit, gas figure and refusal written down. A narrated film (2 min 23 s, synthetic voice) tells the idea and shows the interface; its planting and grafting scenes are filmed in the preview build and say so on the screen. Its music is "Daybreak" by Kevin MacLeod (incompetech.com), CC BY 4.0. [README](https://github.com/ddintsen/budwood#readme), [contract](https://github.com/ddintsen/budwood/blob/main/realm/README.md), [the story film](https://budwood.click/about#film), [the film's words as captions](https://budwood.click/media/budwood-story.vtt)
 
 ## What is different
@@ -45,8 +45,8 @@ Gnome Tavern hackathon entry, built on Gno.land. Testnet facts below (Onyx, chai
 
 ## Honest limits
 
-- On Onyx since 8 December 2026: 8 founder trees. The first signed transaction through this site planted [tree 9](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/9) at block 1,760,652 on 10 December 2026, from the author's own wallet. No stranger had planted, grafted or left a cutting when this was written.
-- On mainnet each action costs a real network fee, and the orchard there starts from its eight founder trees.
+- On mainnet since 15 December 2026: 8 founder trees. On 17 December two of our own wallets planted [tree 9](https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/9) and [tree 12](https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/12) through this site, took a cutting of a founder tree as [tree 10](https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/10), and left a cutting with a wish that the second wallet accepted as [tree 11](https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/11). No stranger had planted, grafted or left a cutting when this was written.
+- On mainnet each action costs a real network fee, and a storage deposit when it stores something new.
 - No administrator also means no patches: a fix would be a new realm.
 - 6 trees per address, 2,000 trees in the orchard.
 - Not yet checked on real phones, Safari or Firefox.
