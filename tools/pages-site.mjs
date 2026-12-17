@@ -49,7 +49,7 @@ if (base !== '/') {
     process.exit(2);
   }
   rewrite('index.html', [['href="/entry.html"', `href="${base}entry.html"`]]);
-  rewrite('entry.html', ['', 'llms.txt', 'favicon.svg'].map((f) => [`href="/${f}"`, `href="${base}${f}"`]));
+  rewrite('entry.html', ['', 'llms.txt', 'favicon.svg?v=bud2'].map((f) => [`href="/${f}"`, `href="${base}${f}"`]));
   rewrite('manifest.webmanifest', [['"/', `"${base}`]]);
 }
 

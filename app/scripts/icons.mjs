@@ -1,7 +1,7 @@
 // Draws Budwood's icons from the header's mark (src/brand.jsx): the diamond and the bud.
 //   node scripts/icons.mjs [sheet.png]
 // Writes public/favicon.svg, apple-touch-icon.png, icon-192.png, icon-512.png and icon-maskable-512.png.
-// The tab icon is the diamond itself, filled, with the bud in white: at 16 pixels an outline would blur.
+// The tab icon uses a thicker diamond stroke for small sizes.
 // The app icons are the white mark on the site's sky. With a path as the argument it also writes a sheet to look at.
 import { writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -13,7 +13,7 @@ const DIAMOND = 'M14 1.6 26.4 14 14 26.4 1.6 14Z';
 const BUD = 'M14 20.4c-3.4-1.7-4.7-5-4.7-8 2.8 0 4.7 1.7 4.7 3.9 0-2.2 1.9-3.9 4.7-3.9 0 3-1.3 6.3-4.7 8Z';
 const sky = (id) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${SKY[0]}"/><stop offset="1" stop-color="${SKY[1]}"/></linearGradient>`;
 
-const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs>${sky('s')}</defs><path d="M16 .8 31.2 16 16 31.2 .8 16Z" fill="url(#s)"/><path transform="translate(16 18.2) scale(1.62) translate(-14 -16.4)" d="${BUD}" fill="#fff"/></svg>\n`;
+const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs>${sky('s')}</defs><rect width="32" height="32" rx="7" fill="url(#s)"/><g transform="translate(2 2)" fill="#fff"><path d="${DIAMOND}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path transform="translate(14 15.6) scale(1.14) translate(-14 -16.4)" d="${BUD}"/></g></svg>\n`;
 
 // plate: the share of the square the mark takes; round: the corner radius as a share of the side (0 = full bleed)
 const app = (size, { mark = 0.6, round = 0 } = {}) => {
