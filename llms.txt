@@ -1,6 +1,6 @@
 # Budwood
 
-> An orchard on Gno.land. Take a cutting, or leave one for a stranger with a wish; the realm grows and draws every tree and remembers every hand. No coins, no prices, no admin.
+> An orchard on Gno.land mainnet that keeps growing without you. Take a cutting, or leave one for a stranger with a wish; the realm grows and draws every tree and remembers every hand its wood passed through.
 
 Budwood is an orchard on Gno.land for anyone who would rather pass something on than own it: take a cutting from a tree, or leave one for a stranger with a wish, and it grows on in other hands. The orchard is the contract: a Gno realm grows each tree with the blocks, draws it and keeps every hand its wood passed through. No coins, no prices, no administrator.
 
@@ -9,7 +9,7 @@ Budwood is an orchard on Gno.land for anyone who would rather pass something on 
 - Deployment link: https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard
 - Realm path: `gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard`
 - Package path: `gno.land/p/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/growth`
-- Chain `gnoland-1`. The same code as on the Onyx testnet, at the same paths.
+- Chain `gnoland-1`. The same `.gno` files as on the Onyx testnet, at the same paths.
 
 Gnome Tavern hackathon entry, built on Gno.land. Facts below were checked on 17 December 2026.
 
@@ -25,9 +25,38 @@ Gnome Tavern hackathon entry, built on Gno.land. Facts below were checked on 17 
 
 ## Try it in 60 seconds
 
-1. Open [a founder tree on gno.land](https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/1). The picture is drawn by the realm, not by this site.
+1. Open [tree 11 on gno.land](https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/11). The realm draws the tree and lists the hands its wood passed through; this site has no part in that page.
 2. Walk the same orchard in 3D [in the app](https://budwood.click/orchard). No wallet needed to look.
 3. With Adena and a little GNOT, cut a branch and sign: a tree of your own is planted in its third generation.
+
+## Check mainnet yourself
+
+One command. It needs Node 18 or later, installs nothing and only reads:
+
+```bash
+git clone https://github.com/ddintsen/budwood
+cd budwood
+node tools/check-mainnet.mjs
+```
+
+It compares both contracts on mainnet with the repository, grows each tree on your computer from the contract's numbers, has the contract draw the same tree, and compares the two drawings. From its output on 17 December 2026:
+
+```text
+Code published by g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a
+  ok    p/growth: 5 files, the same as realm/p/growth
+  ok    r/orchard: 3 files, the same as realm/r/orchard
+
+12 trees, each grown here and then by the contract
+  ok    tree 1   e93b9bbe2987494f…  White founder
+  ok    tree 2   4464b7da3b946028…  Blush founder
+  …
+  ok    tree 11  ca80bafd7658faf6…  White founder, a gift from tree 10
+  ok    tree 12  099498759ae0f93d…  Cellar garden
+
+All 14 checks passed.
+```
+
+Without a terminal: [this address](https://rpc.gno.land/abci_query?path=%22vm/qeval%22&data=%22Z25vLmxhbmQvci9nMWt2ZWZsa3IzdzI3czI2djJlajcwMGx2YWthNnFxbnc4ZGh6azRhL29yY2hhcmQuVHJlZUpTT04oMTEp%22) asks a mainnet node for tree 11, the first gift on mainnet. The answer is JSON, with the tree's own record in base64 at `result.response.ResponseBase.Data`.
 
 ## Where the evidence is
 
