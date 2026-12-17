@@ -20,7 +20,7 @@ Updates are posted as [milestones on DoraHacks](https://dorahacks.io/buidl/53997
 | Deliverable | Evidence |
 | --- | --- |
 | A cutting taken, a cutting left with a wish, a gift accepted by a second address and a graft, all on the live realm | The `Take`, `Offer`, `Accept` and `Graft` receipts, and the pages the realm draws for those trees and that gift |
-| The orchard open to visitors through judging, 18 to 21 December | A fresh wallet with a little GNOT plants a tree or takes a cutting through the live site |
+| The orchard open to visitors through judging, 18 to 23 December | A fresh wallet with a little GNOT plants a tree or takes a cutting through the live site |
 
 ## 2027
 

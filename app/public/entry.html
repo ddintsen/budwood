@@ -32,6 +32,9 @@ th,td{vertical-align:top;padding:16px 20px 16px 0;border-top:1px solid rgba(255,
 th{width:10rem;font-weight:600}
 td{overflow-wrap:anywhere}
 td:last-child{width:36%;padding-right:0}
+p,li{overflow-wrap:anywhere}
+pre{margin:0 0 20px;padding:16px;overflow-x:auto;background:rgba(9,27,61,.38);border-radius:12px;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre code{font:inherit;background:none;padding:0;border-radius:0;white-space:inherit}
 @media (max-width:640px){
 table,tbody,tr,th,td{display:block;width:auto}
 tr{border-top:1px solid rgba(255,255,255,.26);padding:14px 0}
@@ -49,14 +52,34 @@ td:last-child{width:auto}
 
     <h2>On mainnet</h2>
     <p>Deployment link: <a href="https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard">https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard</a><br>Realm path: <code>gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard</code><br>Package path: <code>gno.land/p/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/growth</code></p>
-    <p>The same code as on the Onyx testnet, at the same paths.</p>
+    <p>The same <code>.gno</code> files as on the Onyx testnet, at the same paths.</p>
 
     <h2>Try it in 60 seconds</h2>
     <ol>
-      <li>Open <a href="https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/1">a founder tree on gno.land</a>. The picture is drawn by the realm, not by this site.</li>
+      <li>Open <a href="https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/11">tree 11 on gno.land</a>. The realm draws the tree and lists the hands its wood passed through; this site has no part in that page.</li>
       <li>Walk the same orchard in 3D <a href="https://budwood.click/orchard">in the app</a>. No wallet needed to look.</li>
       <li>With Adena and a little GNOT, cut a branch and sign: a tree of your own is planted in its third generation.</li>
     </ol>
+
+    <h2>Check mainnet yourself</h2>
+    <p>One command. It needs Node 18 or later, installs nothing and only reads:</p>
+    <pre tabindex="0"><code>git clone https://github.com/ddintsen/budwood
+cd budwood
+node tools/check-mainnet.mjs</code></pre>
+    <p>It compares both contracts on mainnet with the repository, grows each tree on your computer from the contract's numbers, has the contract draw the same tree, and compares the two drawings. From its output on 17 December 2026:</p>
+    <pre tabindex="0"><code>Code published by g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a
+  ok    p/growth: 5 files, the same as realm/p/growth
+  ok    r/orchard: 3 files, the same as realm/r/orchard
+
+12 trees, each grown here and then by the contract
+  ok    tree 1   e93b9bbe2987494f…  White founder
+  ok    tree 2   4464b7da3b946028…  Blush founder
+  …
+  ok    tree 11  ca80bafd7658faf6…  White founder, a gift from tree 10
+  ok    tree 12  099498759ae0f93d…  Cellar garden
+
+All 14 checks passed.</code></pre>
+    <p>Without a terminal: <a href="https://rpc.gno.land/abci_query?path=%22vm/qeval%22&amp;data=%22Z25vLmxhbmQvci9nMWt2ZWZsa3IzdzI3czI2djJlajcwMGx2YWthNnFxbnc4ZGh6azRhL29yY2hhcmQuVHJlZUpTT04oMTEp%22">this address</a> asks a mainnet node for tree 11, the first gift on mainnet. The answer is JSON, with the tree's own record in base64 at <code>result.response.ResponseBase.Data</code>.</p>
 
     <h2>Where the evidence is</h2>
     <table>

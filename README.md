@@ -4,9 +4,15 @@
 
 (Budwood is the wood a grower cuts buds from for grafting.)
 
+| Tree 11 on budwood.click | The same tree, drawn by the contract on gno.land |
+| --- | --- |
+| ![Tree 11 on the site: a White founder in blossom in a meadow at dusk, with the keys Take a cutting and Its journey](docs/media/mainnet-tree-11.jpg) | ![Tree 11 on gno.land: the same crown drawn in flat colours by the realm, with the line Kept by g1kveflk...zk4a and the wish good company under it](docs/media/mainnet-tree-11-on-gnoland.jpg) |
+
+Tree 11 grew from the first cutting given on mainnet, on 17 December 2026, with the wish "good company". Both wallets are our own.
+
 | At a glance | |
 | --- | --- |
-| Live app | https://budwood.click ([how to check it](https://budwood.click/entry.html)) |
+| Live app | https://budwood.click ([how to check it](https://budwood.click/entry.html), [the same facts as plain text](https://budwood.click/llms.txt)) |
 | Story film | [2 min 23 s, on the About page](https://budwood.click/about#film) ([the file](https://budwood.click/media/budwood-story.mp4), [its captions](https://budwood.click/media/budwood-story.vtt)). A synthetic voice reads it over light music: "Daybreak" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The scenes that plant and graft are filmed in the preview build and say so on the screen; the rest is the live site and gno.land's own pages of the realm. |
 | Mainnet deployment link | https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard |
 | Mainnet realm and package paths | `gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard` and `gno.land/p/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/growth` ([a tree the realm draws](https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/1)) |
@@ -16,6 +22,36 @@
 | On Onyx, 10 December 2026 | 8 founder trees, and [tree 9](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/9), planted through the live site from the author's own wallet at block 1,760,652; nothing from a stranger yet |
 
 Built for the [Gnome Tavern hackathon](https://dorahacks.io/hackathon/gnome-tavern/detail) on DoraHacks. The entry: [dorahacks.io/build/53997](https://dorahacks.io/build/53997).
+
+## Verify it in one minute
+
+1. Open [tree 11 on gno.land](https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/11). The realm draws the tree and lists the hands its wood passed through; our site has no part in that page.
+2. Grow every tree yourself, with one command. It needs Node 18 or later, installs nothing and only reads:
+
+   ```bash
+   git clone https://github.com/ddintsen/budwood
+   cd budwood
+   node tools/check-mainnet.mjs
+   ```
+
+   It compares both contracts on mainnet with this repository, grows each tree here from the contract's numbers, has the contract draw the same tree, and compares the two drawings. From its output on 17 December 2026 (a young tree's sum changes as it grows):
+
+   ```text
+   Code published by g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a
+     ok    p/growth: 5 files, the same as realm/p/growth
+     ok    r/orchard: 3 files, the same as realm/r/orchard
+
+   12 trees, each grown here and then by the contract
+     ok    tree 1   e93b9bbe2987494f…  White founder
+     ok    tree 2   4464b7da3b946028…  Blush founder
+     …
+     ok    tree 11  ca80bafd7658faf6…  White founder, a gift from tree 10
+     ok    tree 12  099498759ae0f93d…  Cellar garden
+
+   All 14 checks passed.
+   ```
+
+3. Follow the first gift on mainnet, 17 December 2026: branch 1433 of White founder grown as [tree 10](https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/10) ([receipt](https://rpc.gno.land/tx?hash=0x05a322fb1930eef194b8a9d82f84a1d5279c914e3bc24b9fc37bd0ed509727a2)), a cutting of it left with the wish "good company" ([receipt](https://rpc.gno.land/tx?hash=0x9ee4cdd7a8909305c089df3ea6d68246eddbf87150d7c2e2c0f8c9730485c782)), and the second wallet accepting it as tree 11 ([receipt](https://rpc.gno.land/tx?hash=0x9391ba0fd230ef04ff56a1c0de45aee296db4e5d512182491b285211579feaad)).
 
 ## Where it stands
 
@@ -29,7 +65,7 @@ Live app: https://budwood.click
 
 ## On mainnet
 
-The orchard realm [`gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard`](https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard) and the growth package [`gno.land/p/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/growth`](https://gno.land/p/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/growth$source), chain `gnoland-1`. The published site reads them. A build reads mainnet unless it is made with `VITE_GNO_NETWORK=onyx`.
+The orchard realm [`gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard`](https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard) and the growth package [`gno.land/p/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/growth`](https://gno.land/p/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/growth$source), chain `gnoland-1`, [uploaded](https://rpc.gno.land/tx?hash=0xb355fe41b0d44736c6ec86e4e2fcaa9c317f394e9c5bcddf54e5e9bb56f416c4) in block 2,296,914 on 15 December 2026. The published site reads them. A build reads mainnet unless it is made with `VITE_GNO_NETWORK=onyx`.
 
 ## On Onyx
 
