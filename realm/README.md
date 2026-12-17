@@ -2,7 +2,7 @@
 
 Leave something that keeps growing: Budwood is an orchard on Gno.land where a cutting you leave grows on in other hands, and the chain remembers every one.
 
-Two Gno packages, written for Gno 1.8 and the Onyx testnet:
+Two Gno packages, written for Gno 1.8, on Gno.land mainnet and the Onyx testnet:
 
 - `p/growth` is the growth package. From a few integers (seed, habit, blossom, leaf, age, cuttings) it grows a tree and draws it as SVG. It uses integers only (truncating division, a 32-bit hash, a sine table), so it gives the same tree as the JavaScript rules the web app runs in the browser. Its tests compare the Gno output with SHA-256 hashes made by that JavaScript code on 58 trees (`parity_cases_test.gno`, written by `tools/make-gno-vectors.mjs`).
 - `r/orchard` is the realm. It takes no coins, keeps no balance and has no administrator.
@@ -245,4 +245,4 @@ With a Gno 1.8 toolchain, run `gno test -v .` in `p/growth` and in `r/orchard`. 
 
 The paths in the sources (`gno.land/p/budwood/growth`, `gno.land/r/budwood/orchard`) are placeholders; `node tools/pack-realm.mjs --ns <namespace>` rewrites them for upload.
 
-On Onyx since 8 December 2026 as `gno.land/p/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/growth` and `gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard`. Storage deposit paid when each was switched on: 5.75 and 17.54 test GNOT.
+On Gno.land mainnet since 14 and 15 December 2026 (blocks 2,282,927 and 2,296,914), and on Onyx since 8 December 2026, as `gno.land/p/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/growth` and `gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard`. Storage deposit paid on Onyx when each was switched on: 5.75 and 17.54 test GNOT.

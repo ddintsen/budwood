@@ -43,7 +43,7 @@ spacing:
 
 Budwood is an orchard on Gno.land, and the site is that orchard. One three.js scene is mounted once and stays behind every page; the pages are transparent words laid on it. Scrolling moves the camera inside a page, a link flies it up through cloud and down onto the next page, and the end of every page is nightfall over the place the page stood in. Nothing in the picture is a photograph or a flat cut-out: the trees are computed by the same integer rules the contract uses, the gnomes are figures built in code, and the light of each page is one of a few named hours (morning, noon, evening, dusk, night).
 
-The home page is a flight in five chapters, numbered 01 to 05 because they are a real sequence: grafting, growing with the blocks, the orchard as one contract, passing a cutting on, and the eight wishes. It tells one short tale and every sentence of it is a fact of the contract. On the chain build the second chapter shows the Onyx block of this moment.
+The home page is a flight in five chapters, numbered 01 to 05 because they are a real sequence: grafting, growing with the blocks, the orchard as one contract, passing a cutting on, and the eight wishes. It tells one short tale and every sentence of it is a fact of the contract. On the chain build the second chapter shows the chain's block of this moment.
 
 The direction follows the one-world, one-camera sites of studios such as Lusion; EverSwap was the main reference.
 

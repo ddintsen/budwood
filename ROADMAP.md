@@ -1,6 +1,6 @@
 # Budwood roadmap
 
-Updated 10 December 2026.
+Updated 17 December 2026.
 
 Budwood is an orchard on Gno.land where a tree is something you pass on. You take a cutting, or leave one for a stranger with a wish; the realm grows it, draws it and keeps every hand it passed through. The orchard is on mainnet; the next step is strangers' cuttings on its table. After that the orchard grows into a way to see the chain itself: an explorer in the form of a game.
 
@@ -8,11 +8,12 @@ Updates are posted as [milestones on DoraHacks](https://dorahacks.io/buidl/53997
 
 ## Where it stands
 
-- The growth package and the orchard realm are live on Onyx since 8 December 2026 at `gno.land/p/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/growth` and `gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard`, uploaded in blocks 1,715,229 and 1,715,567 and switched on in block 1,715,574 with 8 founder trees. [Paths and transactions](README.md#on-onyx).
+- The growth package and the orchard realm are on Gno.land mainnet at `gno.land/p/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/growth` and `gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard`, uploaded on 14 and 15 December 2026 in blocks 2,282,927 and 2,296,914, with 8 founder trees. [The mainnet paths](README.md#on-mainnet).
+- The same code is live on the Onyx testnet since 8 December 2026 at the same paths, uploaded in blocks 1,715,229 and 1,715,567 and switched on in block 1,715,574 with 8 founder trees. [Paths and transactions](README.md#on-onyx).
 - The realm takes no coins, keeps no balance and has no administrator. Its seven calls (`Plant`, `Take`, `Offer`, `Accept`, `Withdraw`, `Graft`, `Prune`) are covered by 69 Gno tests, the growth package by 12. [The contract](realm/README.md).
 - Growth is computed from block height and never stored. The same integer rules run in Gno and in JavaScript and match the same SHA-256 hashes on 58 trees, so the realm's `Render` and the app draw the same tree.
-- The first signed transaction through the live site planted [tree 9](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/9) at block 1,760,652 on 10 December 2026, from the author's own wallet. No stranger has planted, grafted or left a cutting yet.
-- The app at [budwood.click](https://budwood.click) reads the realm through the Onyx RPC and signs with Adena. A narrated [story film](https://budwood.click/about#film) of 2 min 23 s tells the idea and shows the interface.
+- On mainnet, on 17 December 2026, two of our own wallets planted [tree 9](https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/9) and [tree 12](https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/12) through the live site, took a cutting of founder tree 1 as [tree 10](https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/10), and left a cutting of tree 10 with the wish "good company", which the second wallet accepted as [tree 11](https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/11). No stranger has planted, grafted or left a cutting yet. On Onyx the first signed transaction through the site planted [tree 9](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/9) on 10 December 2026.
+- The app at [budwood.click](https://budwood.click) reads the mainnet realm through the public RPC and signs with Adena. A narrated [story film](https://budwood.click/about#film) of 2 min 23 s tells the idea and shows the interface.
 
 ## Before the Gnome Tavern deadline (18 December 2026)
 

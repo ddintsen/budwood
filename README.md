@@ -12,7 +12,8 @@
 | Mainnet realm and package paths | `gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard` and `gno.land/p/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/growth` ([a tree the realm draws](https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/1)) |
 | Testnet history (Onyx) | [the testnet orchard](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard) |
 | Tests | 81 Gno tests pass (12 growth, 69 orchard); `gno test -v .` in each package |
-| On chain, 10 December 2026 | 8 founder trees, and [tree 9](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/9), planted through the live site from the author's own wallet at block 1,760,652; nothing from a stranger yet |
+| On mainnet, 17 December 2026 | 8 founder trees and trees [9](https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/9), [10](https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/10), [11](https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/11) and [12](https://gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/12), all from two of our own wallets through the live site: two seedlings, a cutting taken from a founder tree, and a cutting left with a wish and accepted by the other wallet; nothing from a stranger yet |
+| On Onyx, 10 December 2026 | 8 founder trees, and [tree 9](https://onyx.testnets.gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard:tree/9), planted through the live site from the author's own wallet at block 1,760,652; nothing from a stranger yet |
 
 Built for the [Gnome Tavern hackathon](https://dorahacks.io/hackathon/gnome-tavern/detail) on DoraHacks. The entry: [dorahacks.io/build/53997](https://dorahacks.io/build/53997).
 
@@ -42,7 +43,7 @@ The orchard realm [`gno.land/r/g1kveflkr3w27s26v2ej700lvaka6qqnw8dhzk4a/orchard`
 
 ## What you can do
 
-- **Raise a seedling.** Choose a form, a blossom colour and a leaf, and name it. It grows with the blocks: seven generations, about a day on Onyx. One seedling per address.
+- **Raise a seedling.** Choose a form, a blossom colour and a leaf, and name it. It grows with the blocks: seven generations, about a day on mainnet. One seedling per address.
 - **Take a cutting.** Choose a grown branch of any tree and plant it as a tree of your own. The same branch always grows the same tree, and it starts in its third generation.
 - **Leave a cutting.** Choose a branch of your own tree and one of eight wishes (a long spring, a new start, a quiet year, good company, courage, patience, good luck, a safe road). Leave it on the table for whoever comes next, or set it aside for one address. Its link is what you share.
 - **Accept a cutting.** It arrives fuller than a cut (generation 4 or 5), with the giver's tree and address written on it and the wishes of the gifts that led to it.
@@ -62,7 +63,7 @@ Open the live app. Reading the orchard needs nothing; to act you need [Adena](ht
 3. Send its link; whoever opens it can accept it.
 4. Your garden says what grew from your wood while you were away.
 
-Without a wallet, run the preview (below, no `VITE_REALM_PATH`): its stand-in wallet has **two growers**, so one visitor can play both hands of a gift. `?blockms=100` makes a preview block pass every 100 ms; the default follows Onyx's 3.6 seconds.
+Without a wallet, run the preview (below, no `VITE_REALM_PATH`): its stand-in wallet has **two growers**, so one visitor can play both hands of a gift. `?blockms=100` makes a preview block pass every 100 ms; the default follows mainnet's 3.5 seconds.
 
 ## How it works
 
@@ -74,7 +75,7 @@ Without a wallet, run the preview (below, no `VITE_REALM_PATH`): its stand-in wa
 
 ## Limits today
 
-- On mainnet each action costs a real network fee, and the orchard there starts from its eight founder trees.
+- On mainnet each action costs a real network fee, and a storage deposit when it stores something new. Beyond its eight founder trees, the orchard there holds four trees, all from two of our own wallets (17 December 2026).
 - No administrator also means no patches: a fix would be a new realm.
 - 6 trees per address, 2,000 trees in the orchard.
 - "Take one, leave one" counts addresses, not people.
