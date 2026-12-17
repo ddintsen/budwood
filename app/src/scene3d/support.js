@@ -1,6 +1,6 @@
 // Whether this browser can run the 3D scene. Asked once; the context made to answer is kept for the scene's renderer,
 // because making a context is one of the slowest steps of a first load.
-const ASK = { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true };
+const ASK = { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' };
 
 let answer;
 let spare = null;
@@ -8,7 +8,6 @@ let spare = null;
 export function webglOK() {
   if (answer !== undefined) return answer;
   try {
-    if (/[?&]flat(=1)?(&|$)/.test(location.search)) return (answer = false);
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('webgl2', ASK);
     answer = !!context;

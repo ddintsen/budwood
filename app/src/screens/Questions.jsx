@@ -27,7 +27,7 @@ const QUESTIONS = [
   ['quick', 'What if someone accepts it before me?', 'A cutting on the table goes to the first who accepts it, and its link then says so.', 'the slow'],
   ['name', 'What can a tree be called?', 'Up to 24 letters, digits, spaces, hyphens and apostrophes. No one can rename or remove your tree.', 'new parents'],
   ['grow', 'How long does a tree take to grow?', 'It can take a graft after about half a minute, begins its seventh generation after about four hours and is fully grown after about a day.', 'the impatient'],
-  ['flat', 'What if my device cannot show 3D?', 'The same trees are drawn flat, and every action works.', 'old laptops'],
+  ['flat', 'What if my device cannot show 3D?', 'Enable hardware acceleration and reload in a browser that supports WebGL 2.', 'old laptops'],
 ];
 
 export function Questions() {

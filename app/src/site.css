@@ -599,3 +599,5 @@ html[data-place='home'][data-dark] .fx { pointer-events: none; }
   *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; transition-delay: 0ms !important; }
   .start { animation: none; }
 }
+
+.scene-retry { position: fixed; z-index: 50; bottom: 1rem; left: 50%; transform: translateX(-50%); }

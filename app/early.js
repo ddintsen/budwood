@@ -1,4 +1,4 @@
-// A build step: the page asks for its first picture, its typefaces, the 3D code and that scene's art as soon as the
+// A build step: the page asks for its typefaces, the 3D code and that scene's art as soon as the
 // HTML arrives, instead of one after another as each script runs. A few lines go into the head; they choose by the
 // address and the screen, as the app will.
 const ART = ['clouds', 'hills', 'hills-near', 'bark', 'bark-normal', 'petal', 'ground'];
@@ -42,21 +42,18 @@ export function early() {
         ];
         const probe = asset('assets/r7/probe.bin');
         const fonts = files.filter((f) => f.type === 'asset' && /(instrument-serif-latin-400|hanken-grotesk-latin-wght)-(normal|italic)(-[\w-]+)?\.woff2$/.test(f.fileName)).map(url);
-        const still = (kind) => asset(`assets/stills/poster-${kind}.webp`);
-        const data = { wide: still('wide'), tall: still('tall'), phone: still('phone'), code, full: art(false), small: art(true), probe };
+        const data = { code, full: art(false), small: art(true), probe };
 
-        const script = `(function(f){var d=document,h=d.head,p=location.pathname;
+        const script = `(function(f){var d=document,h=d.head;
 function ask(rel,href,as,cors){var l=d.createElement('link');l.rel=rel;if(as)l.as=as;if(cors)l.crossOrigin='anonymous';l.href=href;h.appendChild(l)}
-if(/[?&]flat(=1)?(&|$)/.test(location.search)||!window.WebGL2RenderingContext)return;
-if(p===${JSON.stringify(base)})ask('preload',d.documentElement.clientWidth<700?f.phone:matchMedia('(orientation: portrait)').matches?f.tall:f.wide,'image');
-if(!/^($|tree[/]|plant|graft|cutting[/])/.test(p.slice(${base.length})))return;
+if(!window.WebGL2RenderingContext)return;
 f.code.forEach(function(u){ask('modulepreload',u)});
 var safari=/^((?!chrome|android).)*safari/i.test(navigator.userAgent);
-(d.documentElement.clientWidth<700?f.small:f.full).forEach(function(u){ask('preload',u,safari?'image':'fetch',true)});
+(d.documentElement.clientWidth<700||(innerHeight<500&&matchMedia('(pointer: coarse)').matches)?f.small:f.full).forEach(function(u){ask('preload',u,safari?'image':'fetch',true)});
 ask('preload',f.probe,'fetch',true)})(${JSON.stringify(data)})`;
 
         // right after the viewport line: before the stylesheet (a script after it would wait for it), and the width is known
-        const viewport = /<meta name="viewport"[^>]*>\n/;
+        const viewport = /<meta name="viewport"[^>]*>\r?\n/;
         if (!viewport.test(html)) throw new Error('early: no viewport line to follow');
         const links = fonts.map((href) => `<link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="${href}">\n`).join('');
         return html.replace(viewport, (line) => `${line}${links}<script>${script}</script>\n`);

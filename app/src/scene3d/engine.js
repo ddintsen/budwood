@@ -533,7 +533,7 @@ function createEngine({ phone, calm, look = LOOK, fixed = false }) {
       worldBox().classList.add('on');
     }
     st.host?.onFrame?.(cam);
-    if (st.host && st.readyFor !== st.host) {
+    if (!st.building && st.host && st.readyFor !== st.host) {
       st.readyFor = st.host;
       st.host.onReady?.();
     }
